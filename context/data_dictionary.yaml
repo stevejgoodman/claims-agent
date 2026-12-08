@@ -119,7 +119,7 @@ records:
         meaning: The reason for the decision in plain language. A decision with no reason is treated as not yet made.
         personal: false
       - field: decision.decided_by
-        meaning: Who or what made the decision, such as the UnderCover Agent with the version of its configuration, or the security check.
+        meaning: Who or what made the decision, such as the InsureCo Agent with the version of its configuration, or the security check.
         personal: false
       - field: decision.decided_at
         meaning: When the decision was recorded.

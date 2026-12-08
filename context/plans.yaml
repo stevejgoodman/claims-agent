@@ -1,4 +1,4 @@
-# UnderCover's three plans and three add-ons: each plan's limits, waiting periods
+# InsureCo's three plans and three add-ons: each plan's limits, waiting periods
 # and deductible, and the benefits the deductible applies to. Seeding loads this
 # file into the app's payout rules, so the payout check and the agent read the
 # same plans.
@@ -10,7 +10,7 @@ source:
 
 plans:
   - plan: economy
-    name: UnderCover Economy
+    name: InsureCo Economy
     trip_cancellation_max: 1500.00
     trip_delay_waiting_hours: 12
     trip_delay_max: 300.00
@@ -23,7 +23,7 @@ plans:
     deductible: 100.00
 
   - plan: premium
-    name: UnderCover Premium
+    name: InsureCo Premium
     trip_cancellation_max: 5000.00
     trip_delay_waiting_hours: 6
     trip_delay_max: 800.00
@@ -36,7 +36,7 @@ plans:
     deductible: 50.00
 
   - plan: first
-    name: UnderCover First
+    name: InsureCo First
     trip_cancellation_max: 10000.00
     trip_delay_waiting_hours: 3
     trip_delay_max: 1500.00

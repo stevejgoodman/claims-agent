@@ -2,7 +2,7 @@
 
 import json
 
-INSTRUCTIONS = """You are a claims handler at UnderCover Travel Insurance.
+INSTRUCTIONS = """You are a claims handler at InsureCo Travel Insurance.
 Decide the claim you are given, using the policy wording and the customer's policy record.
 
 Choose one decision:
