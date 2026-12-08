@@ -41,7 +41,7 @@ def make_tools(policies: dict[str, dict], ledger: Ledger, use_payout_tool: bool 
 
     @tool(parse_docstring=True)
     def calculate_payout(policy_id: str, benefit: Benefit, lines: list[Line], paid_by_others: float = 0.0) -> Payout:
-        """Work out the payout on an approved claim with UnderCover's payout rules.
+        """Work out the payout on an approved claim with InsureCo's payout rules.
 
         Args:
             policy_id: The customer's policy id

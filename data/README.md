@@ -1,6 +1,6 @@
-# UnderCover seed data
+# InsureCo seed data
 
-The data behind UnderCover Travel Insurance, a fictional insurer. Everything here is invented, including the people, the airlines and the hotels. Amounts are in US dollars.
+The data behind InsureCo Travel Insurance, a fictional insurer. Everything here is invented, including the people, the airlines and the hotels. Amounts are in US dollars.
 
 ## The insurer's systems
 

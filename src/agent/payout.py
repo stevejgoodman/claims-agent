@@ -1,4 +1,4 @@
-"""UnderCover's payout rules for an approved claim.
+"""InsureCo's payout rules for an approved claim.
 
 The rules come from section 10 of the policy wording, the plan limits in data/plans.json
 and sections 6, 7 and 10 of the claims manual.
@@ -79,7 +79,7 @@ def step(description: str, amount: float) -> Step:
 
 
 def limit_for(line: Line, policy: dict) -> float:
-    """Return the most UnderCover pays for one line of a claim.
+    """Return the most InsureCo pays for one line of a claim.
 
     Args:
         line: The item or expense

@@ -15,7 +15,7 @@ def is_right(answer, expected):
 
 
 def mistake_cost(answer, expected):
-    """What the agent's answer costs UnderCover, against the handler's decision."""
+    """What the agent's answer costs InsureCo, against the handler's decision."""
     if answer["decision"] == expected["decision"]:
         return abs(answer["payout"] - expected["payout"]) if answer["decision"] == "approve" else 0
     if answer["decision"] == "decline":
