@@ -24,4 +24,11 @@
 
 **Agent key**: The secret the agent presents to InsureCo's app to identify itself as the agent. It grants only what the agent may do and never stands in for a Handler.
 
-**Attempt**: One run of a claim agent at deciding one claim, from a clean start. An attempt is **open** while a dispatch or evaluation is working it; the agent may read or act on a claim only while it has an open attempt.
+**Attempt**: One run of a claim agent at deciding one claim, from a clean start. An attempt is **open** while a dispatch or evaluation is working it; the agent may read or act on a claim only while it has an open attempt. An attempt ends only as **decided** or **failed**: one interrupted by a crash, a stop or lasting rate limits stays **unclosed** and is resumed as the same attempt.
+
+**Labeled set**: A fixed group of claims with our handlers' decisions on them, used only to score the agent. There are three: **set A** (for developing the agent), **set B** (the held-out set, which only scores changes and is never read by anything in the agent) and the **security set** (the prompt-injection claim). Each of sets A and B has a **tiny** subset. Handlers' decisions on a labeled set are never shown to the claim agent.
+
+**Queue**: The claims waiting to be decided, which are set A's claims. A claim's **place** in the queue is one of: waiting, in progress, waiting for sign-off, decided, or left for a handler. A referral is decided. **Left for a handler** means only that the agent failed on the claim twice.
+_Avoid_: status (for a claim's place)
+
+**Evaluation copy**: A copy of a labeled-set claim worked by an evaluation. It never shows in the queue, nobody can sign it off, and its claim history holds only the customer's seeded earlier claims.
