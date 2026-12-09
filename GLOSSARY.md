@@ -20,8 +20,25 @@
 
 **Refusal**: A tool call turned down for breaking an access rule, by the Gateway policy or by the app. A Payment held over the approval limit is not a refusal; it is the expected path for a large approval.
 
-**Handler**: One of InsureCo's claims staff, signed in with their own email and password. Only a handler can sign off a held Payment, start a dispatch or change a setting. The agent never acts as a handler.
+**Handler**: One of InsureCo's claims staff, signed in with their own email and password. Any handler can start a dispatch or an evaluation. Only a handler who **can sign off over the limit** can sign off a held Payment or change a setting; anyone else is told what they can't do and why. The agent never acts as a handler.
 
 **Agent key**: The secret the agent presents to InsureCo's app to identify itself as the agent. It grants only what the agent may do and never stands in for a Handler.
 
-**Attempt**: One run of a claim agent at deciding one claim, from a clean start. An attempt is **open** while a dispatch or evaluation is working it; the agent may read or act on a claim only while it has an open attempt.
+**Attempt**: One run of a claim agent at deciding one claim, from a clean start. An attempt is **open** while a dispatch or evaluation is working it; the agent may read or act on a claim only while it has an open attempt. An attempt ends only as **decided** or **failed**: one interrupted by a crash, a stop or lasting rate limits stays **unclosed** and is resumed as the same attempt.
+
+**Step**: One thing a claim agent did in an attempt, as a handler sees it on the claim: the security check, a tool call, a lookup in the context layer, a search of or save to the memory, a refusal, a Payment held, or the attempt failing. A resumed attempt carries on its steps and never repeats one. Model calls and their tokens are not steps.
+
+**Labeled set**: A fixed group of claims with our handlers' decisions on them, used only to score the agent. There are three: **set A** (for developing the agent), **set B** (the held-out set, which only scores changes and is never read by anything in the agent) and the **security set** (the prompt-injection claim). Each of sets A and B has a **tiny** subset. Handlers' decisions on a labeled set are never shown to the claim agent.
+
+**Queue**: The claims waiting to be decided, which are set A's claims. A claim's **place** in the queue is one of: waiting, in progress, waiting for sign-off, decided, or left for a handler. A referral is decided. **Left for a handler** means only that the agent failed on the claim twice.
+_Avoid_: status (for a claim's place)
+
+**Run**: One dispatch or one evaluation. A run is **requested** when a handler starts it, **running** once the agent worker takes it, and ends **finished** or **stopped**. Only one run is requested or running at a time.
+
+**Dispatch**: A run that works the queue's waiting and in-progress claims, oldest submitted first, chosen when the dispatch is started. Working one named claim on its own is not a dispatch.
+
+**Evaluation**: A run that works evaluation copies of a labeled set, whole or its tiny subset, and is scored against our handlers' decisions when it finishes.
+
+**Agent worker**: The local process that takes requested runs from the app and works them with claim agents. There is no way to stop a run except stopping the worker; a stopped run is never resumed, but the next dispatch carries on its unclosed attempts.
+
+**Evaluation copy**: A copy of a labeled-set claim worked by an evaluation. It never shows in the queue, nobody can sign it off, and its claim history holds only the customer's seeded earlier claims.
