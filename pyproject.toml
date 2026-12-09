@@ -77,6 +77,7 @@ source = ["src"]
 omit = ["*/tests/*"]
 
 [tool.coverage.report]
+fail_under = 80
 
 [tool.pyright]
 include = ["backend", "agent"]

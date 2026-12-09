@@ -1,0 +1,26 @@
+# Status
+
+## Built
+
+**Phase 1** only: a single claim agent in `src/agent/` that decides one claim in-process from the files in `data/`, with DeepEval experiments in `src/evals/` and the notebooks in `notebooks/`. There's no app, worker, handler pages or infrastructure yet.
+
+Phase 1's three set B runs, the baseline Phase 2's switch-over gate is measured against, are in `data/evals/results/set_b/`.
+
+## Next
+
+Phase 2 is designed and ready to build, as the eight briefs in `docs/briefs/`. Start with brief 1a; brief 4a can run alongside it. Brief 2 retires Phase 1's agent.
+
+| Brief | Slice | State |
+|---|---|---|
+| 1a | The agent-facing app | not started |
+| 1b | The handler-facing app | not started |
+| 2 | The agent worker, direct route | not started |
+| 3 | The handler pages | not started |
+| 4a | AWS data | not started |
+| 4b | AWS app | not started |
+| 5 | The Gateway route | not started |
+| 6 | The finish line | not started |
+
+## How to run it
+
+Phase 1: `uv sync`, then `uv run pytest`. Its paid evals run with `uv run pytest -m eval`.
