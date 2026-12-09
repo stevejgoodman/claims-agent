@@ -41,4 +41,6 @@ _Avoid_: status (for a claim's place)
 
 **Agent worker**: The local process that takes requested runs from the app and works them with claim agents. There is no way to stop a run except stopping the worker; a stopped run is never resumed, but the next dispatch carries on its unclosed attempts.
 
+**Route**: The way the claim agent's tool calls and Payments reach the app and the context layer: **through the Gateway**, where the Gateway policy sees every call, or **direct**. The route is fixed for each agent worker, and every run the worker takes uses it. A run records the route it took.
+
 **Evaluation copy**: A copy of a labeled-set claim worked by an evaluation. It never shows in the queue, nobody can sign it off, and its claim history holds only the customer's seeded earlier claims.
