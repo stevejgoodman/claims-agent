@@ -8,7 +8,7 @@ Phase 2's AWS resources are defined with the AWS CDK in Python, in `infra/`, and
 - the context-layer and memory Lambdas
 - Transaction Search and a budget
 
-L2 constructs are used where they exist, and L1 `Cfn*` constructs for the AgentCore resources, all of which CloudFormation supports.
+L2 constructs are used where they cover our settings, including `aws_cdk.aws_bedrockagentcore` (`Gateway`, `GatewayTarget`, `ToolSchema`, `LambdaTargetConfiguration`) for the AgentCore resources. L1 `Cfn*` constructs fill any gap, such as the Policy engine or `exceptionLevel` if the L2 lacks them. CloudFormation supports all of these resources. (L2 use amended in [How are the context-layer and memory Lambdas packaged and deployed?](https://github.com/stevejgoodman/claims-agent/issues/27).)
 
 There are three stacks:
 
