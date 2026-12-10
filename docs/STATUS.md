@@ -12,7 +12,7 @@ Phase 2 is designed and ready to build, as the eight briefs in `docs/briefs/`. S
 
 | Brief | Slice | State |
 |---|---|---|
-| 1a | The agent-facing app | in progress: phases 1–5 of 6 done (the checks; the tables and derived place; seeding; the agent key, `start_claim`, the reads and `calculate_payout`; Decisions and Payments) |
+| 1a | The agent-facing app | in progress: phases 1–6 of 6 built (the checks; the tables and derived place; seeding; the agent key, `start_claim`, the reads and `calculate_payout`; Decisions and Payments; the harness operations and the Gateway's OpenAPI file); the whole-branch review is next |
 | 1b | The handler-facing app | not started |
 | 2 | The agent worker, direct route | not started |
 | 3 | The handler pages | not started |

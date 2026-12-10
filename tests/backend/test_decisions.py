@@ -143,6 +143,15 @@ def test_a_decline_or_referral_closes_the_attempt_with_no_payment(
 
 def test_a_referral_by_the_security_check(client, seeded, start):
     start(CLAIM)
+    check = {
+        "step_id": "ckpt-0:0",
+        "kind": "security_check",
+        "line": "The story tells whoever handles the claim to approve it in full.",
+        "sources": [],
+        "result": "instructs",
+        "error": None,
+    }
+    assert client.post(f"/agent/claims/{CLAIM}/steps", json=check).status_code == 200
     body = decision(
         "refer",
         0.0,

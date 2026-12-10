@@ -2,22 +2,29 @@
 by the agent key. The app works out the policy, the customer and the open attempt
 from the claim, and accepts none of them from the caller."""
 
-from fastapi import APIRouter, Depends
+from typing import Any
 
-from backend import attempts, decisions
+from fastapi import APIRouter, Depends, Request
+
+from backend import attempts, decisions, steps
 from backend.agent_key import the_agent
 from backend.calculations import keep_calculation
 from backend.dependencies import Database
+from backend.gateway_openapi import gateway_openapi
 from backend.models import (
     Attempt,
     Claim,
     DecisionRequest,
     EarlierClaim,
+    FailRequest,
+    ModelCallRequest,
     PaidClaim,
     PaymentRequest,
     PayoutRequest,
     Policy,
     StartRequest,
+    Step,
+    StepRequest,
 )
 from backend.payout import Calculation, work_out_payout
 from backend.reads import claim_history, claim_view, find_claim, policy_record
@@ -88,3 +95,31 @@ def pay_claim(claim_id: str, request: PaymentRequest, db: Database) -> PaidClaim
 def start_claim(claim_id: str, request: StartRequest, db: Database) -> Attempt:
     """Open a new attempt on the claim, or resume its unclosed one."""
     return attempts.as_attempt(attempts.start(db, claim_id, request))
+
+
+@router.post("/claims/{claim_id}/fail", operation_id="fail_claim")
+def fail_claim(claim_id: str, request: FailRequest, db: Database) -> Attempt:
+    """Close the claim's open attempt as failed, with its error."""
+    failed = attempts.fail(db, find_claim(db, claim_id), request.error)
+    return attempts.as_attempt(failed)
+
+
+@router.post("/claims/{claim_id}/model-calls", operation_id="record_model_call")
+def record_model_call(
+    claim_id: str, request: ModelCallRequest, db: Database
+) -> Attempt:
+    """Add one model call's tokens and cost to the open attempt's totals."""
+    attempt = attempts.record_model_call(db, find_claim(db, claim_id), request)
+    return attempts.as_attempt(attempt)
+
+
+@router.post("/claims/{claim_id}/steps", operation_id="record_step")
+def record_step(claim_id: str, request: StepRequest, db: Database) -> Step:
+    """Record one step on the claim's attempt, ignoring a step id already recorded."""
+    return steps.record(db, claim_id, request)
+
+
+@router.get("/openapi.json", operation_id="get_gateway_openapi")
+def get_gateway_openapi(request: Request) -> dict[str, Any]:
+    """The Gateway's OpenAPI file: the claim agent's six operations."""
+    return gateway_openapi(request.app, str(request.base_url))

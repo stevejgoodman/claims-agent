@@ -41,6 +41,21 @@ def unclosed_attempt(db: Connection, claim_id: str) -> RowMapping | None:
     return db.execute(query).mappings().first()
 
 
+def latest_attempt(
+    db: Connection, claim_id: str, lock: bool = False
+) -> RowMapping | None:
+    """Return the claim's most recent attempt, if any, locked for update if asked."""
+    query = (
+        select(attempts)
+        .where(attempts.c.claim_id == claim_id)
+        .order_by(attempts.c.number.desc())
+        .limit(1)
+    )
+    if lock:
+        query = query.with_for_update()
+    return db.execute(query).mappings().first()
+
+
 def open_attempt(db: Connection, claim: RowMapping) -> RowMapping:
     """Return the attempt open on a claim, or raise a 409."""
     attempt = unclosed_attempt(db, claim["claim_id"])
@@ -64,13 +79,18 @@ def is_workable(db: Connection, claim_id: str) -> bool:
     return db.execute(query).scalar_one()
 
 
+def attempt_row(db: Connection, attempt_id: int) -> RowMapping:
+    """Return one attempt's row."""
+    query = select(attempts).where(attempts.c.id == attempt_id)
+    return db.execute(query).mappings().one()
+
+
 def resume(db: Connection, attempt: RowMapping, trace_id: str) -> RowMapping:
     """Carry on an unclosed attempt, under the harness's new trace."""
     db.execute(
         update(attempts).where(attempts.c.id == attempt["id"]).values(trace_id=trace_id)
     )
-    query = select(attempts).where(attempts.c.id == attempt["id"])
-    return db.execute(query).mappings().one()
+    return attempt_row(db, attempt["id"])
 
 
 def open_new(db: Connection, claim_id: str, request: StartRequest) -> RowMapping:
@@ -137,6 +157,22 @@ def add_model_call(db: Connection, attempt_id: int, call: ModelCallRequest) -> N
             cost=attempts.c.cost + call.cost,
         )
     )
+
+
+def fail(db: Connection, claim: RowMapping, error: str) -> RowMapping:
+    """Close the claim's open attempt as failed with its error, returning it."""
+    attempt = open_attempt(db, claim)
+    close(db, attempt["id"], AttemptState.FAILED, error)
+    return attempt_row(db, attempt["id"])
+
+
+def record_model_call(
+    db: Connection, claim: RowMapping, call: ModelCallRequest
+) -> RowMapping:
+    """Add a model call to the claim's open attempt, returning the attempt."""
+    attempt = open_attempt(db, claim)
+    add_model_call(db, attempt["id"], call)
+    return attempt_row(db, attempt["id"])
 
 
 def as_attempt(row: RowMapping) -> Attempt:

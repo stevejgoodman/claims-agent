@@ -135,12 +135,12 @@ Dependencies only point down the table, and no module imports `agent` or `evals`
 
 `fail_claim`, `record_model_call`, `record_step` (`steps.py`), `gateway_openapi.py`, `api_rules.py`, `GET /agent/openapi.json`. Then the review of the whole branch against `main`, the fixes it calls for, and the final `make check`.
 
-- [ ] `fail_claim` closes the attempt as failed with its error. One failure leaves the place in progress, two leave it for a handler, and failing with no open attempt gets a 409
-- [ ] `record_model_call` adds up tokens and cost across calls on the attempt
-- [ ] `record_step` records with the next number. A repeated step id is ignored and leaves one row. A `security_check` step sets the attempt's result. With no attempt it gets a 409. Steps after a decided attempt follow the answer to question 1
-- [ ] The served file has exactly the six operations, each with an operationId and a one-line description, `rule_breaks` returns `[]`, it has no security schemes or header parameters, `servers` is the given URL, and `pay_claim`'s body requires `amount`
-- [ ] `rule_breaks` over the app's whole `/agent` schema (harness operations included) returns `[]`
-- [ ] `GET /agent/openapi.json` with no key gets a 401
+- [x] `fail_claim` closes the attempt as failed with its error. One failure leaves the place in progress, two leave it for a handler, and failing with no open attempt gets a 409
+- [x] `record_model_call` adds up tokens and cost across calls on the attempt
+- [x] `record_step` records with the next number. A repeated step id is ignored and leaves one row. A `security_check` step sets the attempt's result. With no attempt it gets a 409. Steps after a decided attempt follow the answer to question 1
+- [x] The served file has exactly the six operations, each with an operationId and a one-line description, `rule_breaks` returns `[]`, it has no security schemes or header parameters, `servers` is the given URL, and `pay_claim`'s body requires `amount`
+- [x] `rule_breaks` over the app's whole `/agent` schema (harness operations included) returns `[]`
+- [x] `GET /agent/openapi.json` with no key gets a 401
 - [ ] The whole-branch review is done and fixed, and `make check` is green
 
 **Live check:** none. The brief makes this slice tests only.
