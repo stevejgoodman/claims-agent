@@ -70,6 +70,12 @@ class Claim(BaseModel):
     payment: Payment | None
 
 
+class PaidClaim(Claim):
+    """A claim after a payment call, with what the call did in a line."""
+
+    message: str
+
+
 class Trip(BaseModel):
     """The trip a policy covers."""
 

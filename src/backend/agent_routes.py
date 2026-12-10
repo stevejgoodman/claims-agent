@@ -4,14 +4,17 @@ from the claim, and accepts none of them from the caller."""
 
 from fastapi import APIRouter, Depends
 
-from backend import attempts
+from backend import attempts, decisions
 from backend.agent_key import the_agent
 from backend.calculations import keep_calculation
 from backend.dependencies import Database
 from backend.models import (
     Attempt,
     Claim,
+    DecisionRequest,
     EarlierClaim,
+    PaidClaim,
+    PaymentRequest,
     PayoutRequest,
     Policy,
     StartRequest,
@@ -64,6 +67,21 @@ def calculate_payout(
     )
     keep_calculation(db, attempt, calculation)
     return calculation
+
+
+@router.post("/claims/{claim_id}/decision", operation_id="record_decision")
+def record_decision(claim_id: str, request: DecisionRequest, db: Database) -> Claim:
+    """Record the Decision on the claim, meeting claims manual section 14."""
+    decisions.record(db, claim_id, request)
+    return claim_view(db, find_claim(db, claim_id))
+
+
+@router.post("/claims/{claim_id}/payment", operation_id="pay_claim")
+def pay_claim(claim_id: str, request: PaymentRequest, db: Database) -> PaidClaim:
+    """Pay an approved claim, or hold the payment over the approval limit."""
+    message = decisions.pay(db, claim_id, request.amount)
+    claim = claim_view(db, find_claim(db, claim_id))
+    return PaidClaim(**claim.model_dump(), message=message)
 
 
 @router.post("/claims/{claim_id}/start", operation_id="start_claim")

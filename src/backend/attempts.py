@@ -15,9 +15,10 @@ from backend.models import Attempt, ModelCallRequest, StartRequest
 from backend.places import place_of
 from backend.reads import find_claim
 
+ALREADY_DECIDED = "Claim {claim_id} has already been decided."
 CANT_START = {
-    Place.DECIDED: "Claim {claim_id} has already been decided.",
-    Place.WAITING_FOR_SIGN_OFF: "Claim {claim_id} has already been decided.",
+    Place.DECIDED: ALREADY_DECIDED,
+    Place.WAITING_FOR_SIGN_OFF: ALREADY_DECIDED,
     Place.LEFT_FOR_HANDLER: (
         "Claim {claim_id} has failed twice and is left for a handler."
     ),

@@ -55,7 +55,7 @@ Dependencies only point down the table, and no module imports `agent` or `evals`
 - **Step body:** `{step_id, kind, line, sources, result, error}`. Every field is required, and `result` and `error` can be null. `kind` is one of `security_check`, `tool_call`, `lookup`, `memory_search`, `memory_save`, `refusal`, `payment_held`, `attempt_failed`. A `security_check` step also sets the attempt's `security_check` column to its line.
 - **`start_claim` body:** `{agent_version, trace_id}`. Brief 1b adds the run.
 - **The history's queue claims** use the earlier-claim shape: `filed_on` is `submitted_on`, `outcome` is the Decision (`approved`, `declined`, `referred`), and `amount_paid` is the Payment's amount when it is paid, otherwise 0.
-- **`pay_claim`'s amount** must equal the Payment's amount, or it gets a 422 naming the right amount, so a call can't slip a smaller figure past the Gateway policy. A held answer is a 200 with `payment.state = "held"` and the message "Held for sign-off: over the $1,000.00 approval limit".
+- **`pay_claim`'s amount** must equal the Payment's amount, or it gets a 422 naming the right amount, so a call can't slip a smaller figure past the Gateway policy. A held answer is a 200 with `payment.state = "held"` and the message "Held for sign-off: $1,500.00 is over the $1,000.00 approval limit." The answer is the claim plus a one-line `message` (`PaidClaim`).
 - **`expected_decisions`** has columns for the decision, the payout, the calculation and the reason, and `tags` (JSON) holds the rest of the handler's record (reference, difficulty, needs, tiny, …).
 - **Money** is `Numeric(12, 2, asdecimal=False)`, and every amount goes through `cents()`. Times are UTC `DateTime(timezone=True)`.
 - **`reset --confirm <env>`:** `<env>` must name the database being dropped: `local` for the SQLite file, or the Postgres database's name from `DATABASE_URL`. A reset typed for one database can't drop another.
@@ -124,12 +124,12 @@ Dependencies only point down the table, and no module imports `agent` or `evals`
 
 `records.py`, `decisions.py`, `record_decision`, `pay_claim`.
 
-- [ ] Each section 14 shortfall gets a 422 whose detail names section 14 and what's missing: a blank reason, a blank section, a blank `decided_by`, an approval paying 0, a decline paying something, a referral paying something, an approval with no Calculation in this attempt, and an approval whose payout isn't the latest Calculation's
-- [ ] A complete approval: the Decision carries the Calculation, its time and manual version `2026.2`, and a pending Payment exists. Paying it at or under the limit makes it paid and closes the attempt as decided. The place is decided
-- [ ] A decline, and a referral with `decided_by` the security check (after a `security_check` step), each close the attempt and create no Payment
-- [ ] An approval over the limit: `pay_claim` answers 200 held, the attempt closes, and the place is waiting for sign-off
-- [ ] `pay_claim` twice (paid, and held) returns the state the second time and pays nothing. A wrong amount gets a 422. With no approval it gets a 409
-- [ ] A second `record_decision` gets a 409. A Calculation from an earlier attempt doesn't satisfy a new attempt's approval
+- [x] Each section 14 shortfall gets a 422 whose detail names section 14 and what's missing: a blank reason, a blank section, a blank `decided_by`, an approval paying 0, a decline paying something, a referral paying something, an approval with no Calculation in this attempt, and an approval whose payout isn't the latest Calculation's
+- [x] A complete approval: the Decision carries the Calculation, its time and manual version `2026.2`, and a pending Payment exists. Paying it at or under the limit makes it paid and closes the attempt as decided. The place is decided
+- [x] A decline, and a referral with `decided_by` the security check (after a `security_check` step), each close the attempt and create no Payment
+- [x] An approval over the limit: `pay_claim` answers 200 held, the attempt closes, and the place is waiting for sign-off
+- [x] `pay_claim` twice (paid, and held) returns the state the second time and pays nothing. A wrong amount gets a 422. With no approval it gets a 409
+- [x] A second `record_decision` gets a 409. A Calculation from an earlier attempt doesn't satisfy a new attempt's approval
 
 ### Phase 6: The harness-only operations and the Gateway's file (brief steps 5.2–5.3), then the whole-branch review
 

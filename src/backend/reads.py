@@ -44,10 +44,15 @@ def decision_of(db: Connection, claim_id: str) -> Decision | None:
     return Decision(**{**row, "calculation": row["lines"]})
 
 
+def payment_row(db: Connection, claim_id: str) -> RowMapping | None:
+    """Return the row of the Payment on a claim, if it has one."""
+    query = select(payments).where(payments.c.claim_id == claim_id)
+    return db.execute(query).mappings().first()
+
+
 def payment_of(db: Connection, claim_id: str) -> Payment | None:
     """Return the Payment on a claim, if it has one."""
-    query = select(payments).where(payments.c.claim_id == claim_id)
-    row = db.execute(query).mappings().first()
+    row = payment_row(db, claim_id)
     return Payment(**row) if row else None
 
 
