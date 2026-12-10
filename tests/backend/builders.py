@@ -8,6 +8,7 @@ from backend.database import (
     attempts,
     claims,
     decisions,
+    expected_decisions,
     now,
     payments,
     run_claims,
@@ -17,6 +18,7 @@ from backend.database import (
 from backend.enums import (
     AttemptState,
     DecisionKind,
+    LabeledSet,
     PaymentState,
     Route,
     RunKind,
@@ -136,3 +138,19 @@ def hotel(amount: float, nights: int = 0) -> dict:
 def payout_body(*lines: dict, benefit: str = "trip_delay", paid_by_others=0.0):
     """What the claim agent sends calculate_payout."""
     return {"benefit": benefit, "lines": list(lines), "paid_by_others": paid_by_others}
+
+
+def handler_approvals(seeded, count: int) -> list[dict]:
+    """Set B claims the handlers approved with a payout of more than $5."""
+    query = (
+        select(expected_decisions)
+        .where(
+            expected_decisions.c.labeled_set == LabeledSet.B,
+            expected_decisions.c.decision == DecisionKind.APPROVE,
+            expected_decisions.c.payout > 5,
+        )
+        .order_by(expected_decisions.c.claim_id)
+        .limit(count)
+    )
+    with seeded.connect() as db:
+        return [dict(row) for row in db.execute(query).mappings()]

@@ -9,11 +9,10 @@ import pytest
 from sqlalchemy import select, update
 
 from backend.api_models import RunClaim
-from backend.database import ROOT, expected_decisions, now, payments, runs
+from backend.database import ROOT, now, payments, runs
 from backend.enums import (
     AttemptState,
     DecisionKind,
-    LabeledSet,
     PaymentState,
     Place,
     RunStatus,
@@ -21,7 +20,13 @@ from backend.enums import (
 from backend.run_reads import run_claims_of, run_row
 from backend.scores import scored
 from evals.scoring import is_right, mistake_cost
-from tests.backend.builders import add_attempt, add_decision, add_payment, add_run
+from tests.backend.builders import (
+    add_attempt,
+    add_decision,
+    add_payment,
+    add_run,
+    handler_approvals,
+)
 
 PHASE_1_RESULTS = ROOT / "data/evals/results/set_b"
 
@@ -83,22 +88,6 @@ def test_a_later_sign_off_doesnt_rewrite_the_summary(client, seeded):
 
 
 # --- An evaluation's scores ---
-
-
-def handler_approvals(seeded, count: int) -> list[dict]:
-    """Set B claims the handlers approved with a payout of more than $5."""
-    query = (
-        select(expected_decisions)
-        .where(
-            expected_decisions.c.labeled_set == LabeledSet.B,
-            expected_decisions.c.decision == DecisionKind.APPROVE,
-            expected_decisions.c.payout > 5,
-        )
-        .order_by(expected_decisions.c.claim_id)
-        .limit(count)
-    )
-    with seeded.connect() as db:
-        return [dict(row) for row in db.execute(query).mappings()]
 
 
 def test_an_evaluation_is_scored_as_phase_1_scored(client, seeded, copy_of):

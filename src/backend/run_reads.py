@@ -9,9 +9,9 @@ those attempts, each counted only from the run's start to its end (or to now).
 from collections import defaultdict
 from datetime import datetime
 
-from sqlalchemy import Connection, RowMapping, exists, select
+from sqlalchemy import Connection, RowMapping, Select, exists, select
 
-from backend.api_models import Run, RunClaim
+from backend.api_models import CurrentRun, DispatchPage, Run, RunClaim
 from backend.database import (
     ACTIVE_RUN,
     attempts,
@@ -22,8 +22,10 @@ from backend.database import (
     run_claims,
     runs,
 )
+from backend.enums import RunKind
 from backend.errors import not_found
 from backend.places import place
+from backend.worker import worker_status
 
 RUN_NOT_FOUND = "Run {run_id} wasn't found."
 
@@ -64,12 +66,26 @@ def active_run(db: Connection) -> RowMapping | None:
     return db.execute(query).mappings().first()
 
 
-def run_view(db: Connection, run_id: int) -> Run:
-    """One run, with the name of the handler who started it."""
-    row = run_row(db, run_id)
-    query = select(handlers.c.name).where(handlers.c.handler_id == row["started_by"])
+def named_runs() -> Select:
+    """Runs, each with the name of the handler who started it."""
+    return select(runs, handlers.c.name.label("started_by_name")).join(
+        handlers, handlers.c.handler_id == runs.c.started_by
+    )
+
+
+def as_run(row: RowMapping) -> Run:
+    """A row of `named_runs` as the pages see it."""
     fields = {name: row[name] for name in Run.model_fields if name != "started_by"}
-    return Run(**fields, started_by=db.execute(query).scalar_one())
+    return Run(**fields, started_by=row["started_by_name"])
+
+
+def run_view(db: Connection, run_id: int) -> Run:
+    """One run, with the name of the handler who started it, or a 404."""
+    query = named_runs().where(runs.c.run_id == run_id)
+    row = db.execute(query).mappings().first()
+    if row is None:
+        raise not_found(RUN_NOT_FOUND.format(run_id=run_id))
+    return as_run(row)
 
 
 def seconds_between(start: datetime | None, end: datetime | None) -> float:
@@ -121,3 +137,43 @@ def run_claims_of(db: Connection, run: RowMapping) -> list[RunClaim]:
         RunClaim(**row, cost=cost[row["claim_id"]], seconds=seconds[row["claim_id"]])
         for row in db.execute(query).mappings()
     ]
+
+
+def latest_run(db: Connection, kind: RunKind | None = None) -> RowMapping | None:
+    """The newest run of `named_runs`, of one kind if given, or None."""
+    query = named_runs().order_by(runs.c.run_id.desc()).limit(1)
+    if kind is not None:
+        query = query.where(runs.c.kind == kind)
+    return db.execute(query).mappings().first()
+
+
+def current_run(db: Connection) -> CurrentRun:
+    """The latest run, whatever its status, and the agent worker's state."""
+    row = latest_run(db)
+    return CurrentRun(
+        run=as_run(row) if row is not None else None, worker=worker_status(db)
+    )
+
+
+def latest_dispatch(db: Connection) -> DispatchPage | None:
+    """The newest dispatch with its claims, cost and time, or None."""
+    row = latest_run(db, RunKind.DISPATCH)
+    if row is None:
+        return None
+    run_claims_now = run_claims_of(db, row)
+    return DispatchPage(
+        run=as_run(row),
+        claims=run_claims_now,
+        cost=sum(claim.cost for claim in run_claims_now),
+        seconds=run_seconds(row),
+    )
+
+
+def evaluations(db: Connection) -> list[Run]:
+    """Every evaluation, newest first, with its measures once it has finished."""
+    query = (
+        named_runs()
+        .where(runs.c.kind == RunKind.EVALUATION)
+        .order_by(runs.c.run_id.desc())
+    )
+    return [as_run(row) for row in db.execute(query).mappings()]

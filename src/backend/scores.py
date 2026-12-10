@@ -6,11 +6,12 @@ from statistics import fmean
 
 from sqlalchemy import Connection, RowMapping, select
 
-from backend.api_models import Measures, RunClaim, ScoredClaim
-from backend.database import expected_decisions
-from backend.enums import DecisionKind, LabeledSet
+from backend.api_models import EvaluationPage, Measures, RunClaim, ScoredClaim
+from backend.database import expected_decisions, runs
+from backend.enums import DecisionKind, LabeledSet, RunKind
+from backend.errors import not_found
 from backend.money import cents
-from backend.run_reads import run_claims_of, run_seconds
+from backend.run_reads import as_run, named_runs, run_claims_of, run_seconds
 from evals.scoring import is_right, mistake_cost
 
 
@@ -74,3 +75,21 @@ def measures(claims: list[ScoredClaim], seconds: float) -> Measures:
 def score(db: Connection, run: RowMapping) -> Measures:
     """Score a finished evaluation."""
     return measures(scored_claims(db, run), run_seconds(run))
+
+
+def evaluation_page(db: Connection, run_id: int) -> EvaluationPage:
+    """An evaluation with each copy beside the handler's decision, as it stands; or
+    a 404 when no evaluation has that id."""
+    query = named_runs().where(
+        runs.c.run_id == run_id, runs.c.kind == RunKind.EVALUATION
+    )
+    run = db.execute(query).mappings().first()
+    if run is None:
+        raise not_found(f"Evaluation {run_id} wasn't found.")
+    claims = scored_claims(db, run)
+    return EvaluationPage(
+        run=as_run(run),
+        claims=claims,
+        cost=sum(claim.cost for claim in claims),
+        seconds=run_seconds(run),
+    )

@@ -10,14 +10,20 @@ from fastapi.responses import JSONResponse
 from backend import decisions, runs, settings
 from backend.api_models import (
     ApprovalLimitRequest,
+    ClaimPage,
+    CurrentRun,
+    DispatchPage,
     DispatchRequest,
+    EvaluationPage,
     EvaluationRequest,
     Handler,
     Health,
+    QueueClaim,
     Run,
     Settings,
     SignInRequest,
 )
+from backend.claim_page import claim_page
 from backend.dependencies import Database
 from backend.errors import answer, unauthorized
 from backend.handler_guard import (
@@ -27,7 +33,9 @@ from backend.handler_guard import (
     signed_in_handler,
 )
 from backend.models import Payment
-from backend.run_reads import run_view
+from backend.queue_page import queue_view
+from backend.run_reads import current_run, evaluations, latest_dispatch, run_view
+from backend.scores import evaluation_page
 from backend.sessions import SESSION_COOKIE, clear_cookie, close_session, set_cookie
 from backend.sign_in import WRONG, sign_in
 
@@ -134,3 +142,39 @@ def change_approval_limit(
         db, settings.APPROVAL_LIMIT, body.approval_limit, handler.handler_id
     )
     return settings.settings_view(db)
+
+
+@router.get("/queue", operation_id="get_queue")
+def get_queue(db: Database) -> list[QueueClaim]:
+    """Get the queue, oldest submitted first, with where each claim stands."""
+    return queue_view(db)
+
+
+@router.get("/runs/current", operation_id="get_run_status")
+def get_run_status(db: Database) -> CurrentRun:
+    """Get the latest run and whether the agent worker is online."""
+    return current_run(db)
+
+
+@router.get("/dispatches/latest", operation_id="get_latest_dispatch")
+def get_latest_dispatch(db: Database) -> DispatchPage | None:
+    """Get the newest dispatch with its claims, cost, time and summary, or null."""
+    return latest_dispatch(db)
+
+
+@router.get("/evaluations", operation_id="list_evaluations")
+def list_evaluations(db: Database) -> list[Run]:
+    """List the evaluations, newest first, with their measures."""
+    return evaluations(db)
+
+
+@router.get("/evaluations/{run_id}", operation_id="get_evaluation")
+def get_evaluation(run_id: int, db: Database) -> EvaluationPage:
+    """Get an evaluation with each copy beside the handler's decision."""
+    return evaluation_page(db, run_id)
+
+
+@router.get("/claims/{claim_id}", operation_id="get_claim_page")
+def get_claim_page(claim_id: str, db: Database) -> ClaimPage:
+    """Get a claim in full: its Decision, Payment, attempts, steps and lookups."""
+    return claim_page(db, claim_id)

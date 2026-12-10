@@ -201,13 +201,13 @@ The brief's steps are reordered so that sign-in comes first. That way every hand
 
 `api_models.py`, `claim_page.py`, and the read routes. Then the review of the whole branch against `main`, the fixes it calls for, and the final `make check`.
 
-- [ ] `get_queue` returns set A's 50 claims with their places, and no copy
-- [ ] `get_run_status` returns null and the offline worker before any run. Afterwards it returns the latest run with its route and status, and the worker's `last_seen_at`, route and `online` (true at 29 s, false at 31 s)
-- [ ] `get_latest_dispatch` returns null before any dispatch. After one it returns its claims in order with each place, cost and seconds, the run's cost and time, and the summary once it is finished
-- [ ] `list_evaluations` is newest first with measures. `get_evaluation` puts each copy beside its handler's decision with `right` false on the misses. A stopped evaluation has null measures
-- [ ] `get_claim_page` for an approved claim returns the Decision with its Calculation lines and the Payment. It returns each attempt with its state, error, cost, seconds and `trace_id`, and its steps in order. "Context used" lists each looked-up file once, with its system, owner and review date, even when two lookups found the same file. For a copy it also returns `source_claim_id` and the evaluation's run id
-- [ ] `get_settings` returns the limit, who changed it and when, and its changes newest first, with the seed's change showing no handler
-- [ ] Every `/api` route but the three open ones gets a 401 without a session (parametrized over the router's routes). `rule_breaks` over the whole app's schema returns `[]`
+- [x] `get_queue` returns set A's 50 claims with their places, and no copy
+- [x] `get_run_status` returns null and the offline worker before any run. Afterwards it returns the latest run with its route and status, and the worker's `last_seen_at`, route and `online` (true at 29 s, false at 31 s)
+- [x] `get_latest_dispatch` returns null before any dispatch. After one it returns its claims in order with each place, cost and seconds, the run's cost and time, and the summary once it is finished
+- [x] `list_evaluations` is newest first with measures. `get_evaluation` puts each copy beside its handler's decision with `right` false on the misses. A stopped evaluation has null measures
+- [x] `get_claim_page` for an approved claim returns the Decision with its Calculation lines and the Payment. It returns each attempt with its state, error, cost, seconds and `trace_id`, and its steps in order. "Context used" lists each looked-up file once, with its system, owner and review date, even when two lookups found the same file. For a copy it also returns `source_claim_id` and the evaluation's run id
+- [x] `get_settings` returns the limit, who changed it and when, and its changes newest first, with the seed's change showing no handler
+- [x] Every `/api` route but the three open ones gets a 401 without a session (parametrized over the router's routes). `rule_breaks` over the whole app's schema returns `[]`
 - [ ] The whole-branch review is done and its findings fixed. `docs/STATUS.md` says what 1b built, and `make check` is green
 
 **Live check:** none. The brief makes this slice tests only.

@@ -1,6 +1,6 @@
 """The shapes the `/api` router takes and answers with, for the handler pages."""
 
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
@@ -14,6 +14,7 @@ from backend.enums import (
     RunKind,
     RunStatus,
 )
+from backend.models import Attempt, Claim, Step
 from backend.money import Dollars
 
 
@@ -154,3 +155,69 @@ class Settings(BaseModel):
 
     approval_limit: float
     changes: list[SettingChange]
+
+
+class QueueClaim(BaseModel):
+    """A claim in the queue and where it stands."""
+
+    claim_id: str
+    submitted_on: date
+    claim_type: str
+    amount_claimed: float
+    place: Place
+    decision: DecisionKind | None
+    payout: float | None
+
+
+class CurrentRun(BaseModel):
+    """The latest run, if any, and the agent worker's state."""
+
+    run: Run | None
+    worker: WorkerStatus
+
+
+class DispatchPage(BaseModel):
+    """A dispatch with its claims, its model cost and its time."""
+
+    run: Run
+    claims: list[RunClaim]
+    cost: float
+    seconds: float
+
+
+class EvaluationPage(BaseModel):
+    """An evaluation with each copy beside the handler's decision on its original."""
+
+    run: Run
+    claims: list[ScoredClaim]
+    cost: float
+    seconds: float
+
+
+class ContextFile(BaseModel):
+    """A context-layer file the agent looked something up in, with its source and
+    each lookup that found it."""
+
+    file: str
+    system: str
+    owner: str
+    reviewed: str
+    found_by: list[str]
+
+
+class AttemptPage(Attempt):
+    """An attempt as the claim page shows it: how it ended, its time and its steps."""
+
+    seconds: float
+    steps: list[Step]
+
+
+class ClaimPage(Claim):
+    """A claim in full: its place, its attempts with their steps, and everything the
+    agent looked up. A copy also names its original and its evaluation."""
+
+    place: Place
+    source_claim_id: str | None
+    run_id: int | None
+    attempts: list[AttemptPage]
+    context_used: list[ContextFile]
