@@ -271,6 +271,21 @@ describe("the evaluation page", () => {
     expect(screen.queryByText("Decision matches")).toBeNull();
   });
 
+  it("says it is loading", () => {
+    stubFetch({
+      ...signedIn,
+      "GET /api/evaluations/4": () => new Promise(() => {}),
+    });
+    renderApp("/evaluations/4");
+    expect(screen.getByRole("status")).toBeVisible();
+  });
+
+  it("shows a 403's message", async () => {
+    stubFetch({ ...signedIn, "GET /api/evaluations/4": forbidden });
+    renderApp("/evaluations/4");
+    expect(await screen.findByRole("alert")).toHaveTextContent("can look.");
+  });
+
   it("shows an error", async () => {
     stubFetch({
       ...signedIn,
