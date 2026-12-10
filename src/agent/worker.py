@@ -60,12 +60,13 @@ class Worker:
     def work(self, run: dict[str, Any]) -> list[str]:
         """Work one run with its claim agents, with a heartbeat kept going."""
         beating = threading.Event()
-        beat = threading.Thread(target=self.heartbeat, args=(beating,), daemon=True)
+        beat = threading.Thread(target=self.heartbeat, args=(beating,))
         beat.start()
         try:
             reports = work_run(run, self.harness.work, self.app, self.retry)
         finally:
             beating.set()
+            beat.join()
         for line in reports:
             log.info(line)
         return reports
