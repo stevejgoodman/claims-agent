@@ -98,13 +98,13 @@ Branch, Vite scaffold, ESLint, Prettier, vitest, `types.ts`, `api.ts`, `session.
 
 ### Phase 6: Live check
 
-Needs the Playwright MCP server. `uv run insureco seed` with `HANDLER_SEED_PASSWORD` set, `npm run build`, `make dev` on SQLite with `APP_ORIGINS` as above. One claim worked by `insureco work` or claims seeded into each place by a test fixture (the build session picks whichever is less work, and says which). The live check spends model money only if `insureco work` is used, and I report what it spent.
+Run with Playwright from npm (the MCP server was not available), against a separate SQLite file, with claims put into each place by a script and no model calls, so it spent nothing. `uv run insureco seed` with `HANDLER_SEED_PASSWORD` set, `npm run build`, `make dev` on SQLite with `APP_ORIGINS` as above. One claim worked by `insureco work` or claims seeded into each place by a test fixture (the build session picks whichever is less work, and says which). The live check spends model money only if `insureco work` is used, and I report what it spent.
 
-- [ ] Sign in as a handler who can sign off over the limit. Walk every page: queue, latest dispatch, scoreboard, an evaluation, a claim of each kind, settings.
-- [ ] Sign off a held Payment, and see it become paid.
-- [ ] Change the approval limit, and see it in the history.
-- [ ] Add a second handler without the right with `insureco set-password`, sign in as them, and see a refused sign-off or limit change show the app's message.
-- [ ] Stop the worker and see the queue page's offline state, the command and the disabled Start. Start the worker and see it online with its route.
+- [x] Sign in as a handler who can sign off over the limit. Walk every page: queue, latest dispatch, scoreboard, an evaluation, a claim of each kind, settings.
+- [x] Sign off a held Payment, and see it become paid.
+- [x] Change the approval limit, and see it in the history.
+- [x] Add a second handler without the right with `insureco set-password`, sign in as them, and see a refused sign-off or limit change show the app's message.
+- [x] Stop the worker and see the queue page's offline state, the command and the disabled Start. Start the worker and see it online with its route.
 
 ## Review and finish
 

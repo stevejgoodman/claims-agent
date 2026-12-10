@@ -10,7 +10,7 @@
 
 Phase 1's three set B runs, the baseline Phase 2's switch-over gate is measured against, are in `data/evals/results/set_b/`.
 
-**Phase 2, brief 3** (in progress on `phase2-3-handler-pages`): the handler pages in `dashboard/` (React, Vite, TypeScript), served by the app from `dashboard/dist` after `npm run build`. `make check` now runs the dashboard's ESLint, Prettier, `tsc` and vitest too. `make dev` starts Vite on 5173 beside the app and sets `APP_ORIGINS` to Vite's origin and the app's own.
+**Phase 2, brief 3** (built on `phase2-3-handler-pages`): the handler pages in `dashboard/` (React, Vite, TypeScript), served by the app from `dashboard/dist` after `npm run build`. The pages are sign-in, the queue (with the agent worker's state and Start dispatch), the latest dispatch, the scoreboard (with Start evaluation), each evaluation, each claim in full (Decision with its Calculation, sign-off, the latest attempt's steps, earlier attempts, "Context used") and settings. They poll every 2 s only while a run is requested or running. `make check` now runs the dashboard's ESLint, Prettier, `tsc` and vitest too. `make dev` starts Vite on 5173 beside the app and sets `APP_ORIGINS` to Vite's origin and the app's own.
 
 ## Next
 
@@ -21,7 +21,7 @@ Phase 2 is being built from the eight briefs in `docs/briefs/`. Brief 1b is bein
 | 1a | The agent-facing app | merged |
 | 1b | The handler-facing app | in progress on `phase2-1b-handler-facing-app` |
 | 2 | The agent worker, direct route | not started |
-| 3 | The handler pages | not started |
+| 3 | The handler pages | built on `phase2-3-handler-pages` |
 | 4a | AWS data | not started |
 | 4b | AWS app | not started |
 | 5 | The Gateway route | not started |
