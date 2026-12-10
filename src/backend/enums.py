@@ -2,6 +2,9 @@
 
 from enum import StrEnum
 
+# How many claim agents a run may work at once
+FEWEST_CLAIM_AGENTS, MOST_CLAIM_AGENTS = 1, 25
+
 
 class LabeledSet(StrEnum):
     """A fixed group of claims with our handlers' decisions on them."""
@@ -43,6 +46,30 @@ class PaymentState(StrEnum):
     PENDING = "pending"
     PAID = "paid"
     HELD = "held"
+
+
+class RunKind(StrEnum):
+    """A run works the queue, or evaluation copies of a labeled set."""
+
+    DISPATCH = "dispatch"
+    EVALUATION = "evaluation"
+
+
+class RunStatus(StrEnum):
+    """A run is requested, running once the worker takes it, then finished or
+    stopped."""
+
+    REQUESTED = "requested"
+    RUNNING = "running"
+    FINISHED = "finished"
+    STOPPED = "stopped"
+
+
+class Route(StrEnum):
+    """How the claim agent's calls reach the app and the context layer."""
+
+    GATEWAY = "gateway"
+    DIRECT = "direct"
 
 
 class StepKind(StrEnum):

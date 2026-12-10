@@ -153,14 +153,14 @@ The brief's steps are reordered so that sign-in comes first. That way every hand
 
 `runs`, `run_claims`, `worker`, `claims.run_id`, `attempts.run_id` as a foreign key, the one-active-run index, `worker.py`, `runs.py`'s requests with copies, `start_dispatch` and `start_evaluation`.
 
-- [ ] A dispatch's `run_claims` are every waiting and in-progress queue claim, by `submitted_on` then id, and leave out decided, held, left-for-a-handler and copied claims (each set up in the test)
-- [ ] An evaluation of set A, set B and the security set copies each member in that order. Tiny copies only the tiny members. Each copy is `CLM-xxxx-E<run>`, with its original and run set, isn't in `queue()`, and keeps its original's policy and customer. `tiny` with the security set gets a 422
-- [ ] A second start while one is requested or running gets a 409 naming it ("A dispatch is running")
-- [ ] Two runs inserted as requested directly against the table raise an `IntegrityError` on SQLite, and the metadata compiled for Postgres has the index with its `WHERE`
-- [ ] With the worker last seen 31 s ago, or never, a start gets a 409 "The agent worker isn't running"
-- [ ] A running run whose heartbeat is 61 s old, and a requested run 61 s old, are marked stopped when a new run starts, and the new one is requested
-- [ ] A claim-agent count of 0 or 26 gets a 422. An empty queue gets the 409
-- [ ] `make check` is green
+- [x] A dispatch's `run_claims` are every waiting and in-progress queue claim, by `submitted_on` then id, and leave out decided, held, left-for-a-handler and copied claims (each set up in the test)
+- [x] An evaluation of set A, set B and the security set copies each member in that order. Tiny copies only the tiny members. Each copy is `CLM-xxxx-E<run>`, with its original and run set, isn't in `queue()`, and keeps its original's policy and customer. `tiny` with the security set gets a 422
+- [x] A second start while one is requested or running gets a 409 naming it ("A dispatch is running")
+- [x] Two runs inserted as requested directly against the table raise an `IntegrityError` on SQLite, and the metadata compiled for Postgres has the index with its `WHERE`
+- [x] With the worker last seen 31 s ago, or never, a start gets a 409 "The agent worker isn't running"
+- [x] A running run whose heartbeat is 61 s old, and a requested run 61 s old, are marked stopped when a new run starts, and the new one is requested
+- [x] A claim-agent count of 0 or 26 gets a 422. An empty queue gets the 409
+- [x] `make check` is green
 
 ### Phase 3: The worker's routes and starting a claim in a run (brief steps 1.4–1.6)
 

@@ -1,13 +1,24 @@
 """The `/api` routers the handler pages call. `open_router` holds the only routes a
 handler reaches without a session; every route on `router` needs one."""
 
-from fastapi import APIRouter, Depends, Request, Response
+from collections.abc import Callable
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 
-from backend.api_models import Handler, Health, SignInRequest
+from backend import runs
+from backend.api_models import (
+    DispatchRequest,
+    EvaluationRequest,
+    Handler,
+    Health,
+    Run,
+    SignInRequest,
+)
 from backend.dependencies import Database
 from backend.errors import answer, unauthorized
 from backend.handler_guard import SignedIn, same_origin, signed_in_handler
+from backend.run_reads import run_view
 from backend.sessions import SESSION_COOKIE, clear_cookie, close_session, set_cookie
 from backend.sign_in import WRONG, sign_in
 
@@ -50,3 +61,41 @@ def sign_out(request: Request, response: Response, db: Database) -> None:
 def get_me(handler: SignedIn) -> Handler:
     """Get the signed-in handler, and whether they can sign off over the limit."""
     return handler
+
+
+def start_run(db: Database, request_run: Callable[[], int]) -> Run | JSONResponse:
+    """Stop stale runs, then request a run. A refusal is answered rather than
+    raised, so the stale runs stay stopped."""
+    runs.stop_stale(db)
+    try:
+        run_id = request_run()
+    except HTTPException as refusal:
+        return answer(refusal)
+    return run_view(db, run_id)
+
+
+@router.post(
+    "/dispatches", operation_id="start_dispatch", status_code=202, response_model=Run
+)
+def start_dispatch(
+    body: DispatchRequest, handler: SignedIn, db: Database
+) -> Run | JSONResponse:
+    """Request a dispatch of the queue's waiting and in-progress claims."""
+    return start_run(
+        db, lambda: runs.request_dispatch(db, handler.handler_id, body.claim_agents)
+    )
+
+
+@router.post(
+    "/evaluations", operation_id="start_evaluation", status_code=202, response_model=Run
+)
+def start_evaluation(
+    body: EvaluationRequest, handler: SignedIn, db: Database
+) -> Run | JSONResponse:
+    """Request an evaluation of a labeled set, whole or its tiny claims."""
+    return start_run(
+        db,
+        lambda: runs.request_evaluation(
+            db, handler.handler_id, body.labeled_set, body.tiny, body.claim_agents
+        ),
+    )
