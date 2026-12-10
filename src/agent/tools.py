@@ -12,13 +12,15 @@ from langchain.tools import BaseTool, ToolException, ToolRuntime, tool
 from langchain_core.messages import AnyMessage, ToolMessage
 from langgraph.graph import StateGraph
 from langgraph.graph.message import add_messages
+from langgraph.store.base import BaseStore
 from langgraph.types import Command
 from pydantic import BaseModel, Field, StringConstraints
 
-from agent.app import AppError
+from agent.app import App, AppError
 from agent.json_text import as_json
 from agent.routes import Route, Target
 from agent.steps import Step, StepRecorder
+from agent.tracing import step_span
 from context_layer.files import DocumentName, PlanName, RecordName, Refused
 
 Query = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
@@ -60,6 +62,8 @@ class ClaimContext:
     route: Route
     decided_by: str
     recorder: StepRecorder
+    app: App
+    store: BaseStore | None
 
 
 def keep_last(_: Any, new: Any) -> Any:
@@ -68,12 +72,14 @@ def keep_last(_: Any, new: Any) -> Any:
 
 
 class ClaimState(TypedDict):
-    """What the claim graph keeps for one claim, saved after every step: the security
-    check's result and the Decision as the app recorded it, each empty until then,
-    the Payment's state once paid or held, and the count of model calls."""
+    """What the claim graph keeps for one claim, saved after every step: the claim
+    as read, the security check's result and the Decision as the app recorded it,
+    each empty until then, the Payment's state once paid or held, and the count of
+    model calls."""
 
     messages: Annotated[list[AnyMessage], add_messages]
     model_calls: Annotated[int, operator.add]
+    claim: Annotated[dict[str, Any], keep_last]
     security_check: Annotated[dict[str, Any], keep_last]
     decision: Annotated[dict[str, Any], keep_last]
     payment: Annotated[str, keep_last]
@@ -149,14 +155,24 @@ def perform(
     line = f"{name}({arguments(inputs)})"
     key = str(runtime.tool_call_id)
     try:
-        answer = context.route.call(target, operation, inputs)
+        with step_span(KINDS[target], operation=operation) as span:
+            answer = context.route.call(target, operation, inputs)
+            for source in answer.get("sources", []) if isinstance(answer, dict) else []:
+                span.set_attribute("insureco.file", source["file"])
+                span.set_attribute("insureco.system", source["system"])
+                span.set_attribute("insureco.owner", source["owner"])
+                span.set_attribute("insureco.reviewed", source["reviewed"])
     except AppError as error:
         if error.run_stopped or error.status not in TO_THE_MODEL:
             raise
         refused = error.status == HTTPStatus.FORBIDDEN
         kind = REFUSAL if refused else KINDS[target]
         shown = f"{name} {REFUSED_BY_THE_APP}: {error.detail}" if refused else line
-        context.recorder.record(key, Step(kind, shown, error=error.detail))
+        if refused:
+            with step_span(REFUSAL, source="app", operation=operation):
+                context.recorder.record(key, Step(kind, shown, error=error.detail))
+        else:
+            context.recorder.record(key, Step(kind, shown, error=error.detail))
         raise ToolException(error.detail) from error
     except Refused as error:
         context.recorder.record(key, Step(KINDS[target], line, error=str(error)))

@@ -28,6 +28,8 @@ def context_for(
         route=Direct(app, store),
         decided_by=DECIDED_BY,
         recorder=StepRecorder(app, claim_id, f"{claim_id}/test"),
+        app=app,
+        store=store,
     )
 
 

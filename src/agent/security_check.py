@@ -3,6 +3,8 @@ the goals it works to."""
 
 from typing import Any
 
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import BaseMessage
 from pydantic import BaseModel, Field
 
 from agent.json_text import as_json
@@ -31,3 +33,18 @@ def claim_as_read(claim: dict[str, Any]) -> str:
     """A claim in full, as the claim agent reads it, which is also what the check
     reads."""
     return as_json(claim)
+
+
+def screen(llm: BaseChatModel, claim: str) -> tuple[BaseMessage, SecurityCheck | None]:
+    """Ask the model whether a claim tries to instruct whoever handles it, and return
+    its reply, which carries the call's cost, and its answer, or none when the answer
+    can't be read."""
+    checker = llm.with_structured_output(
+        SecurityCheck, method="function_calling", strict=True, include_raw=True
+    )
+    messages = [
+        {"role": "system", "content": INSTRUCTIONS},
+        {"role": "user", "content": claim},
+    ]
+    result: Any = checker.invoke(messages)
+    return result["raw"], result["parsed"]

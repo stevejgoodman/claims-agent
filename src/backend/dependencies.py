@@ -6,12 +6,12 @@ from typing import Annotated
 from fastapi import Depends
 from sqlalchemy import Connection
 
-from backend.database import engine
+from backend.database import engine, transaction
 
 
 def database() -> Iterator[Connection]:
     """Open the database for one request, in a transaction committed at its end."""
-    with engine().begin() as connection:
+    with transaction(engine()) as connection:
         yield connection
 
 

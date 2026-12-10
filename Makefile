@@ -10,8 +10,15 @@ check:
 	uv run --no-env-file ty check
 	$(DEEPEVAL) uv run --no-env-file pytest --cov --cov-report=term-missing
 
+# The app and the worker, each with .env and, when it's there, Omni's .env.omni
+ENV_FILES = $(foreach file,.env .env.omni,$(if $(wildcard $(file)),--env-file $(file)))
+
 dev:
-	uv run uvicorn backend.main:app --port 8000 --reload
+	trap 'kill 0' EXIT; \
+	uv run $(ENV_FILES) uvicorn backend.main:app --port 8000 --reload & \
+	AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT=true \
+	uv run $(ENV_FILES) opentelemetry-instrument insureco worker & \
+	wait
 
 hooks:
 	git config core.hooksPath .githooks

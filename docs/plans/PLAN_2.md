@@ -123,26 +123,26 @@ We follow `harness.py` (the screen → refer | agent ⇄ tools → pay → remem
 
 - `configuration.py`, `models.py`, `security_check.py` (the check), `claim_graph.py`, `persistence.py` (SQLite paths), `harness.py`. The stub model is LangChain's `GenericFakeChatModel`, scripted with tool calls and carrying OpenRouter-shaped usage.
 
-- [ ] Stub-model tests, each asserting the app's records: a referral by the security check (the claim agent's model never called, `decided_by` `Security check`), an approval paid, an approval held (a `payment_held` step, no refusal), and a decline
-- [ ] A `memory_save` step and a save in the store after a dispatch's Decision, none after a security referral, and none in an evaluation
-- [ ] Each step kind appears with the right content: `security_check` first, `tool_call`, `lookup` with sources, `memory_search`, `memory_save`, `refusal`, `payment_held`, `attempt_failed`
-- [ ] Every model call (the check's included) adds its tokens and cost to the attempt
-- [ ] `start_claim` gets `insurecore-1@<sha>`, and the Decision's `decided_by` is `InsurCore Agent insurecore-1@<sha>`
-- [ ] A graph interrupted after `tools` and resumed on the same thread posts no repeated step (the app's step count is unchanged by the repeats)
+- [x] Stub-model tests, each asserting the app's records: a referral by the security check (the claim agent's model never called, `decided_by` `Security check`), an approval paid, an approval held (a `payment_held` step, no refusal), and a decline
+- [x] A `memory_save` step and a save in the store after a dispatch's Decision, none after a security referral, and none in an evaluation
+- [x] Each step kind appears with the right content: `security_check` first, `tool_call`, `lookup` with sources, `memory_search`, `memory_save`, `refusal`, `payment_held`, `attempt_failed`
+- [x] Every model call (the check's included) adds its tokens and cost to the attempt
+- [x] `start_claim` gets `insurecore-1@<sha>`, and the Decision's `decided_by` is `InsurCore Agent insurecore-1@<sha>`
+- [x] A graph interrupted after `tools` and resumed on the same thread posts no repeated step (the app's step count is unchanged by the repeats)
 
 ### Phase 5: The worker (brief step 5)
 
 - `dispatcher.py`, `worker.py`, `cli.py`, `reset --agent`, and the `make dev` target. Tests drive the worker loop with the app in-process, a stub model, and the waits shortened.
 
-- [ ] Stub-model tests: a dispatch worked to `finished` with a summary, and an evaluation worked to `finished` with measures
-- [ ] A resumed attempt carries on as the same attempt number
-- [ ] A rate limit is carried on as the same attempt, and one still failing after its waits stays unclosed and `in_progress`
-- [ ] A failure is retried once from the start in the same run, and a second failure is `left_for_handler`
-- [ ] One bad claim doesn't stop the run
-- [ ] A SIGINT marks the run stopped and the worker exits, and a later dispatch resumes its unclosed attempt
-- [ ] `insureco work CLM-xxxx` works a named claim with no run
-- [ ] The worker calls `runs/stop` at start and polls with route `direct`. The heartbeat keeps the run's `heartbeat_at` fresh during a run
-- [ ] `insureco reset --agent` empties the checkpoints and memory and never touches the app's tables
+- [x] Stub-model tests: a dispatch worked to `finished` with a summary, and an evaluation worked to `finished` with measures
+- [x] A resumed attempt carries on as the same attempt number
+- [x] A rate limit is carried on as the same attempt, and one still failing after its waits stays unclosed and `in_progress`
+- [x] A failure is retried once from the start in the same run, and a second failure is `left_for_handler`
+- [x] One bad claim doesn't stop the run
+- [x] A SIGINT marks the run stopped and the worker exits, and a later dispatch resumes its unclosed attempt
+- [x] `insureco work CLM-xxxx` works a named claim with no run
+- [x] The worker calls `runs/stop` at start and polls with route `direct`. The heartbeat keeps the run's `heartbeat_at` fresh during a run
+- [x] `insureco reset --agent` empties the checkpoints and memory and never touches the app's tables
 - [ ] `make dev` starts the app and the worker, and Ctrl-C stops both
 
 ### Phase 6: Traces, the live check, and the whole-branch review (brief step 6 and the live check)
@@ -151,8 +151,8 @@ We follow `harness.py` (the screen → refer | agent ⇄ tools → pay → remem
 - Live check, after you've added the three variables (Question 4) and with Omni's local collector running: `insureco seed` with `HANDLER_SEED_PASSWORD`, `make dev` on SQLite, then `insureco work <the oldest waiting claim>`.
 - Then the whole-branch review against `main`, the fixes, and `make check`.
 
-- [ ] A test with an `InMemorySpanExporter` sees `insureco.security_check`, `insureco.lookup` with its file and source, `insureco.memory_search`, `insureco.memory_save`, `insureco.refusal` and `insureco.payment_held`, and a model call's cost
-- [ ] The trace id on the attempt (from `start_claim`) is the claim's span's trace id
+- [x] A test with an `InMemorySpanExporter` sees `insureco.security_check`, `insureco.lookup` with its file and source, `insureco.memory_search`, `insureco.memory_save`, `insureco.refusal` and `insureco.payment_held`, and a model call's cost
+- [x] The trace id on the attempt (from `start_claim`) is the claim's span's trace id
 - [ ] Live: the claim's complete Decision is in the app (`GET /api/claims/{id}` shows the Decision, Calculation if approved, and Payment). Its steps start with `security_check`, and its trace is in local Omni under the attempt's `trace_id`
 - [ ] Live: the attempt's cost is reported (expected well under $0.10 for one claim)
 - [ ] `make check` is green after the whole-branch review's fixes

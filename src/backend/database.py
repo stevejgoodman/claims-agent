@@ -5,7 +5,9 @@ otherwise a SQLite file in `.local/`.
 """
 
 import os
-from collections.abc import Sequence
+import threading
+from collections.abc import Generator, Sequence
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from enum import StrEnum
 from functools import cache
@@ -350,6 +352,26 @@ sign_in_failures = Table(
 
 
 SQLITE_WAIT_SECONDS = 60
+# SQLite lets one writer in, and deadlocks two requests that read before they write,
+# so a local app takes its requests' transactions one at a time.
+ONE_AT_A_TIME = threading.Lock()
+
+
+@contextmanager
+def transaction(db_engine: Engine) -> Generator[Connection]:
+    """Open a transaction for one request, committed at its end. On SQLite it waits
+    for the requests before it, and must not be nested within a request."""
+    if db_engine.dialect.name != "sqlite":
+        with db_engine.begin() as connection:
+            yield connection
+        return
+    if not ONE_AT_A_TIME.acquire(timeout=SQLITE_WAIT_SECONDS):
+        raise TimeoutError("The local database stayed busy with other requests.")
+    try:
+        with db_engine.begin() as connection:
+            yield connection
+    finally:
+        ONE_AT_A_TIME.release()
 
 
 def now() -> datetime:
