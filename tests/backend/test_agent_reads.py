@@ -14,25 +14,10 @@ from backend.database import (
 )
 from backend.enums import AttemptState, DecisionKind, PaymentState
 from backend.settings import APPROVAL_LIMIT
-from tests.backend.builders import run_of, start_body
+from tests.backend.builders import hotel, payout_body, run_of, start_body
 
 SAME_CUSTOMER = ("CLM-1005", "CLM-1006")  # CUS-3005's two claims in the queue
 WITH_EARLIER_CLAIMS = "CLM-1002"  # its customer has two seeded earlier claims
-
-
-def hotel(amount: float, nights: int = 0) -> dict:
-    return {
-        "description": "Airport hotel",
-        "amount": amount,
-        "quantity": 1,
-        "kind": "hotel" if nights else "expense",
-        "nights": nights,
-        "hours": 0,
-    }
-
-
-def payout_body(*lines: dict, benefit: str = "trip_delay", paid_by_others=0.0):
-    return {"benefit": benefit, "lines": list(lines), "paid_by_others": paid_by_others}
 
 
 # --- start_claim ---

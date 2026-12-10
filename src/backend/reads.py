@@ -53,7 +53,7 @@ def payment_row(db: Connection, claim_id: str) -> RowMapping | None:
 def payment_of(db: Connection, claim_id: str) -> Payment | None:
     """Return the Payment on a claim, if it has one."""
     row = payment_row(db, claim_id)
-    return Payment(**row) if row else None
+    return Payment.model_validate(row) if row else None
 
 
 def claim_view(db: Connection, claim: RowMapping) -> Claim:

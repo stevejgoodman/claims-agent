@@ -190,12 +190,12 @@ The brief's steps are reordered so that sign-in comes first. That way every hand
 
 `over_limit_handler(action)`, `decisions.sign_off`, `settings.change`, `sign_off` and `change_approval_limit`.
 
-- [ ] Signing off a held Payment makes it paid, with `signed_off_by`, `signed_off_at` and `paid_at`. The place becomes decided
-- [ ] Signing off a Payment that is paid, pending or missing gets a 409 and changes nothing. A second sign-off of the same Payment gets a 409
-- [ ] Signing off a held Payment on a copy gets a 409 and leaves it held
-- [ ] Changing the limit appends a change with the handler and time. `approval_limit()` returns the new value, and `calculate_payout`'s `needs_sign_off` follows it. A limit of 0 or less gets a 422
-- [ ] A handler added in the test who can't sign off over the limit gets a 403 on both actions, worded exactly "Only a handler who can sign off payouts over $1,000.00 can sign off a held payout. <name> can't." and "… can change a setting. …", and nothing changes
-- [ ] `make check` is green
+- [x] Signing off a held Payment makes it paid, with `signed_off_by`, `signed_off_at` and `paid_at`. The place becomes decided
+- [x] Signing off a Payment that is paid, pending or missing gets a 409 and changes nothing. A second sign-off of the same Payment gets a 409
+- [x] Signing off a held Payment on a copy gets a 409 and leaves it held
+- [x] Changing the limit appends a change with the handler and time. `approval_limit()` returns the new value, and `calculate_payout`'s `needs_sign_off` follows it. A limit of 0 or less, or one that rounds to $0.00, gets a 422
+- [x] A handler added in the test who can't sign off over the limit gets a 403 on both actions, worded exactly "Only a handler who can sign off payouts over $1,000.00 can sign off a held payout. <name> can't." and "… can change a setting. …", and nothing changes
+- [x] `make check` is green
 
 ### Phase 6: The `/api` router for the pages (brief step 5), then the whole-branch review
 

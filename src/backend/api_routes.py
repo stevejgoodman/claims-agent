@@ -2,25 +2,37 @@
 handler reaches without a session; every route on `router` needs one."""
 
 from collections.abc import Callable
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 
-from backend import runs
+from backend import decisions, runs, settings
 from backend.api_models import (
+    ApprovalLimitRequest,
     DispatchRequest,
     EvaluationRequest,
     Handler,
     Health,
     Run,
+    Settings,
     SignInRequest,
 )
 from backend.dependencies import Database
 from backend.errors import answer, unauthorized
-from backend.handler_guard import SignedIn, same_origin, signed_in_handler
+from backend.handler_guard import (
+    SignedIn,
+    over_limit_handler,
+    same_origin,
+    signed_in_handler,
+)
+from backend.models import Payment
 from backend.run_reads import run_view
 from backend.sessions import SESSION_COOKIE, clear_cookie, close_session, set_cookie
 from backend.sign_in import WRONG, sign_in
+
+SignsOff = Annotated[Handler, Depends(over_limit_handler("sign off a held payout"))]
+ChangesASetting = Annotated[Handler, Depends(over_limit_handler("change a setting"))]
 
 open_router = APIRouter(prefix="/api", dependencies=[Depends(same_origin)])
 router = APIRouter(
@@ -99,3 +111,26 @@ def start_evaluation(
             db, handler.handler_id, body.labeled_set, body.tiny, body.claim_agents
         ),
     )
+
+
+@router.post("/claims/{claim_id}/sign-off", operation_id="sign_off")
+def sign_off(claim_id: str, handler: SignsOff, db: Database) -> Payment:
+    """Sign off a held Payment, which pays it at once."""
+    return decisions.sign_off(db, claim_id, handler.handler_id)
+
+
+@router.get("/settings", operation_id="get_settings")
+def get_settings(db: Database) -> Settings:
+    """Get the approval limit, who changed it and when, and its changes."""
+    return settings.settings_view(db)
+
+
+@router.put("/settings/approval-limit", operation_id="change_approval_limit")
+def change_approval_limit(
+    body: ApprovalLimitRequest, handler: ChangesASetting, db: Database
+) -> Settings:
+    """Change the approval limit, recording who changed it and when."""
+    settings.change(
+        db, settings.APPROVAL_LIMIT, body.approval_limit, handler.handler_id
+    )
+    return settings.settings_view(db)

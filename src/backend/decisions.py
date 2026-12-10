@@ -2,10 +2,10 @@
 
 A Decision and a Payment are each unique per claim. An approval's Payment starts
 pending; paying it makes it paid at or under the approval limit, or holds it over
-the limit for a handler's sign-off. Each state change is a conditional update, so
-no retry, restart or race can pay twice. The app closes the attempt itself: on a
-decline or referral when it is recorded, and on an approval when its Payment is
-paid or held.
+the limit for a handler's sign-off, which pays it. Each state change is a
+conditional update, so no retry, restart or race can pay twice. The app closes the
+attempt itself: on a decline or referral when it is recorded, and on an approval
+when its Payment is paid or held.
 """
 
 from sqlalchemy import Connection, exists, insert, select, update
@@ -18,13 +18,15 @@ from backend.context_files import manual_version
 from backend.database import decisions, now, payments
 from backend.enums import AttemptState, DecisionKind, PaymentState
 from backend.errors import conflict, falls_short
-from backend.models import DecisionRequest
+from backend.models import DecisionRequest, Payment
 from backend.money import dollars
 from backend.reads import find_claim, payment_row
 from backend.records import check_calculation, check_request
 from backend.settings import approval_limit
 
 NOTHING_TO_PAY = "Claim {claim_id} has no approved payout to pay."
+COPY_NOT_SIGNED_OFF = "{claim_id} is an evaluation copy; nobody signs it off."
+NOTHING_TO_SIGN_OFF = "Claim {claim_id} has no payment waiting for sign-off."
 WRONG_AMOUNT = "Claim {claim_id}'s payment is {expected}, not {given}."
 PAID = "Paid {amount}."
 HELD = "Held for sign-off: {amount} is over the {limit} approval limit."
@@ -129,3 +131,30 @@ def pay(db: Connection, claim_id: str, amount: float) -> str:
     if state == PaymentState.HELD:
         return HELD.format(amount=dollars(payment["amount"]), limit=dollars(limit))
     return PAID.format(amount=dollars(payment["amount"]))
+
+
+def sign_off(db: Connection, claim_id: str, handler_id: str) -> Payment:
+    """Sign off a held Payment, which pays it at once, recording who and when;
+    return the Payment.
+
+    An evaluation copy is never signed off, and a Payment that isn't held gets a 409.
+    """
+    claim = find_claim(db, claim_id)
+    if claim["source_claim_id"] is not None:
+        raise conflict(COPY_NOT_SIGNED_OFF.format(claim_id=claim_id))
+    moment = now()
+    signed = db.execute(
+        update(payments)
+        .where(payments.c.claim_id == claim_id, payments.c.state == PaymentState.HELD)
+        .values(
+            state=PaymentState.PAID,
+            signed_off_by=handler_id,
+            signed_off_at=moment,
+            paid_at=moment,
+        )
+        .returning(*payments.c)
+    )
+    payment = signed.mappings().first()
+    if payment is None:
+        raise conflict(NOTHING_TO_SIGN_OFF.format(claim_id=claim_id))
+    return Payment.model_validate(payment)

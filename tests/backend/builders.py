@@ -119,3 +119,20 @@ def run_of(seeded: Engine, claim_id: str) -> int | None:
 def start_body(run_id: int | None = None) -> dict:
     """What the harness sends to start a claim: in a run, or as one named claim."""
     return {"agent_version": "v", "trace_id": "t", "run_id": run_id}
+
+
+def hotel(amount: float, nights: int = 0) -> dict:
+    """A line for calculate_payout: a hotel night, or an expense with no nights."""
+    return {
+        "description": "Airport hotel",
+        "amount": amount,
+        "quantity": 1,
+        "kind": "hotel" if nights else "expense",
+        "nights": nights,
+        "hours": 0,
+    }
+
+
+def payout_body(*lines: dict, benefit: str = "trip_delay", paid_by_others=0.0):
+    """What the claim agent sends calculate_payout."""
+    return {"benefit": benefit, "lines": list(lines), "paid_by_others": paid_by_others}

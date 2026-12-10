@@ -14,6 +14,7 @@ from backend.enums import (
     RunKind,
     RunStatus,
 )
+from backend.money import Dollars
 
 
 class Health(BaseModel):
@@ -130,3 +131,26 @@ class Run(BaseModel):
     tiny: bool | None
     summary: DispatchSummary | None
     measures: Measures | None
+
+
+class ApprovalLimitRequest(BaseModel):
+    """A new approval limit."""
+
+    # At least a cent, so nothing that rounds to $0.00 gets in
+    approval_limit: Dollars = Field(ge=0.01)
+
+
+class SettingChange(BaseModel):
+    """One change to a setting: its value, who made it (none for the seed) and when."""
+
+    value: float
+    changed_by: str | None
+    changed_at: datetime
+
+
+class Settings(BaseModel):
+    """The platform's settings: the approval limit in force and its changes, newest
+    first."""
+
+    approval_limit: float
+    changes: list[SettingChange]
