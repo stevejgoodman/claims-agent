@@ -98,10 +98,10 @@ First I read the installed `aws-cdk-lib`'s `DatabaseCluster` for scale to zero, 
 
 ### Phase 4: `insureco db-init`
 
-- [ ] pytest, with an in-memory `Secrets` fake and a recorded SQL log, no database: the statements it issues for an empty database, and none that change a role or grant when everything exists and the secrets are filled; `--rotate` alters all three passwords and rewrites all three secrets; a URL has `sslmode=verify-full`, the bundle's absolute path, no `options=`, and the admin URL's host; a missing `ADMIN_DATABASE_URL` exits with a message and does nothing.
-- [ ] pytest against a real Postgres from `TEST_POSTGRES_URL`, skipped when it isn't set: run `db-init` twice and compare catalogs and the fake's secret versions, so the second run changes nothing; connecting as each role, `insureco_app` creates a table in `app` and can't in `agent`; `insureco_agent` creates a table in `agent`, creates a `vector(1536)` column, and can't touch `app`; `insureco_memory` can `SELECT` from `agent.store` once it exists and can't create, insert or read a checkpoint table; each role's `SHOW search_path`.
-- [ ] That Postgres test passes against a `pgvector/pgvector:pg17` container, which I start and stop myself, and I say in my report that it is the only run, since `make check` skips it.
-- [ ] `insureco db-init --help` shows `--rotate`, and `make check` is green.
+- [x] pytest, with an in-memory `Secrets` fake and a recorded SQL log, no database: the statements it issues for an empty database, and, when everything exists and the secrets are filled, none that create a role, set a password or write a secret (the grants, owners and `search_path` are re-issued, being idempotent, and the Postgres test shows the catalogs unchanged); `--rotate` alters all three passwords and rewrites all three secrets; a URL has `sslmode=verify-full`, the bundle's absolute path, no `options=`, and the admin URL's host; a missing `ADMIN_DATABASE_URL` exits with a message and does nothing.
+- [x] pytest against a real Postgres from `TEST_POSTGRES_URL`, skipped when it isn't set: run `db-init` twice and compare catalogs and the fake's secret versions, so the second run changes nothing; connecting as each role, `insureco_app` creates a table in `app` and can't in `agent`; `insureco_agent` creates a table in `agent`, creates a `vector(1536)` column, and can't touch `app`; `insureco_memory` can `SELECT` from `agent.store` once it exists and can't create, insert or read a checkpoint table; each role's `SHOW search_path`.
+- [x] That Postgres test passes against a `pgvector/pgvector:pg17` container, which I start and stop myself, and I say in my report that it is the only run, since `make check` skips it.
+- [x] `insureco db-init --help` shows `--rotate`, and `make check` is green.
 
 ### Phase 5: Connect timeout and retry
 

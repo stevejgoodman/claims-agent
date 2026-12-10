@@ -24,7 +24,7 @@ Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 a
 | 1b | The handler-facing app | merged |
 | 2 | The agent worker, direct route | merged |
 | 3 | The handler pages | merged |
-| 4a | AWS data | in progress (phase 3 of 6: the data stack) |
+| 4a | AWS data | in progress (phase 4 of 6: db-init) |
 | 4b | AWS app | not started |
 | 5 | The Gateway route | not started |
 | 6 | The finish line | not started |
@@ -36,4 +36,5 @@ Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 a
 - `make check` runs every check: ruff, ruff format, ty, and pytest with at least 80% coverage. It needs no network and never reads `.env`.
 - `insureco seed` creates the app's tables and seeds them, insert-if-absent (SQLite in `.local/` unless `DATABASE_URL` is set). `insureco reset --confirm local` drops them. There are no migrations: a database seeded before brief 1b needs a reset and a reseed.
 - Seeded handlers can't sign in until they have a password: `insureco set-password HND-01`, or set `HANDLER_SEED_PASSWORD` (12 characters or more) before `insureco seed` on SQLite. While it is set, every `insureco seed` sets every handler's password to it again, over any set with `set-password`.
+- `insureco db-init [--rotate]` sets up the Aurora cluster's roles, schemas and secrets (`ADMIN_DATABASE_URL` in the shell, AWS credentials). Its Postgres test runs with `TEST_POSTGRES_URL` set to a throwaway pgvector server's superuser URL and is skipped otherwise.
 - `make dev` starts the app on port 8000 and the agent worker. The worker needs `CLAIMS_AGENT_API_KEY` (the same value as the app's `AGENT_DIRECT_KEY`) and `OPENROUTER_API_KEY`, and `OPENAI_API_KEY` for memory embeddings, in `.env`. Set `AGENT_DIRECT_KEY` and `AGENT_GATEWAY_KEY` to call `/agent` with `X-API-Key`. Handler actions need an `Origin` listed in `APP_ORIGINS` (comma-separated), such as `http://localhost:5173`.
