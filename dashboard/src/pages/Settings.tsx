@@ -5,7 +5,7 @@ import { ErrorNotice, Loading } from "../components/Notices";
 import { dollars, when } from "../format";
 import { refreshPages } from "../queries";
 
-const FEWEST_CENTS = 0.01;
+const ONE_CENT = 0.01;
 
 function ChangeLimit() {
   const client = useQueryClient();
@@ -15,7 +15,7 @@ function ChangeLimit() {
     onSuccess: () => setLimit(""),
     onSettled: () => refreshPages(client),
   });
-  const valid = Number(limit) >= FEWEST_CENTS;
+  const valid = Number(limit) >= ONE_CENT;
   return (
     <form
       onSubmit={(event) => {
@@ -27,7 +27,7 @@ function ChangeLimit() {
         New approval limit (US dollars)
         <input
           type="number"
-          min={FEWEST_CENTS}
+          min={ONE_CENT}
           step="0.01"
           value={limit}
           onChange={(e) => setLimit(e.target.value)}
@@ -68,7 +68,7 @@ export function Settings() {
         </thead>
         <tbody>
           {settings.data.changes.map((change) => (
-            <tr key={change.changed_at}>
+            <tr key={`${change.changed_at}-${change.value}`}>
               <td>{dollars(change.value)}</td>
               <td>{change.changed_by_name ?? "Set when seeded"}</td>
               <td>{when(change.changed_at)}</td>
