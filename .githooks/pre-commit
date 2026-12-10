@@ -1,0 +1,6 @@
+#!/bin/sh
+# Lint, format check and type check before every commit
+set -e
+uv run --no-env-file ruff check .
+uv run --no-env-file ruff format --check .
+uv run --no-env-file ty check
