@@ -59,32 +59,11 @@ def run_reset(arguments: argparse.Namespace) -> None:
     print(f"Dropped the app's tables in {name!r}")
 
 
-def parser() -> argparse.ArgumentParser:
-    """Build the command's parser, one subcommand per job."""
-    commands = argparse.ArgumentParser(
-        prog="insureco", description="InsureCo's claims platform"
-    )
-    subcommands = commands.add_subparsers(dest="command", required=True)
-
+def add_commands(subcommands: argparse._SubParsersAction) -> None:
+    """Add the app's subcommands to a parser."""
     seeding = subcommands.add_parser("seed", help=run_seed.__doc__)
     seeding.set_defaults(run=run_seed)
-
-    resetting = subcommands.add_parser("reset", help=run_reset.__doc__)
-    resetting.add_argument(
-        "--confirm",
-        required=True,
-        metavar="ENV",
-        help="The database to drop: `local`, or the Postgres database's name",
-    )
-    resetting.set_defaults(run=run_reset)
 
     passwords = subcommands.add_parser("set-password", help=run_set_password.__doc__)
     passwords.add_argument("handler_id", metavar="HND-xx", help="The handler's id")
     passwords.set_defaults(run=run_set_password)
-    return commands
-
-
-def main(argv: list[str] | None = None) -> None:
-    """Run the subcommand named on the command line."""
-    arguments = parser().parse_args(argv)
-    arguments.run(arguments)

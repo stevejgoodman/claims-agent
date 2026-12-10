@@ -7,7 +7,6 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, inspect, select
 
 from backend import database
-from backend.cli import main
 from backend.database import (
     claims,
     customers,
@@ -24,6 +23,7 @@ from backend.main import app
 from backend.places import queue
 from backend.seed import seed
 from backend.settings import APPROVAL_LIMIT
+from insureco.cli import main
 
 # Phase 1's set A, in order, as its split dealt it
 SET_A_SHA256 = "3d65f4cc3944379fc6eee6ecc4967afd5c4f0d972f9868a733ca980aa654b679"

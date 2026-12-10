@@ -5,7 +5,9 @@ otherwise a SQLite file in `.local/`.
 """
 
 import os
-from collections.abc import Sequence
+import threading
+from collections.abc import Generator, Sequence
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from enum import StrEnum
 from functools import cache
@@ -349,6 +351,29 @@ sign_in_failures = Table(
 )
 
 
+SQLITE_WAIT_SECONDS = 60
+# SQLite lets one writer in, and deadlocks two requests that read before they write,
+# so a local app takes its requests' transactions one at a time.
+ONE_AT_A_TIME = threading.Lock()
+
+
+@contextmanager
+def transaction(db_engine: Engine) -> Generator[Connection]:
+    """Open a transaction for one request, committed at its end. On SQLite it waits
+    for the requests before it, and must not be nested within a request."""
+    if db_engine.dialect.name != "sqlite":
+        with db_engine.begin() as connection:
+            yield connection
+        return
+    if not ONE_AT_A_TIME.acquire(timeout=SQLITE_WAIT_SECONDS):
+        raise TimeoutError("The local database stayed busy with other requests.")
+    try:
+        with db_engine.begin() as connection:
+            yield connection
+    finally:
+        ONE_AT_A_TIME.release()
+
+
 def now() -> datetime:
     """The current moment, in UTC."""
     return datetime.now(UTC)
@@ -361,6 +386,7 @@ def _on_sqlite_connect(connection: DBAPIConnection, _: ConnectionPoolEntry) -> N
     each transaction begins explicitly (SQLAlchemy's documented recipe).
     """
     connection.cursor().execute("PRAGMA foreign_keys = ON")
+    connection.cursor().execute("PRAGMA journal_mode = WAL")
     connection.isolation_level = None
 
 
@@ -376,7 +402,9 @@ def engine_for(url: str | None) -> Engine:
         url = f"sqlite:///{SQLITE_FILE}"
     address = make_url(url)
     if address.get_backend_name() == "sqlite":
-        sqlite_engine = create_engine(address)
+        sqlite_engine = create_engine(
+            address, connect_args={"timeout": SQLITE_WAIT_SECONDS}
+        )
         event.listen(sqlite_engine, "connect", _on_sqlite_connect)
         event.listen(sqlite_engine, "begin", _begin_on_sqlite)
         return sqlite_engine

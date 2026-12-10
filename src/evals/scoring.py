@@ -56,23 +56,6 @@ def kappa(table):
     return (observed - expected) / (1 - expected)
 
 
-def show_confusion_matrix(table, title):
-    """Draw the confusion matrix: handlers' decisions by row, the agent's by column."""
-    import plotly.express as px  # noqa: PLC0415 - notebooks only
-
-    matrix = pd.crosstab(table["handler"], table["agent"]).reindex(
-        index=DECISIONS, columns=DECISIONS, fill_value=0
-    )
-    fig = px.imshow(
-        matrix,
-        text_auto=True,
-        color_continuous_scale="Blues",
-        labels={"x": "Agent", "y": "Handler", "color": "Claims"},
-        title=title,
-    )
-    fig.show()
-
-
 def score_table(test_cases):
     """One row per claim in a run: the agent's answer beside the handler's, scored."""
     rows = []
