@@ -5,7 +5,8 @@ from typing import Literal
 
 from langchain_core.tools import tool
 
-from .payout import Benefit, Line, Payout, work_out_payout
+from backend.payout import Benefit, Calculation, Line, work_out_payout
+from backend.seed import starting_approval_limit
 
 
 class Ledger(dict):
@@ -40,7 +41,7 @@ def make_tools(policies: dict[str, dict], ledger: Ledger, use_payout_tool: bool 
         return f"Recorded {decision} on {claim_id}"
 
     @tool(parse_docstring=True)
-    def calculate_payout(policy_id: str, benefit: Benefit, lines: list[Line], paid_by_others: float = 0.0) -> Payout:
+    def calculate_payout(policy_id: str, benefit: Benefit, lines: list[Line], paid_by_others: float = 0.0) -> Calculation:
         """Work out the payout on an approved claim with InsureCo's payout rules.
 
         Args:
@@ -52,7 +53,7 @@ def make_tools(policies: dict[str, dict], ledger: Ledger, use_payout_tool: bool 
         Returns:
             The calculation, the payout and whether it needs sign-off
         """
-        return work_out_payout(policies[policy_id], benefit, lines, paid_by_others)
+        return work_out_payout(policies[policy_id], benefit, lines, paid_by_others, starting_approval_limit())
 
     tools = [record_decision, get_policy]
     if use_payout_tool:

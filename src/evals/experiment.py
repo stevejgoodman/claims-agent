@@ -5,7 +5,7 @@ import json
 import pandas as pd
 
 from agent.agent_factory import AgentConfig, build_agent
-from agent.data import Dataset
+from backend.labeled_sets import Dataset
 from agent.runner import run_claim
 
 from .goldens import make_goldens, to_test_case

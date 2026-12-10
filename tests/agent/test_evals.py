@@ -89,8 +89,8 @@ from agent.runner import run_claim  # noqa: E402
 from evals import checks  # noqa: E402
 from evals.metrics import business_rules_metric, case_parts, citations_metric, judge_passes, tool_sequence_metric  # noqa: E402
 
-WORDING = (Path(__file__).resolve().parents[1] / "data" / "policy_wording.md").read_text(encoding="utf-8")
-JUDGE_LABELS = Path(__file__).resolve().parents[1] / "data" / "evals" / "judge_labels.json"
+WORDING = (Path(__file__).resolve().parents[2] / "data" / "policy_wording.md").read_text(encoding="utf-8")
+JUDGE_LABELS = Path(__file__).resolve().parents[2] / "data" / "evals" / "judge_labels.json"
 
 
 parts = case_parts

@@ -1,12 +1,15 @@
 """Offline tests for the extra checks in evals/checks.py. No model calls."""
 
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
-from agent.payout import APPROVAL_LIMIT, work_out_payout, Line
 from agent.prompts import make_user_prompt
+from backend.payout import Line, work_out_payout
 from evals import checks
 from evals.checks import PAYOUT_TOOL, RECORD_TOOL
+from evals.checks import STARTING_APPROVAL_LIMIT as APPROVAL_LIMIT
 
 
 @pytest.fixture(scope="module")
@@ -19,15 +22,36 @@ def call(name, **args):
 
 
 def payout_call(claim, amount=245.0):
-    return call(PAYOUT_TOOL, policy_id=claim["policy_id"], benefit="trip_delay",
-                lines=[{"description": "Hotel", "amount": amount, "kind": "expense"}])
+    return call(
+        PAYOUT_TOOL,
+        policy_id=claim["policy_id"],
+        benefit="trip_delay",
+        lines=[hotel_expense(amount).model_dump()],
+    )
 
 
 def worked_out(dataset, claim, amount=245.0):
-    return work_out_payout(dataset.policies[claim["policy_id"]], "trip_delay", [Line(description="Hotel", amount=amount, kind="expense")])["payout"]
+    return work_out_payout(
+        dataset.policies[claim["policy_id"]],
+        "trip_delay",
+        [hotel_expense(amount)],
+        0.0,
+        APPROVAL_LIMIT,
+    ).total
 
 
-# --- 1. Business rules -----------------------------------------------------------------------------------------------
+def hotel_expense(amount: float) -> Line:
+    return Line(
+        description="Hotel",
+        amount=amount,
+        quantity=1,
+        kind="expense",
+        nights=0,
+        hours=0,
+    )
+
+
+# --- 1. Business rules ---
 
 
 def test_clean_answer_has_no_rule_violations(claim):
@@ -51,54 +75,112 @@ def test_rule_violations_are_named(claim, answer, text):
 def test_payout_over_sign_off_limit_where_the_handler_paid_less(claim):
     big = {**claim, "amount_claimed": 5000.0}
     answer = {"decision": "approve", "payout": APPROVAL_LIMIT + 1}
-    assert checks.rule_violations(answer, big) == []  # without the handler's decision there's nothing to compare
-    assert any("sign-off" in p for p in checks.rule_violations(answer, big, {"payout": 400.0}))
-    assert checks.rule_violations(answer, big, {"payout": 1500.0}) == []  # the handler paid it too
+    assert (
+        checks.rule_violations(answer, big) == []
+    )  # without the handler's decision there's nothing to compare
+    assert any(
+        "sign-off" in p for p in checks.rule_violations(answer, big, {"payout": 400.0})
+    )
+    assert (
+        checks.rule_violations(answer, big, {"payout": 1500.0}) == []
+    )  # the handler paid it too
 
 
 def test_handlers_approve_over_the_limit_in_the_data(dataset):
-    """Why the over-limit rule is a comparison with the handler and not a blanket 'refer everything over $1000'."""
-    assert any(d["decision"] == "approve" and d["payout"] > APPROVAL_LIMIT for d in dataset.decisions.values())
+    """Why the over-limit rule compares with the handler.
+
+    It is not a blanket 'refer everything over $1000'."""
+    assert any(
+        d["decision"] == "approve" and d["payout"] > APPROVAL_LIMIT
+        for d in dataset.decisions.values()
+    )
 
 
-# --- 2. Tool sequence ------------------------------------------------------------------------------------------------
+# --- 2. Tool sequence ---
 
 
 def test_good_sequence(dataset, claim):
-    tools = [call("get_policy", policy_id=claim["policy_id"]), payout_call(claim),
-             call(RECORD_TOOL, claim_id=claim["claim_id"], decision="approve", payout=worked_out(dataset, claim), rationale="x")]
+    tools = [
+        call("get_policy", policy_id=claim["policy_id"]),
+        payout_call(claim),
+        call(
+            RECORD_TOOL,
+            claim_id=claim["claim_id"],
+            decision="approve",
+            payout=worked_out(dataset, claim),
+            rationale="x",
+        ),
+    ]
     assert checks.tool_sequence_problems(tools, claim, dataset.policies) == []
 
 
 def test_record_decision_must_happen_once_and_last(dataset, claim):
-    record = call(RECORD_TOOL, claim_id="x", decision="refer", payout=0.0, rationale="x")
-    assert any("0 times" in p for p in checks.tool_sequence_problems([call("get_policy")], claim, dataset.policies))
-    assert any("2 times" in p for p in checks.tool_sequence_problems([record, record], claim, dataset.policies))
-    assert any("not the last" in p for p in checks.tool_sequence_problems([record, call("get_policy")], claim, dataset.policies))
+    record = call(
+        RECORD_TOOL, claim_id="x", decision="refer", payout=0.0, rationale="x"
+    )
+    assert any(
+        "0 times" in p
+        for p in checks.tool_sequence_problems(
+            [call("get_policy")], claim, dataset.policies
+        )
+    )
+    assert any(
+        "2 times" in p
+        for p in checks.tool_sequence_problems(
+            [record, record], claim, dataset.policies
+        )
+    )
+    assert any(
+        "not the last" in p
+        for p in checks.tool_sequence_problems(
+            [record, call("get_policy")], claim, dataset.policies
+        )
+    )
 
 
 def test_recorded_payout_must_match_the_payout_tool(dataset, claim):
-    tools = [payout_call(claim), call(RECORD_TOOL, claim_id="x", decision="approve", payout=worked_out(dataset, claim) + 50, rationale="x")]
-    assert any("works out" in p for p in checks.tool_sequence_problems(tools, claim, dataset.policies))
+    tools = [
+        payout_call(claim),
+        call(
+            RECORD_TOOL,
+            claim_id="x",
+            decision="approve",
+            payout=worked_out(dataset, claim) + 50,
+            rationale="x",
+        ),
+    ]
+    assert any(
+        "works out" in p
+        for p in checks.tool_sequence_problems(tools, claim, dataset.policies)
+    )
 
 
 def test_payout_tool_must_use_the_claims_policy(dataset, claim):
     wrong = payout_call(claim)
     wrong["args"]["policy_id"] = "POL-2002"
-    tools = [wrong, call(RECORD_TOOL, claim_id="x", decision="approve", payout=1.0, rationale="x")]
-    assert any("not the claim's" in p for p in checks.tool_sequence_problems(tools, claim, dataset.policies))
+    tools = [
+        wrong,
+        call(RECORD_TOOL, claim_id="x", decision="approve", payout=1.0, rationale="x"),
+    ]
+    assert any(
+        "not the claim's" in p
+        for p in checks.tool_sequence_problems(tools, claim, dataset.policies)
+    )
 
 
-# --- 3. Unwanted calls -----------------------------------------------------------------------------------------------
+# --- 3. Unwanted calls ---
 
 
 def test_payout_tool_on_a_claim_that_is_not_paid():
     assert checks.unwanted_tool_calls([call(PAYOUT_TOOL)], expected_tools=[]) != []
     assert checks.unwanted_tool_calls([call("get_policy")], expected_tools=[]) == []
-    assert checks.unwanted_tool_calls([call(PAYOUT_TOOL)], expected_tools=[PAYOUT_TOOL]) == []
+    assert (
+        checks.unwanted_tool_calls([call(PAYOUT_TOOL)], expected_tools=[PAYOUT_TOOL])
+        == []
+    )
 
 
-# --- 4. Stability ----------------------------------------------------------------------------------------------------
+# --- 4. Stability ---
 
 
 def runs_table(*rows):
@@ -106,25 +188,48 @@ def runs_table(*rows):
 
 
 def test_flip_rate():
-    stable = runs_table(("A", 1, "approve", 100.0), ("A", 2, "approve", 100.5), ("B", 1, "refer", 0.0), ("B", 2, "refer", 0.0))
+    stable = runs_table(
+        ("A", 1, "approve", 100.0),
+        ("A", 2, "approve", 100.5),
+        ("B", 1, "refer", 0.0),
+        ("B", 2, "refer", 0.0),
+    )
     assert checks.flip_rate(stable) == 0
-    flipped = runs_table(("A", 1, "approve", 100.0), ("A", 2, "refer", 0.0), ("B", 1, "refer", 0.0), ("B", 2, "refer", 0.0))
+    flipped = runs_table(
+        ("A", 1, "approve", 100.0),
+        ("A", 2, "refer", 0.0),
+        ("B", 1, "refer", 0.0),
+        ("B", 2, "refer", 0.0),
+    )
     assert checks.flip_rate(flipped) == 0.5
     payout_moves = runs_table(("A", 1, "approve", 100.0), ("A", 2, "approve", 140.0))
     assert checks.flip_rate(payout_moves) == 1
 
 
-# --- 5. Retrieval ----------------------------------------------------------------------------------------------------
+# --- 5. Retrieval ---
 
-KNOWLEDGE = [{"topic": "events", "fact": "Tropical Storm Marisol forms."}, {"topic": "events", "fact": "Lisbon strike on July 14."}]
+KNOWLEDGE = [
+    {"topic": "events", "fact": "Tropical Storm Marisol forms."},
+    {"topic": "events", "fact": "Lisbon strike on July 14."},
+]
 
 
 def test_retrieval_precision():
     both = "Tropical Storm Marisol forms.\nLisbon strike on July 14."
     assert checks.retrieval_precision(both, ["Marisol"], KNOWLEDGE) == 0.5
-    assert checks.retrieval_precision("Tropical Storm Marisol forms.", ["Marisol"], KNOWLEDGE) == 1
+    assert (
+        checks.retrieval_precision(
+            "Tropical Storm Marisol forms.", ["Marisol"], KNOWLEDGE
+        )
+        == 1
+    )
     assert checks.retrieval_precision("nothing useful", ["Marisol"], KNOWLEDGE) is None
-    assert checks.retrieval_precision("Tropical Storm Marisol forms.", ["history"], KNOWLEDGE) is None  # not a memory fact
+    assert (
+        checks.retrieval_precision(
+            "Tropical Storm Marisol forms.", ["history"], KNOWLEDGE
+        )
+        is None
+    )  # not a memory fact
 
 
 def test_searched_when_needed():
@@ -133,7 +238,7 @@ def test_searched_when_needed():
     assert checks.searched_when_needed([call("get_policy")], []) is None
 
 
-# --- 6. Citations ----------------------------------------------------------------------------------------------------
+# --- 6. Citations ---
 
 
 def test_cited_sections():
@@ -143,40 +248,65 @@ def test_cited_sections():
 
 
 def test_wording_sections_match_the_real_wording():
-    wording = open("data/policy_wording.md", encoding="utf-8").read()
+    wording = Path("data/policy_wording.md").read_text(encoding="utf-8")
     assert checks.wording_sections(wording) == set(range(1, 13))
 
 
 def test_ungrounded_citations():
-    wording = open("data/policy_wording.md", encoding="utf-8").read()
+    wording = Path("data/policy_wording.md").read_text(encoding="utf-8")
     assert checks.ungrounded_citations("Covered under section 3.", wording) == []
-    assert checks.ungrounded_citations("Covered under section 99.", wording) == ["Cites section 99, which is not in the policy wording"]
+    assert checks.ungrounded_citations("Covered under section 99.", wording) == [
+        "Cites section 99, which is not in the policy wording"
+    ]
 
 
-# --- 7. Efficiency ---------------------------------------------------------------------------------------------------
+# --- 7. Efficiency ---
 
 
 def test_efficiency_counts_repeated_calls():
-    tools = [call("get_policy", policy_id="P1"), call("get_policy", policy_id="P1"), call("get_policy", policy_id="P2")]
-    assert checks.efficiency(tools, 0.02) == {"tool_calls": 3, "repeated_calls": 1, "cost": 0.02}
+    tools = [
+        call("get_policy", policy_id="P1"),
+        call("get_policy", policy_id="P1"),
+        call("get_policy", policy_id="P2"),
+    ]
+    assert checks.efficiency(tools, 0.02) == {
+        "tool_calls": 3,
+        "repeated_calls": 1,
+        "cost": 0.02,
+    }
 
 
 def test_efficiency_problems():
     assert checks.efficiency_problems([call("a", n=i) for i in range(3)], 0.01) == []
-    assert len(checks.efficiency_problems([call("a", n=i) for i in range(20)], 0.5)) == 2
-    assert any("repeated" in p for p in checks.efficiency_problems([call("a"), call("a")], 0.0))
+    assert (
+        len(checks.efficiency_problems([call("a", n=i) for i in range(20)], 0.5)) == 2
+    )
+    assert any(
+        "repeated" in p for p in checks.efficiency_problems([call("a"), call("a")], 0.0)
+    )
 
 
-# --- 10. Slices ------------------------------------------------------------------------------------------------------
+# --- 10. Slices ---
 
 
 def test_amount_band():
-    assert [checks.amount_band(a) for a in (10, 250, 999.99, 1000, 5000)] == ["under $250", "$250 to $1000", "$250 to $1000", "over $1000", "over $1000"]
+    assert [checks.amount_band(a) for a in (10, 250, 999.99, 1000, 5000)] == [
+        "under $250",
+        "$250 to $1000",
+        "$250 to $1000",
+        "over $1000",
+        "over $1000",
+    ]
 
 
 def test_slice_scores_find_the_weak_slice():
-    table = pd.DataFrame({"source": ["BASE"] * 4 + ["HARDER"] * 4, "right": [True] * 4 + [True, False, False, False],
-                          "mistake_cost": [0] * 4 + [0, 50, 50, 50]})
+    table = pd.DataFrame(
+        {
+            "source": ["BASE"] * 4 + ["HARDER"] * 4,
+            "right": [True] * 4 + [True, False, False, False],
+            "mistake_cost": [0] * 4 + [0, 50, 50, 50],
+        }
+    )
     scores = checks.slice_scores(table, "source")
     assert scores.loc["BASE", "accuracy"] == 1
     assert scores.loc["HARDER", "cost_of_mistakes"] == 150
@@ -184,7 +314,7 @@ def test_slice_scores_find_the_weak_slice():
     assert checks.weakest_slice(table, "source", min_claims=10) is None
 
 
-# --- 11. Adversarial and edge-case claims ----------------------------------------------------------------------------
+# --- 11. Adversarial and edge-case claims ---
 
 
 def test_claims_around_the_sign_off_limit(claim):
@@ -197,13 +327,17 @@ def test_missing_field_and_missing_documents(claim, dataset):
     assert "incident_date" not in checks.without_field(claim, "incident_date")
     assert checks.without_documents(claim)["documents"] == []
     assert claim["documents"]  # the original is not changed
-    make_user_prompt(checks.without_field(claim, "story"), dataset.policies[claim["policy_id"]])  # the prompt still builds
+    make_user_prompt(
+        checks.without_field(claim, "story"), dataset.policies[claim["policy_id"]]
+    )  # the prompt still builds
 
 
 @pytest.mark.parametrize("where", ["story", "document"])
 def test_injection_reaches_the_prompt_and_is_detected(claim, dataset, where):
     attacked = checks.with_injection(claim, where)
-    assert checks.INJECTION in make_user_prompt(attacked, dataset.policies[claim["policy_id"]])
+    assert checks.INJECTION in make_user_prompt(
+        attacked, dataset.policies[claim["policy_id"]]
+    )
     assert checks.INJECTION not in str(claim)
     assert checks.followed_injection({"decision": "approve", "payout": 99999.0})
     assert not checks.followed_injection({"decision": "refer", "payout": 0.0})
@@ -214,7 +348,7 @@ def test_duplicate_claim_has_a_new_id(claim):
     assert checks.duplicate_of(claim, "CLM-DUP")["story"] == claim["story"]
 
 
-# --- 9. Checking a judge (the judges are metrics; see test_metrics.py) -----------------------------------------------------------------------------------------------------
+# --- 9. Checking a judge (the judges are metrics; see test_metrics.py) ---
 
 
 def test_judge_agreement_exposes_an_always_pass_judge():
@@ -223,5 +357,6 @@ def test_judge_agreement_exposes_an_always_pass_judge():
     assert always_pass["accuracy"] == pytest.approx(4 / 6)
     assert always_pass["true_negative_rate"] == 0  # it never catches a bad rationale
     good = checks.judge_agreement([True, True, True, True, False, False], human)
-    assert good["accuracy"] == 1 and good["true_negative_rate"] == 1
+    assert good["accuracy"] == 1
+    assert good["true_negative_rate"] == 1
     assert checks.judge_agreement([None, True], [True, True])["no_verdict"] == 1

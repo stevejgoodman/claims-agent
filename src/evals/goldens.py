@@ -7,7 +7,7 @@ from deepeval.dataset import Golden
 from deepeval.test_case import LLMTestCase, ToolCall
 
 from agent.agent_factory import AgentConfig
-from agent.data import Dataset
+from backend.labeled_sets import Dataset
 from agent.runner import Run
 
 PAYOUT_TOOL = "calculate_payout"
