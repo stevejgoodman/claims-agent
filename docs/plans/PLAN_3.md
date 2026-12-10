@@ -81,11 +81,11 @@ Branch, Vite scaffold, ESLint, Prettier, vitest, `types.ts`, `api.ts`, `session.
 
 ### Phase 2: The queue
 
-- [ ] vitest: loading, empty queue, an error, a 403's message, each place's badge, the offline worker (last seen, the command, Start disabled), the online worker with each route, the run banner for each status, Start sends the chosen count, the count refuses 0 and 26, a 409 from a start shows the app's message, and polling runs at 2 s while a run is requested or running and stops when it finishes.
+- [x] vitest: loading, empty queue, an error, a 403's message, each place's badge, the offline worker (last seen, the command, Start disabled), the online worker with each route, the run banner for each status, Start sends the chosen count, the count refuses 0 and 26, a 409 from a start shows the app's message, and polling runs at 2 s while a run is requested or running and stops when it finishes.
 
 ### Phase 3: Latest dispatch, scoreboard, evaluation
 
-- [ ] vitest: each page's loading, empty (no dispatch yet, no evaluations), error and 403 states. The dispatch's claims, cost, time and summary when finished, and no summary before. The scoreboard's rows, measures and route, and a started evaluation's request body for each set, tiny and whole. The evaluation page's misses marked and its hits not.
+- [x] vitest: each page's loading, empty (no dispatch yet, no evaluations), error and 403 states. The dispatch's claims, cost, time and summary when finished, and no summary before. The scoreboard's rows, measures and route, and a started evaluation's request body for each set, tiny and whole. The evaluation page's misses marked and its hits not.
 
 ### Phase 4: The claim page
 

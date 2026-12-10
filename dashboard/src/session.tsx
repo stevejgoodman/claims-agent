@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import * as api from "./api";
+import { Loading } from "./components/Notices";
 import type { Handler } from "./types";
 
 const ME = ["me"];
@@ -54,6 +55,6 @@ export function useSignOut() {
 
 export function RequireHandler() {
   const { handler, loading } = useSession();
-  if (loading) return <p>Loading…</p>;
+  if (loading) return <Loading />;
   return handler ? <Outlet /> : <Navigate to="/sign-in" replace />;
 }

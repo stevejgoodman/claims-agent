@@ -1,4 +1,12 @@
-import type { Handler } from "./types";
+import type {
+  CurrentRun,
+  DispatchPage,
+  EvaluationPage,
+  EvaluationStart,
+  Handler,
+  QueueClaim,
+  Run,
+} from "./types";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -45,3 +53,14 @@ export const getMe = () => request<Handler>("GET", "/me");
 export const signIn = (email: string, password: string) =>
   request<Handler>("POST", "/sign-in", { email, password });
 export const signOut = () => request<void>("POST", "/sign-out");
+export const getQueue = () => request<QueueClaim[]>("GET", "/queue");
+export const getRunStatus = () => request<CurrentRun>("GET", "/runs/current");
+export const startDispatch = (claimAgents: number) =>
+  request<Run>("POST", "/dispatches", { claim_agents: claimAgents });
+export const getLatestDispatch = () =>
+  request<DispatchPage | null>("GET", "/dispatches/latest");
+export const listEvaluations = () => request<Run[]>("GET", "/evaluations");
+export const getEvaluation = (id: number) =>
+  request<EvaluationPage>("GET", `/evaluations/${id}`);
+export const startEvaluation = (start: EvaluationStart) =>
+  request<Run>("POST", "/evaluations", start);

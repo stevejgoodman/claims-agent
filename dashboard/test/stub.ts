@@ -3,13 +3,20 @@ import { vi } from "vitest";
 type Answer = unknown;
 export type Routes = Record<string, Answer | Answer[]>;
 
+class Sequence {
+  constructor(readonly answers: unknown[]) {}
+}
+
+/** Answer a route with each of `answers` in turn, the last one repeating. */
+export const sequence = (...answers: unknown[]) => new Sequence(answers);
+
 export interface Call {
   method: string;
   path: string;
   body: unknown;
 }
 
-/** Stand in for `fetch`: each "METHOD /api/path" key answers with a body, a status and body, or a list answered in turn (the last repeats). */
+/** Stand in for `fetch`: each "METHOD /api/path" key answers with a body, a status and body, or a `sequence` of them. */
 export function stubFetch(routes: Routes) {
   const calls: Call[] = [];
   const turns: Record<string, number> = {};
@@ -26,7 +33,7 @@ export function stubFetch(routes: Routes) {
       const entry = routes[key];
       if (entry === undefined)
         return Response.json({ detail: `No stub for ${key}` }, { status: 500 });
-      const list = Array.isArray(entry) ? entry : [entry];
+      const list = entry instanceof Sequence ? entry.answers : [entry];
       const turn = Math.min(turns[key] ?? 0, list.length - 1);
       turns[key] = (turns[key] ?? 0) + 1;
       const answer = list[turn];
