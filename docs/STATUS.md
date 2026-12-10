@@ -10,6 +10,8 @@
 
 Phase 1's three set B runs, the baseline Phase 2's switch-over gate is measured against, are in `data/evals/results/set_b/`.
 
+**Phase 2, brief 3** (in progress on `phase2-3-handler-pages`): the handler pages in `dashboard/` (React, Vite, TypeScript), served by the app from `dashboard/dist` after `npm run build`. `make check` now runs the dashboard's ESLint, Prettier, `tsc` and vitest too. `make dev` starts Vite on 5173 beside the app and sets `APP_ORIGINS` to Vite's origin and the app's own.
+
 ## Next
 
 Phase 2 is being built from the eight briefs in `docs/briefs/`. Brief 1b is being built; brief 4a can run alongside. Brief 2 retires Phase 1's agent.
