@@ -93,20 +93,20 @@ We follow `harness.py` (the screen → refer | agent ⇄ tools → pay → remem
 - Remove the Phase 1 exclude/omit lists from ruff, ty and coverage. Trim the dependencies. Add the `context` and `memory` groups and `src/context_layer`, `src/memory_store` and `src/insureco` to the wheel's packages.
 - Move the entry point to `src/insureco/cli.py`, with `backend.cli.add_commands`. The app's commands behave as before.
 
-- [ ] `make check` is green, with no exclude lists left in `pyproject.toml`
-- [ ] `grep -rn "knowledge.json\|langfuse\|langmem" src tests` finds nothing
-- [ ] `uv sync` then `insureco seed` and `insureco reset --confirm local` work as before
-- [ ] `tests/evals/` pass with no import from a deleted module
+- [x] `make check` is green, with no exclude lists left in `pyproject.toml`
+- [x] `grep -rn "knowledge.json\|langfuse\|langmem" src tests` finds nothing
+- [x] `uv sync` then `insureco seed` and `insureco reset --confirm local` work as before
+- [x] `tests/evals/` pass with no import from a deleted module
 
 ### Phase 2: The context layer and the memory store (brief step 2)
 
 - `context_layer/files.py` and its tests. `memory_store/settings.py` and `store.py` over `SqliteStore` with `sqlite-vec`. Tests use `DeterministicFakeEmbedding` at 1536 dimensions.
 
-- [ ] A test for each of the seven lookups checks its answer and its `sources` (file, system, owner, reviewed), and a search that finds nothing has no sources
-- [ ] `read_section("claims_manual", 14)` returns section 14's title and text, and no section contains front matter
-- [ ] A memory save holds the claim's summary, benefit, incident date and place, items and Decision, with no story or documents
-- [ ] A search finds the customer's earlier save, leaves out the current claim's, and finds nothing of another customer's
-- [ ] Postgres is picked when `AGENT_DATABASE_URL` is set (checked by which class is built, with no connection made)
+- [x] A test for each of the seven lookups checks its answer and its `sources` (file, system, owner, reviewed), and a search that finds nothing has no sources
+- [x] `read_section("claims_manual", 14)` returns section 14's title and text, and no section contains front matter
+- [x] A memory save holds the claim's summary, benefit, incident date and place, items and Decision, with no story or documents
+- [x] A search finds the customer's earlier save, leaves out the current claim's, and finds nothing of another customer's
+- [x] Postgres is picked when `AGENT_DATABASE_URL` is set (checked by which class is built, with no connection made)
 
 ### Phase 3: The route and the tools (brief step 3)
 
