@@ -277,9 +277,19 @@ def now() -> datetime:
     return datetime.now(UTC)
 
 
-def _enforce_foreign_keys(connection: DBAPIConnection, _: ConnectionPoolEntry) -> None:
-    """Turn on SQLite's foreign key checks for each new connection."""
+def _on_sqlite_connect(connection: DBAPIConnection, _: ConnectionPoolEntry) -> None:
+    """Turn on foreign key checks, and leave transactions to SQLAlchemy.
+
+    pysqlite's own transaction handling breaks SAVEPOINT, so it is switched off and
+    each transaction begins explicitly (SQLAlchemy's documented recipe).
+    """
     connection.cursor().execute("PRAGMA foreign_keys = ON")
+    connection.isolation_level = None
+
+
+def _begin_on_sqlite(connection: Connection) -> None:
+    """Begin each SQLite transaction explicitly."""
+    connection.exec_driver_sql("BEGIN")
 
 
 def engine_for(url: str | None) -> Engine:
@@ -290,7 +300,8 @@ def engine_for(url: str | None) -> Engine:
     address = make_url(url)
     if address.get_backend_name() == "sqlite":
         sqlite_engine = create_engine(address)
-        event.listen(sqlite_engine, "connect", _enforce_foreign_keys)
+        event.listen(sqlite_engine, "connect", _on_sqlite_connect)
+        event.listen(sqlite_engine, "begin", _begin_on_sqlite)
         return sqlite_engine
     return create_engine(
         address.set(drivername="postgresql+psycopg"),

@@ -1,0 +1,72 @@
+"""The `/agent` router: every operation the agent calls, keyed by claim and guarded
+by the agent key. The app works out the policy, the customer and the open attempt
+from the claim, and accepts none of them from the caller."""
+
+from fastapi import APIRouter, Depends
+
+from backend import attempts
+from backend.agent_key import the_agent
+from backend.calculations import keep_calculation
+from backend.dependencies import Database
+from backend.models import (
+    Attempt,
+    Claim,
+    EarlierClaim,
+    PayoutRequest,
+    Policy,
+    StartRequest,
+)
+from backend.payout import Calculation, work_out_payout
+from backend.reads import claim_history, claim_view, find_claim, policy_record
+from backend.settings import approval_limit
+
+router = APIRouter(prefix="/agent", dependencies=[Depends(the_agent)])
+
+
+@router.get("/claims/{claim_id}", operation_id="get_claim")
+def get_claim(claim_id: str, db: Database) -> Claim:
+    """Read the claim: the customer's story, the items claimed and the documents."""
+    claim = find_claim(db, claim_id)
+    attempts.open_attempt(db, claim)
+    return claim_view(db, claim)
+
+
+@router.get("/claims/{claim_id}/policy", operation_id="get_policy")
+def get_policy(claim_id: str, db: Database) -> Policy:
+    """Read the policy the claim is made under: plan, add-ons, trip and travelers."""
+    claim = find_claim(db, claim_id)
+    attempts.open_attempt(db, claim)
+    return Policy(**policy_record(db, claim["policy_id"]))
+
+
+@router.get("/claims/{claim_id}/history", operation_id="get_claim_history")
+def get_claim_history(claim_id: str, db: Database) -> list[EarlierClaim]:
+    """Read the customer's earlier claims and how each ended, oldest filed first."""
+    claim = find_claim(db, claim_id)
+    attempts.open_attempt(db, claim)
+    return claim_history(db, claim)
+
+
+@router.post("/claims/{claim_id}/payout", operation_id="calculate_payout")
+def calculate_payout(
+    claim_id: str, request: PayoutRequest, db: Database
+) -> Calculation:
+    """Work out an approval's payout with InsureCo's payout rules, for this attempt."""
+    claim = find_claim(db, claim_id)
+    attempt = attempts.open_attempt(db, claim)
+    policy = policy_record(db, claim["policy_id"])
+    calculation = work_out_payout(
+        policy,
+        request.benefit,
+        request.lines,
+        request.paid_by_others,
+        approval_limit(db),
+    )
+    keep_calculation(db, attempt, calculation)
+    return calculation
+
+
+@router.post("/claims/{claim_id}/start", operation_id="start_claim")
+def start_claim(claim_id: str, request: StartRequest, db: Database) -> Attempt:
+    """Open a new attempt on the claim, or resume its unclosed one."""
+    return attempts.as_attempt(attempts.start(db, claim_id, request))

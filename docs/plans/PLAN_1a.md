@@ -27,9 +27,13 @@ The brief, read against brief 2's harness flow, conflicts with itself in three p
 | `seed.py` | `seed(engine)`, insert-if-absent by natural id, and `reset(engine)`. `starting_approval_limit()` reads `data/company.json` | `database`, `labeled_sets` |
 | `cli.py` | `insureco` with `seed` and `reset --confirm <env>` (argparse) | `seed`, `database` |
 | `models.py` | The Pydantic request and response models: claim, policy, earlier claim, Calculation, Decision, Payment, attempt, step, and the bodies | `payout` |
-| `attempts.py` | `open_attempt(db, claim_id)` (raises a 409), `start`, `fail`, `close_decided`, and adding a model call to the attempt's totals. Every change is a conditional update on `state = 'unclosed'` | `database` |
+| `errors.py` | The app's errors, each status code written once: 404 not found, 409 conflict, 422 falls short, 403 refused | — |
+| `dependencies.py` | `Database`: one transaction per request, committed before the response is sent | `database` |
+| `reads.py` | What the agent reads: `find_claim` (404), the claim with its Decision and Payment, the policy record, and the history | `database`, `models`, `errors` |
+| `calculations.py` | Keeping a Calculation against its attempt, and finding the attempt's latest | `database`, `payout` |
+| `attempts.py` | `open_attempt(db, claim)` (raises a 409), starting or resuming, closing, and adding a model call to the attempt's totals. Every change is a conditional update on `state = 'unclosed'` | `database`, `places`, `reads`, `models`, `errors` |
 | `records.py` | The section 14 checks, each a 422 whose message names section 14 and what's missing (as Undercover's `records.py`) | `models`, `money` |
-| `decisions.py` | Keeping a Calculation, recording a Decision (with its pending Payment for an approval), and paying: the pending → paid or held conditional updates | `attempts`, `records`, `settings`, `payout`, `context_files` |
+| `decisions.py` | Recording a Decision (with its pending Payment for an approval), and paying: the pending → paid or held conditional updates | `attempts`, `calculations`, `records`, `settings`, `context_files` |
 | `steps.py` | Recording a step, ignoring an id it already has | `database`, `attempts` |
 | `agent_key.py` | The router's `X-API-Key` guard: accepts `AGENT_DIRECT_KEY` or `AGENT_GATEWAY_KEY`, compared in constant time, read from the environment on each request with no database read, and logs which key was used | — |
 | `agent_routes.py` | The `/agent` `APIRouter`, guarded by `agent_key`: the six tool operations, the four harness operations and `GET /agent/openapi.json`. Each route is thin and calls the modules above | most of the above |
@@ -109,12 +113,12 @@ Dependencies only point down the table, and no module imports `agent` or `evals`
 
 `agent_key.py`, the `/agent` router in `agent_routes.py`, `attempts.py`, `start_claim`, `get_claim`, `get_policy`, `get_claim_history`, `calculate_payout`, the move of `payout.py` (reading `context/plans.yaml`, `approval_limit` from settings), `settings.py`, `context_files.py`, `money.py`.
 
-- [ ] Both keys work, and no key and a wrong key each get a 401. The log names which key was used
-- [ ] `start_claim` opens attempt 1 with its version and trace id. Called again, it returns the same unclosed attempt with the new trace id. It gets a 409 for a decided claim, for one left for a handler, and for a set B original
-- [ ] The three reads, before `start_claim`, get a 409 whose detail is a plain sentence. After it they return the claim and the policy, and an unknown claim gets a 404
-- [ ] History returns the seeded earlier claims plus the customer's other decided queue claims. For a copy made in the test it returns only the seeded ones
-- [ ] `calculate_payout` matches Phase 1's results on Phase 1's payout test cases. `needs_sign_off` follows the setting: a test changes the limit and the answer changes. Each Calculation is kept against the open attempt
-- [ ] Phase 1's tests pass with `backend.payout`, and `src/agent/payout.py` is gone
+- [x] Both keys work, and no key and a wrong key each get a 401. The log names which key was used
+- [x] `start_claim` opens attempt 1 with its version and trace id. Called again, it returns the same unclosed attempt with the new trace id. It gets a 409 for a decided claim, for one left for a handler, and for a set B original
+- [x] The three reads, before `start_claim`, get a 409 whose detail is a plain sentence. After it they return the claim and the policy, and an unknown claim gets a 404
+- [x] History returns the seeded earlier claims plus the customer's other decided queue claims. For a copy made in the test it returns only the seeded ones
+- [x] `calculate_payout` matches Phase 1's results on Phase 1's payout test cases. `needs_sign_off` follows the setting: a test changes the limit and the answer changes. Each Calculation is kept against the open attempt
+- [x] Phase 1's tests pass with `backend.payout`, and `src/agent/payout.py` is gone
 
 ### Phase 5: Decisions and Payments (brief steps 4.3–4.7)
 

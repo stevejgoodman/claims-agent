@@ -5,10 +5,11 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from agent.payout import APPROVAL_LIMIT, Line, work_out_payout
 from agent.prompts import make_user_prompt
+from backend.payout import Line, work_out_payout
 from evals import checks
 from evals.checks import PAYOUT_TOOL, RECORD_TOOL
+from evals.checks import STARTING_APPROVAL_LIMIT as APPROVAL_LIMIT
 
 
 @pytest.fixture(scope="module")
@@ -25,7 +26,7 @@ def payout_call(claim, amount=245.0):
         PAYOUT_TOOL,
         policy_id=claim["policy_id"],
         benefit="trip_delay",
-        lines=[{"description": "Hotel", "amount": amount, "kind": "expense"}],
+        lines=[hotel_expense(amount).model_dump()],
     )
 
 
@@ -33,8 +34,21 @@ def worked_out(dataset, claim, amount=245.0):
     return work_out_payout(
         dataset.policies[claim["policy_id"]],
         "trip_delay",
-        [Line(description="Hotel", amount=amount, kind="expense")],
-    )["payout"]
+        [hotel_expense(amount)],
+        0.0,
+        APPROVAL_LIMIT,
+    ).total
+
+
+def hotel_expense(amount: float) -> Line:
+    return Line(
+        description="Hotel",
+        amount=amount,
+        quantity=1,
+        kind="expense",
+        nights=0,
+        hours=0,
+    )
 
 
 # --- 1. Business rules ---

@@ -69,8 +69,7 @@ server = [
 
 [tool.ruff]
 include = ["src/**/*.py", "tests/**/*.py"]
-# Phase 1 modules that brief 2 deletes, kept out of the checks until then,
-# plus src/agent/payout.py until it moves into the app.
+# Phase 1 modules that brief 2 deletes, kept out of the checks until then.
 # These three lists (ruff, coverage, ty) must stay the same.
 extend-exclude = [
     "src/create_datasets.py",
@@ -78,7 +77,6 @@ extend-exclude = [
     "src/agent/context.py",
     "src/agent/data.py",
     "src/agent/memory.py",
-    "src/agent/payout.py",
     "src/agent/prompts.py",
     "src/agent/runner.py",
     "src/agent/tools.py",

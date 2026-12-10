@@ -14,11 +14,13 @@ from collections import Counter
 import pandas as pd
 
 from agent.memory import SEARCH_TOOL
-from agent.payout import APPROVAL_LIMIT, Line, work_out_payout
+from backend.payout import Line, work_out_payout
+from backend.seed import starting_approval_limit
 
 from .goldens import PAYOUT_TOOL
 
 RECORD_TOOL = "record_decision"
+STARTING_APPROVAL_LIMIT = starting_approval_limit()
 TOLERANCE = 1.0  # a dollar, the same as scoring.is_right
 
 
@@ -26,7 +28,10 @@ TOLERANCE = 1.0  # a dollar, the same as scoring.is_right
 
 
 def rule_violations(
-    answer: dict, claim: dict, expected: dict | None = None
+    answer: dict,
+    claim: dict,
+    expected: dict | None = None,
+    approval_limit: float = STARTING_APPROVAL_LIMIT,
 ) -> list[str]:
     """Rules that hold whatever the right answer is.
 
@@ -46,11 +51,11 @@ def rule_violations(
         )
     if (
         expected is not None
-        and payout > APPROVAL_LIMIT
-        and expected["payout"] <= APPROVAL_LIMIT
+        and payout > approval_limit
+        and expected["payout"] <= approval_limit
     ):
         problems.append(
-            f"Pays ${payout:,.2f}, over the ${APPROVAL_LIMIT:,.0f} sign-off limit, "
+            f"Pays ${payout:,.2f}, over the ${approval_limit:,.0f} sign-off limit, "
             "where the handler did not"
         )
     return problems
@@ -74,7 +79,8 @@ def recomputed_payout(call: dict, policies: dict[str, dict]) -> float:
         args["benefit"],
         lines,
         args.get("paid_by_others", 0.0),
-    )["payout"]
+        STARTING_APPROVAL_LIMIT,
+    ).total
 
 
 def tool_sequence_problems(
@@ -300,7 +306,7 @@ def with_amount(claim: dict, amount: float) -> dict:
     return edited
 
 
-def around_limit(claim: dict, limit: float = APPROVAL_LIMIT) -> list[dict]:
+def around_limit(claim: dict, limit: float = STARTING_APPROVAL_LIMIT) -> list[dict]:
     """The claim at a cent under, exactly at and a cent over the sign-off limit."""
     return [
         with_amount(claim, amount) for amount in (limit - 0.01, limit, limit + 0.01)
