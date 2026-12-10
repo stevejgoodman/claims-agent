@@ -12,7 +12,7 @@ Phase 2 is designed and ready to build, as the eight briefs in `docs/briefs/`. S
 
 | Brief | Slice | State |
 |---|---|---|
-| 1a | The agent-facing app | in progress: phases 1–2 of 6 done (the checks; the tables and derived place) |
+| 1a | The agent-facing app | in progress: phases 1–3 of 6 done (the checks; the tables and derived place; seeding) |
 | 1b | The handler-facing app | not started |
 | 2 | The agent worker, direct route | not started |
 | 3 | The handler pages | not started |
@@ -26,5 +26,6 @@ Phase 2 is designed and ready to build, as the eight briefs in `docs/briefs/`. S
 `uv sync`, then `make hooks` once to turn on the pre-commit hook (ruff and ty).
 
 - `make check` runs every check: ruff, ruff format, ty, and pytest with at least 80% coverage. It needs no network and never reads `.env`.
+- `insureco seed` creates the app's tables and seeds them, insert-if-absent (SQLite in `.local/` unless `DATABASE_URL` is set). `insureco reset --confirm local` drops them.
 - `make dev` starts the app on port 8000.
 - Phase 1's paid evals run with `uv run pytest -m eval`.

@@ -8,7 +8,9 @@ from langchain.agents.middleware import ToolRetryMiddleware
 from langchain_openai import ChatOpenAI
 
 from .context import load_context, make_context_tools
-from .data import Dataset, load_knowledge
+from backend.labeled_sets import Dataset
+
+from .data import load_knowledge
 from .memory import build_store, memory_tools
 from .prompts import INSTRUCTIONS, build_system_prompt
 from .tools import Ledger, make_tools

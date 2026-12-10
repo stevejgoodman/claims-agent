@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 
 from .agent_factory import Agent
-from .data import Dataset
+from backend.labeled_sets import Dataset
 from .memory import SEARCH_TOOL
 from .prompts import make_user_prompt
 

@@ -6,7 +6,7 @@ import random
 from dataclasses import replace
 
 from agent.agent_factory import AgentConfig, build_agent
-from agent.data import Dataset
+from backend.labeled_sets import Dataset
 from agent.prompts import INSTRUCTIONS
 from agent.runner import run_claim
 

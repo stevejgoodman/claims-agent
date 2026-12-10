@@ -22,7 +22,7 @@ The brief, read against brief 2's harness flow, conflicts with itself in three p
 | `context_files.py` | Where `context/` is, the plans read from `context/plans.yaml`, and the claims manual's version read from `context/claims_manual.md`'s front matter, each read once | — |
 | `payout.py` | Phase 1's payout rules, moved here: `Line`, `Benefit`, `work_out_payout(policy, benefit, lines, paid_by_others, approval_limit)`. Phase 1's `APPROVAL_LIMIT` constant is gone | `context_files` |
 | `money.py` | `cents()` (round to the cent) and `dollars()` (`$1,250.00`) | — |
-| `settings.py` | `approval_limit(db)`: the latest `setting_changes` row for that name | `database` |
+| `settings.py` | `APPROVAL_LIMIT` (the setting's name, written once) and `approval_limit(db)`: the latest `setting_changes` row for that name | `database` |
 | `labeled_sets.py` | Phase 1's `load_all` and `split_ab(seed=42)`, moved out of `src/agent/data.py` (which brief 2 replaces), plus the security set from `data/security/` | — |
 | `seed.py` | `seed(engine)`, insert-if-absent by natural id, and `reset(engine)`. `starting_approval_limit()` reads `data/company.json` | `database`, `labeled_sets` |
 | `cli.py` | `insureco` with `seed` and `reset --confirm <env>` (argparse) | `seed`, `database` |
@@ -98,12 +98,12 @@ Dependencies only point down the table, and no module imports `agent` or `evals`
 
 `labeled_sets.py` (with Phase 1's imports pointed at it), `seed.py`, and `cli.py`'s `seed` and `reset`.
 
-- [ ] Seeding twice leaves every table's rows the same as after the first
-- [ ] `queue()` is set A's 50 claims, every one waiting, and no set B or security claim is in it
-- [ ] Sets A and B have 50 members and 10 tiny each, and the security set has CLM-1901. Each set's expected decisions match its members
-- [ ] Every set B and security claim's policy and customer is loaded. The handlers' `can_sign_off_over_limit` matches `can_approve_over_limit`. The approval limit is 1000 with no `changed_by`
-- [ ] `insureco seed` against a temporary `DATABASE_URL`-less run (`.local/`) prints what it inserted. A second run inserts nothing
-- [ ] `insureco reset --confirm local` drops the tables, and `--confirm wrong` refuses and drops nothing
+- [x] Seeding twice leaves every table's rows the same as after the first
+- [x] `queue()` is set A's 50 claims, every one waiting, and no set B or security claim is in it
+- [x] Sets A and B have 50 members and 10 tiny each, and the security set has CLM-1901. Each set's expected decisions match its members
+- [x] Every set B and security claim's policy and customer is loaded. The handlers' `can_sign_off_over_limit` matches `can_approve_over_limit`. The approval limit is 1000 with no `changed_by`
+- [x] `insureco seed` against a temporary `DATABASE_URL`-less run (`.local/`) prints what it inserted. A second run inserts nothing
+- [x] `insureco reset --confirm local` drops the tables, and `--confirm wrong` refuses and drops nothing
 
 ### Phase 4: The key, starting a claim, the reads and the payout (brief steps 4.1–4.2 and 5.1, and `start_claim`)
 

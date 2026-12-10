@@ -2,7 +2,7 @@ import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage  # noqa: F401
 
-from agent.data import load_all, split_ab
+from backend.labeled_sets import load_all, split_ab
 
 
 class FakeToolModel(GenericFakeChatModel):
