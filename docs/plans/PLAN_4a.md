@@ -105,9 +105,9 @@ First I read the installed `aws-cdk-lib`'s `DatabaseCluster` for scale to zero, 
 
 ### Phase 5: Connect timeout and retry
 
-- [ ] pytest: `connect` passes a 30 s timeout, retries once after an `OperationalError` and then raises the second error, and doesn't retry other errors; the app's engine routes Postgres connects through it (checked with a stand-in driver, since SQLite needs no timeout); the worker's pool kwargs include `connect_timeout`.
-- [ ] The SQLite path of the app and the worker is unchanged, and the existing suite passes.
-- [ ] `make check` is green.
+- [x] pytest: `connect` passes a 30 s timeout, retries once after an `OperationalError` and then raises the second error, and doesn't retry other errors; the app's engine routes Postgres connects through it (checked with a stand-in driver, since SQLite needs no timeout); the worker's pool kwargs include `connect_timeout`.
+- [x] The SQLite path of the app and the worker is unchanged, and the existing suite passes.
+- [x] `make check` is green.
 
 ### Phase 6: Live check
 

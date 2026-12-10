@@ -24,7 +24,7 @@ Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 a
 | 1b | The handler-facing app | merged |
 | 2 | The agent worker, direct route | merged |
 | 3 | The handler pages | merged |
-| 4a | AWS data | in progress (phase 4 of 6: db-init) |
+| 4a | AWS data | in progress (phase 5 of 6: connect timeout and retry; the live check is left) |
 | 4b | AWS app | not started |
 | 5 | The Gateway route | not started |
 | 6 | The finish line | not started |

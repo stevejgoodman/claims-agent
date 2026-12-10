@@ -17,6 +17,7 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 from agent import settings
+from insureco.connect import CONNECT_TIMEOUT
 from memory_store import store as memory
 
 SCHEMA = "agent"
@@ -44,7 +45,8 @@ def pool_for(url: str) -> Generator[ConnectionPool[Any]]:
         "autocommit": True,
         "prepare_threshold": 0,
         "row_factory": dict_row,
-        "options": f"-c search_path={SCHEMA}",
+        "options": f"-c search_path={SCHEMA},public",
+        "connect_timeout": CONNECT_TIMEOUT,
     }
     with ConnectionPool(
         url,

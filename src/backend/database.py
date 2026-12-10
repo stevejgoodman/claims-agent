@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from functools import cache
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy import (
     JSON,
@@ -54,6 +55,7 @@ from backend.enums import (
     RunStatus,
     StepKind,
 )
+from insureco.connect import connect
 
 ROOT = Path(__file__).resolve().parents[2]
 SQLITE_FILE = ROOT / ".local" / "app.db"
@@ -408,13 +410,25 @@ def engine_for(url: str | None) -> Engine:
         event.listen(sqlite_engine, "connect", _on_sqlite_connect)
         event.listen(sqlite_engine, "begin", _begin_on_sqlite)
         return sqlite_engine
-    return create_engine(
+    postgres_engine = create_engine(
         address.set(drivername="postgresql+psycopg"),
         pool_size=POOL_SIZE,
         max_overflow=0,
         pool_timeout=POOL_WAIT_SECONDS,
         execution_options={"schema_translate_map": {None: SCHEMA}},
     )
+    event.listen(postgres_engine, "do_connect", _connect_to_postgres)
+    return postgres_engine
+
+
+def _connect_to_postgres(
+    dialect: Dialect,
+    connection_record: ConnectionPoolEntry,
+    cargs: tuple[Any, ...],
+    cparams: dict[str, Any],
+) -> DBAPIConnection:
+    """Open Postgres connections with a timeout and one retry, for Aurora's resume."""
+    return connect(*cargs, **cparams)  # ty: ignore[invalid-explicit-return]
 
 
 def database_url() -> str | None:
