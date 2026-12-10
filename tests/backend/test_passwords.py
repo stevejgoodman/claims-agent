@@ -6,10 +6,10 @@ import pytest
 from sqlalchemy import select
 
 from backend import database
-from backend.cli import main
 from backend.database import handlers
 from backend.passwords import verify
 from backend.seed import seed_passwords
+from insureco.cli import main
 from tests.backend.conftest import PASSWORD
 
 

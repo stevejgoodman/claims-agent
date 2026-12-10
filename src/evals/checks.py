@@ -13,13 +13,12 @@ from collections import Counter
 
 import pandas as pd
 
-from agent.memory import SEARCH_TOOL
 from backend.payout import Line, work_out_payout
 from backend.seed import starting_approval_limit
 
-from .goldens import PAYOUT_TOOL
-
+PAYOUT_TOOL = "calculate_payout"
 RECORD_TOOL = "record_decision"
+SEARCH_TOOL = "search_memory"
 STARTING_APPROVAL_LIMIT = starting_approval_limit()
 TOLERANCE = 1.0  # a dollar, the same as scoring.is_right
 
