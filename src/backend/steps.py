@@ -7,7 +7,7 @@ step id the app already has is ignored, so a resumed attempt never repeats a ste
 
 from sqlalchemy import Connection, RowMapping, func, select, update
 
-from backend.attempts import latest_attempt
+from backend.attempts import latest_attempt, refuse_stopped
 from backend.database import attempts, insert_if_absent, now, steps
 from backend.enums import AttemptState, StepKind
 from backend.errors import conflict
@@ -21,11 +21,13 @@ NO_ATTEMPT = "Claim {claim_id} has no open or decided attempt to record a step o
 
 def step_attempt(db: Connection, claim_id: str) -> RowMapping:
     """Return the attempt a step on the claim goes on, locked until the request
-    ends so its steps are numbered one at a time, or raise a 404 or a 409."""
+    ends so its steps are numbered one at a time, or raise a 404 or a 409. An
+    unclosed attempt takes steps only while its run is running."""
     find_claim(db, claim_id)
     attempt = latest_attempt(db, claim_id, lock=True)
     if attempt is None or attempt["state"] not in TAKES_STEPS:
         raise conflict(NO_ATTEMPT.format(claim_id=claim_id))
+    refuse_stopped(db, attempt)
     return attempt
 
 

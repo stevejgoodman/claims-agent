@@ -1,8 +1,8 @@
 """The platform's settings: each one's current value is its latest change."""
 
-from sqlalchemy import Connection, select
+from sqlalchemy import Connection, RowMapping, insert, select
 
-from backend.database import setting_changes
+from backend.database import handlers, now, setting_changes
 
 APPROVAL_LIMIT = "approval_limit"
 
@@ -21,3 +21,24 @@ def current(db: Connection, name: str):
 def approval_limit(db: Connection) -> float:
     """The largest payout that can be paid without a handler's sign-off."""
     return float(current(db, APPROVAL_LIMIT))
+
+
+def change(db: Connection, name: str, value: float, handler_id: str) -> None:
+    """Change a setting, recording who changed it and when."""
+    db.execute(
+        insert(setting_changes).values(
+            name=name, value=value, changed_by=handler_id, changed_at=now()
+        )
+    )
+
+
+def changes_of(db: Connection, name: str) -> list[RowMapping]:
+    """Every change to a setting, newest first, with the name of the handler who
+    made it (none for the seed)."""
+    query = (
+        select(setting_changes, handlers.c.name.label("handler_name"))
+        .outerjoin(handlers, handlers.c.handler_id == setting_changes.c.changed_by)
+        .where(setting_changes.c.name == name)
+        .order_by(setting_changes.c.id.desc())
+    )
+    return list(db.execute(query).mappings())

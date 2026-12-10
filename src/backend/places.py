@@ -13,6 +13,8 @@ from backend.database import attempts, claims, decisions, labeled_set_claims, pa
 from backend.enums import AttemptState, LabeledSet, PaymentState, Place
 
 FAILURES_LEFT_FOR_A_HANDLER = 2
+# The places a dispatch takes claims from, and so leaves for the next one
+DISPATCHABLE = (Place.WAITING, Place.IN_PROGRESS)
 
 _held = exists().where(
     payments.c.claim_id == claims.c.claim_id, payments.c.state == PaymentState.HELD
@@ -58,6 +60,11 @@ def queue() -> Select:
         .where(in_queue)
         .order_by(claims.c.submitted_on, claims.c.claim_id)
     )
+
+
+# A claim's Decision, joined beside its place. An alias, so the place's own look at
+# decisions isn't correlated with it
+decision_beside = decisions.alias("decision")
 
 
 def place_of(db: Connection, claim_id: str) -> Place:

@@ -142,16 +142,6 @@ def test_handlers_and_the_approval_limit(seeded):
     assert limit["changed_by"] is None
 
 
-@pytest.fixture
-def local_file(tmp_path, monkeypatch):
-    """Point the app's local SQLite file at a temporary one."""
-    monkeypatch.delenv("DATABASE_URL", raising=False)
-    monkeypatch.setattr(database, "SQLITE_FILE", tmp_path / ".local" / "app.db")
-    database.engine.cache_clear()
-    yield database.SQLITE_FILE
-    database.engine.cache_clear()
-
-
 def test_the_seed_command_says_what_it_inserted(local_file, capsys):
     main(["seed"])
     assert "claims: 101 inserted" in capsys.readouterr().out

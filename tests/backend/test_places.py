@@ -1,48 +1,11 @@
 """A claim's place, derived from its attempts, Decision and Payment."""
 
-from sqlalchemy import Connection, insert
+from sqlalchemy import insert
 
-from backend.database import attempts, decisions, labeled_set_claims, now, payments
+from backend.database import labeled_set_claims
 from backend.enums import AttemptState, DecisionKind, LabeledSet, PaymentState, Place
 from backend.places import place_of, queue
-
-
-def add_attempt(db: Connection, claim_id: str, number: int, state: AttemptState) -> int:
-    """Add an attempt on a claim and return its id."""
-    return db.execute(
-        insert(attempts)
-        .values(
-            claim_id=claim_id,
-            number=number,
-            state=state,
-            agent_version="v1",
-            trace_id="t",
-            started_at=now(),
-        )
-        .returning(attempts.c.id)
-    ).scalar_one()
-
-
-def add_decision(db: Connection, claim_id: str, attempt_id: int, kind: DecisionKind):
-    """Record a Decision on a claim, straight into the table."""
-    db.execute(
-        insert(decisions).values(
-            claim_id=claim_id,
-            attempt_id=attempt_id,
-            decision=kind,
-            payout=0.0,
-            section="Policy wording, section 5",
-            reason="A reason.",
-            decided_by="test",
-            decided_at=now(),
-            manual_version="2026.2",
-        )
-    )
-
-
-def add_payment(db: Connection, claim_id: str, state: PaymentState):
-    """Add a Payment on a claim, straight into the table."""
-    db.execute(insert(payments).values(claim_id=claim_id, amount=1500.0, state=state))
+from tests.backend.builders import add_attempt, add_decision, add_payment
 
 
 def test_a_claim_with_no_attempts_is_waiting(db, add_claim):

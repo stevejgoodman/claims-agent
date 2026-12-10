@@ -35,6 +35,11 @@ TABLES = {
     "payments",
     "setting_changes",
     "steps",
+    "sessions",
+    "sign_in_failures",
+    "runs",
+    "run_claims",
+    "worker",
 }
 
 

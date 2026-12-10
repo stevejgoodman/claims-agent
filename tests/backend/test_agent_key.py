@@ -6,6 +6,7 @@ import pytest
 from fastapi.routing import APIRoute, iter_route_contexts
 
 from backend.main import app
+from tests.backend.builders import start_body
 
 AGENT_ROUTES = [
     context.route
@@ -19,7 +20,7 @@ def test_both_keys_are_accepted_and_logged(client, queued, agent_keys, route, ca
     caplog.set_level(logging.INFO, logger="backend.agent_key")
     response = client.post(
         f"/agent/claims/{queued}/start",
-        json={"agent_version": "v", "trace_id": "t"},
+        json=start_body(),
         headers={"X-API-Key": agent_keys[route]},
     )
     assert response.status_code == 200

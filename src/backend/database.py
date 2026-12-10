@@ -14,6 +14,7 @@ from pathlib import Path
 from sqlalchemy import (
     JSON,
     Boolean,
+    CheckConstraint,
     Column,
     Connection,
     Date,
@@ -40,10 +41,15 @@ from sqlalchemy.engine.interfaces import DBAPIConnection
 from sqlalchemy.pool import ConnectionPoolEntry
 
 from backend.enums import (
+    FEWEST_CLAIM_AGENTS,
+    MOST_CLAIM_AGENTS,
     AttemptState,
     DecisionKind,
     LabeledSet,
     PaymentState,
+    Route,
+    RunKind,
+    RunStatus,
     StepKind,
 )
 
@@ -52,6 +58,7 @@ SQLITE_FILE = ROOT / ".local" / "app.db"
 SCHEMA = "app"
 POOL_SIZE = 4
 POOL_WAIT_SECONDS = 120
+ACTIVE_RUN = (RunStatus.REQUESTED, RunStatus.RUNNING)
 
 metadata = MetaData()
 
@@ -97,6 +104,7 @@ handlers = Table(
     Column("email", String, nullable=False, unique=True),
     Column("role", String, nullable=False),
     Column("can_sign_off_over_limit", Boolean, nullable=False),
+    Column("password_hash", String, nullable=True),
 )
 
 customers = Table(
@@ -156,6 +164,7 @@ claims = Table(
     Column("documents", JSON, nullable=False),
     Column("amount_claimed", money(), nullable=False),
     Column("source_claim_id", ForeignKey("claims.claim_id"), nullable=True),
+    Column("run_id", ForeignKey("runs.run_id"), nullable=True),
 )
 
 labeled_set_claims = Table(
@@ -183,7 +192,7 @@ attempts = Table(
     metadata,
     Column("id", Integer, primary_key=True, autoincrement=True),
     Column("claim_id", ForeignKey("claims.claim_id"), nullable=False),
-    Column("run_id", String, nullable=True),
+    Column("run_id", ForeignKey("runs.run_id"), nullable=True),
     Column("number", Integer, nullable=False),
     Column("state", one_of(AttemptState), nullable=False),
     Column("error", Text, nullable=True),
@@ -271,6 +280,74 @@ steps = Table(
     UniqueConstraint("attempt_id", "number"),
 )
 
+runs = Table(
+    "runs",
+    metadata,
+    Column("run_id", Integer, primary_key=True, autoincrement=True),
+    Column("kind", one_of(RunKind), nullable=False),
+    Column("status", one_of(RunStatus), nullable=False),
+    Column("started_by", ForeignKey("handlers.handler_id"), nullable=False),
+    Column("claim_agents", Integer, nullable=False),
+    Column("route", one_of(Route), nullable=True),
+    Column("requested_at", when(), nullable=False),
+    Column("started_at", when(), nullable=True),
+    Column("ended_at", when(), nullable=True),
+    Column("heartbeat_at", when(), nullable=False),
+    Column("labeled_set", one_of(LabeledSet), nullable=True),
+    Column("tiny", Boolean, nullable=True),
+    Column("summary", JSON, nullable=True),
+    Column("measures", JSON, nullable=True),
+    CheckConstraint(
+        f"claim_agents BETWEEN {FEWEST_CLAIM_AGENTS} AND {MOST_CLAIM_AGENTS}",
+        name="claim_agents_in_range",
+    ),
+)
+
+# Only one run is requested or running at a time, even when two start at once
+Index(
+    "one_active_run",
+    runs.c.status.in_(ACTIVE_RUN),
+    unique=True,
+    sqlite_where=runs.c.status.in_(ACTIVE_RUN),
+    postgresql_where=runs.c.status.in_(ACTIVE_RUN),
+)
+
+run_claims = Table(
+    "run_claims",
+    metadata,
+    Column("run_id", ForeignKey("runs.run_id"), primary_key=True),
+    Column("position", Integer, primary_key=True),
+    Column("claim_id", ForeignKey("claims.claim_id"), nullable=False),
+    UniqueConstraint("run_id", "claim_id"),
+)
+
+# A single row: when the agent worker last polled, and on which route
+worker = Table(
+    "worker",
+    metadata,
+    Column("worker_id", Integer, primary_key=True, autoincrement=False),
+    Column("last_seen_at", when(), nullable=False),
+    Column("route", one_of(Route), nullable=False),
+)
+
+sessions = Table(
+    "sessions",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("token_hash", String(64), nullable=False, unique=True),
+    Column("handler_id", ForeignKey("handlers.handler_id"), nullable=False),
+    Column("created_at", when(), nullable=False),
+    Column("expires_at", when(), nullable=False),
+)
+
+sign_in_failures = Table(
+    "sign_in_failures",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("email", String, nullable=False, index=True),
+    Column("failed_at", when(), nullable=False),
+)
+
 
 def now() -> datetime:
     """The current moment, in UTC."""
@@ -331,6 +408,20 @@ def database_name() -> str:
     return make_url(url).database or ""
 
 
+def dialect_insert(db: Connection, table: Table):
+    """An INSERT on the connection's dialect, which can say what to do on a conflict."""
+    dialect = postgresql if db.dialect.name == "postgresql" else sqlite
+    return dialect.insert(table)
+
+
+def upsert(db: Connection, table: Table, row: dict) -> None:
+    """Insert a row, or update the one with its primary key."""
+    columns = [column.name for column in table.primary_key]
+    statement = dialect_insert(db, table).values(row)
+    updates = {name: value for name, value in row.items() if name not in columns}
+    db.execute(statement.on_conflict_do_update(index_elements=columns, set_=updates))
+
+
 def insert_if_absent(
     db: Connection, table: Table, rows: Sequence[dict], key: Sequence[str] = ()
 ) -> int:
@@ -341,6 +432,5 @@ def insert_if_absent(
     if not rows:
         return 0
     columns = list(key) or [column.name for column in table.primary_key]
-    dialect = postgresql if db.dialect.name == "postgresql" else sqlite
-    statement = dialect.insert(table).on_conflict_do_nothing(index_elements=columns)
+    statement = dialect_insert(db, table).on_conflict_do_nothing(index_elements=columns)
     return db.execute(statement, list(rows)).rowcount
