@@ -1,11 +1,14 @@
 import type {
+  ClaimPage,
   CurrentRun,
   DispatchPage,
   EvaluationPage,
   EvaluationStart,
   Handler,
+  Payment,
   QueueClaim,
   Run,
+  Settings,
 } from "./types";
 
 export class ApiError extends Error {
@@ -64,3 +67,12 @@ export const getEvaluation = (id: number) =>
   request<EvaluationPage>("GET", `/evaluations/${id}`);
 export const startEvaluation = (start: EvaluationStart) =>
   request<Run>("POST", "/evaluations", start);
+export const getClaim = (id: string) =>
+  request<ClaimPage>("GET", `/claims/${encodeURIComponent(id)}`);
+export const signOff = (claimId: string) =>
+  request<Payment>("POST", `/claims/${encodeURIComponent(claimId)}/sign-off`);
+export const getSettings = () => request<Settings>("GET", "/settings");
+export const changeApprovalLimit = (approvalLimit: number) =>
+  request<Settings>("PUT", "/settings/approval-limit", {
+    approval_limit: approvalLimit,
+  });

@@ -89,12 +89,12 @@ Branch, Vite scaffold, ESLint, Prettier, vitest, `types.ts`, `api.ts`, `session.
 
 ### Phase 4: The claim page
 
-- [ ] vitest: loading, error, a 404's message, a decided claim's Decision record with each Calculation line, no Decision yet, a held Payment with sign-off for a handler who can and no button for one who can't, sign-off posts and refetches, a 403 on sign-off shows its message, the latest attempt's steps with refusals and held Payments marked, earlier attempts collapsed to one line each with their `trace_id`, "Context used" grouped by file with each source and no file listed twice, and a copy with its marking, both links and no sign-off.
+- [x] vitest: loading, error, a 404's message, a decided claim's Decision record with each Calculation line, no Decision yet, a held Payment with sign-off for a handler who can and no button for one who can't, sign-off posts and refetches, a 403 on sign-off shows its message, the latest attempt's steps with refusals and held Payments marked, earlier attempts collapsed to one line each with their `trace_id`, "Context used" grouped by file with each source and no file listed twice, and a copy with its marking, both links and no sign-off.
 
 ### Phase 5: Settings and coverage
 
-- [ ] vitest: the limit and its changes, the change form (a value under a cent refused in the page, a 403 for a handler who can't sign off over the limit shows the app's message, success refreshes).
-- [ ] `npm run test` reports at least 80% on every measure, and `make check` is green.
+- [x] vitest: the limit and its changes, the change form (a value under a cent refused in the page, a 403 for a handler who can't sign off over the limit shows the app's message, success refreshes).
+- [x] `npm run test` reports at least 80% on every measure, and `make check` is green.
 
 ### Phase 6: Live check
 
