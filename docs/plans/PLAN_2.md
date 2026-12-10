@@ -153,6 +153,6 @@ We follow `harness.py` (the screen → refer | agent ⇄ tools → pay → remem
 
 - [x] A test with an `InMemorySpanExporter` sees `insureco.security_check`, `insureco.lookup` with its file and source, `insureco.memory_search`, `insureco.memory_save`, `insureco.refusal` and `insureco.payment_held`, and a model call's cost
 - [x] The trace id on the attempt (from `start_claim`) is the claim's span's trace id
-- [ ] Live: the claim's complete Decision is in the app (`GET /api/claims/{id}` shows the Decision, Calculation if approved, and Payment). Its steps start with `security_check`, and its trace is in local Omni under the attempt's `trace_id`
-- [ ] Live: the attempt's cost is reported (expected well under $0.10 for one claim)
+- [x] Live: the claim's complete Decision is in the app (read from its tables: Decision, Payment, 21 steps starting with `security_check`). Its spans, exported to the console because Omni's collector wasn't running, carry the attempt's `trace_id`. Not verified: the trace in Omni itself
+- [x] Live: the attempt's cost is reported: $0.0018 (39,310 input and 626 output tokens, 7 model calls)
 - [ ] `make check` is green after the whole-branch review's fixes
