@@ -100,7 +100,7 @@ Dependencies only point down the table, except that `runs` reaches `summaries` a
 ### Choices the brief leaves open
 
 - **Run ids and copy ids.** Runs have integer ids. A copy's id is its original's with the run's: `CLM-1104-E7`, as in Undercover. A copy is a copy of every column of the claims row, with `source_claim_id` and `run_id` set. It isn't added to `labeled_set_claims`, so 1a's `in_queue` already leaves it out.
-- **Starting a claim inside and outside a run.** With a `run_id`, the run must be running and the claim must be one of its `run_claims`. Otherwise it gets a 409, so a stopped run can never carry on, and a dispatch can never pick up a copy. Resuming an unclosed attempt moves its `run_id` to the run that resumes it. With `run_id` null (one named claim), the claim gets a 409 if it is a copy, or if it has an unclosed attempt whose run is requested or running ("Claim CLM-1004 is being worked by dispatch 7"). A copy is worked only by its own evaluation, so its measures count only that evaluation's work.
+- **Starting a claim inside and outside a run.** With a `run_id`, the run must be running and the claim must be one of its `run_claims`. Otherwise it gets a 409, so a stopped run can never carry on, and a dispatch can never pick up a copy. Resuming an unclosed attempt moves its `run_id` to the run that resumes it. With `run_id` null (one named claim), the claim gets a 409 if it is a copy, or if it has an unclosed attempt whose run is requested or running ("Claim CLM-1004 is being worked by dispatch 7"). A copy is worked only by its own evaluation, so its measures count only that evaluation's work. The reverse isn't guarded: a run's start resumes any unclosed attempt on one of its claims, including one that a live `insureco work` on that claim opened. The app can't tell a live named worker from a crashed one, so brief 2 has to decide this (for example, the worker refusing to dispatch while `insureco work` runs).
 - **Cost and time in a run.** A run's cost is the total cost of the attempts whose `run_id` is that run, so a resumed attempt's cost counts with the run that resumed it. A claim's time in a run is the total time of its attempts in that run, each counted only from the run's start to its end (or to now while it runs). This needs no new column, and the time of a dispatch that resumes a stopped one leaves out the gap between them. An evaluation's copies are never resumed across runs, so its measures aren't affected.
 - **What scoring uses from Phase 1.** `is_right` and `mistake_cost` from `src/evals/scoring.py`, called with the copy's answer and the handler's decision as dicts, as Phase 1 did. A copy with no Decision is answered as a referral paying 0, as in Undercover. None of the brief's measures needs `checks.py` or `metrics.py`, and importing them would pull in Phase 1's `agent.memory` (which brief 2 deletes) and DeepEval, so the app doesn't import them. `scoring.py` imports pandas, so `pandas` joins the `server` group.
 - **The measures,** stored on the run when an evaluation finishes: `decision_accuracy`, `accuracy` (Phase 1's `right`: the decision matches and the payout is within a dollar), `cost_of_mistakes`, `straight_through` (the share not referred), `model_cost_per_claim`, `seconds_per_claim`, `run_seconds`. A held Payment on a copy is an approval like any other. A stopped evaluation has no measures. Its page still shows each copy beside the handler's decision, computed as it stands.
@@ -166,14 +166,14 @@ The brief's steps are reordered so that sign-in comes first. That way every hand
 
 `next_run`, `finish_run` (for now only marking the run finished), `stop_runs`, and `start_claim`'s `run_id`.
 
-- [ ] `runs/next` with no requested run gets a 204 and records the worker as seen with its route
-- [ ] With a requested run it returns `{run_id, kind, claim_ids, claim_agents}` in `run_claims`' order. The run becomes running with that route, and the next poll gets a 204
-- [ ] A poll during a run updates its `heartbeat_at`
-- [ ] `runs/stop` marks every running run stopped and returns their ids. `finish` on a stopped run gets a 409
-- [ ] `start_claim` with a run opens the attempt with that `run_id`. A claim not in the run, and a run that isn't running, each get a 409. Resuming an unclosed attempt from a stopped dispatch in a new one keeps it the same attempt, with the new `run_id`
-- [ ] `start_claim` with `run_id` null gets a 409 for a claim with an unclosed attempt in a running run, and for a copy. It works for a claim with no attempt in an active run
-- [ ] The Gateway's file still has exactly the six operations, and `rule_breaks` over the `/agent` schema returns `[]`
-- [ ] `make check` is green
+- [x] `runs/next` with no requested run gets a 204 and records the worker as seen with its route
+- [x] With a requested run it returns `{run_id, kind, claim_ids, claim_agents}` in `run_claims`' order. The run becomes running with that route, and the next poll gets a 204
+- [x] A poll during a run updates its `heartbeat_at`
+- [x] `runs/stop` marks every running run stopped and returns their ids. `finish` on a stopped run gets a 409
+- [x] `start_claim` with a run opens the attempt with that `run_id`. A claim not in the run, and a run that isn't running, each get a 409. Resuming an unclosed attempt from a stopped dispatch in a new one keeps it the same attempt, with the new `run_id`
+- [x] `start_claim` with `run_id` null gets a 409 for a claim with an unclosed attempt in a running run, and for a copy. It works for a claim with no attempt in an active run
+- [x] The Gateway's file still has exactly the six operations, and `rule_breaks` over the `/agent` schema returns `[]`
+- [x] `make check` is green
 
 ### Phase 4: Dispatch summaries and evaluation scores (brief step 2)
 

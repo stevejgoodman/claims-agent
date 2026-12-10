@@ -19,11 +19,12 @@ from backend.database import (
     run_claims,
     runs,
 )
-from backend.enums import LabeledSet, Place, RunKind, RunStatus
+from backend.enums import LabeledSet, Place, Route, RunKind, RunStatus
 from backend.errors import conflict, falls_short
+from backend.models import NextRun
 from backend.places import place, queue
-from backend.run_reads import active_run
-from backend.worker import worker_status
+from backend.run_reads import active_run, run_claim_ids, run_row
+from backend.worker import seen, worker_status
 
 STALE_AFTER = timedelta(seconds=60)
 DISPATCHED = {Place.WAITING, Place.IN_PROGRESS}
@@ -36,6 +37,7 @@ WORKER_OFFLINE = "The agent worker isn't running. Start it with `insureco worker
 NOTHING_TO_DISPATCH = "The queue has no waiting or in-progress claims."
 NO_TINY_SECURITY_SET = "The security set has no tiny subset."
 NOTHING_TO_EVALUATE = "That labeled set has no claims to evaluate."
+NOT_RUNNING = "Run {run_id} isn't running."
 ONE_ACTIVE_RUN = "one_active_run"
 
 
@@ -169,3 +171,71 @@ def request_evaluation(
     run_id = new_run(db, handler_id, values)
     put_claims(db, run_id, make_copies(db, run_id, records))
     return run_id
+
+
+def heartbeat(db: Connection) -> None:
+    """Record that the worker is still working its running run."""
+    db.execute(
+        update(runs)
+        .where(runs.c.status == RunStatus.RUNNING)
+        .values(heartbeat_at=now())
+    )
+
+
+def take_next(db: Connection, route: Route) -> NextRun | None:
+    """Record the worker's poll, then take the oldest requested run, giving it the
+    worker's route, or return None when there's none."""
+    seen(db, route)
+    heartbeat(db)
+    oldest = (
+        select(runs.c.run_id)
+        .where(runs.c.status == RunStatus.REQUESTED)
+        .order_by(runs.c.run_id)
+        .limit(1)
+    )
+    run_id = db.execute(oldest).scalar_one_or_none()
+    if run_id is None:
+        return None
+    started = now()
+    taken = db.execute(
+        update(runs)
+        .where(runs.c.run_id == run_id, runs.c.status == RunStatus.REQUESTED)
+        .values(
+            status=RunStatus.RUNNING,
+            route=route,
+            started_at=started,
+            heartbeat_at=started,
+        )
+    )
+    if taken.rowcount == 0:
+        return None
+    run = run_row(db, run_id)
+    return NextRun(
+        run_id=run_id,
+        kind=run["kind"],
+        claim_ids=run_claim_ids(db, run_id),
+        claim_agents=run["claim_agents"],
+    )
+
+
+def finish(db: Connection, run_id: int) -> None:
+    """Mark a running run finished, or raise a 404 or a 409."""
+    finished = db.execute(
+        update(runs)
+        .where(runs.c.run_id == run_id, runs.c.status == RunStatus.RUNNING)
+        .values(status=RunStatus.FINISHED, ended_at=now())
+    )
+    if finished.rowcount == 0:
+        run_row(db, run_id)
+        raise conflict(NOT_RUNNING.format(run_id=run_id))
+
+
+def stop_running(db: Connection) -> list[int]:
+    """Mark every running run stopped; return their ids."""
+    statement = (
+        update(runs)
+        .where(runs.c.status == RunStatus.RUNNING)
+        .values(status=RunStatus.STOPPED, ended_at=now())
+        .returning(runs.c.run_id)
+    )
+    return list(db.execute(statement).scalars())

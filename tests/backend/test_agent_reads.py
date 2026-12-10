@@ -14,6 +14,7 @@ from backend.database import (
 )
 from backend.enums import AttemptState, DecisionKind, PaymentState
 from backend.settings import APPROVAL_LIMIT
+from tests.backend.builders import run_of, start_body
 
 SAME_CUSTOMER = ("CLM-1005", "CLM-1006")  # CUS-3005's two claims in the queue
 WITH_EARLIER_CLAIMS = "CLM-1002"  # its customer has two seeded earlier claims
@@ -50,14 +51,19 @@ def test_start_opens_attempt_one_and_resumes_it(client, queued, start):
 def test_start_refuses_a_set_b_claim(client, set_b_claim):
     response = client.post(
         f"/agent/claims/{set_b_claim}/start",
-        json={"agent_version": "v", "trace_id": "t"},
+        json=start_body(),
     )
     assert response.status_code == 409
     assert "neither in the queue nor an evaluation copy" in response.json()["detail"]
 
 
-def test_start_works_an_evaluation_copy_of_a_set_b_claim(set_b_claim, copy_of, start):
-    assert start(copy_of(set_b_claim))["number"] == 1
+def test_start_works_an_evaluation_copy_of_a_set_b_claim(
+    seeded, set_b_claim, copy_of, start
+):
+    copy_id = copy_of(set_b_claim)
+    attempt = start(copy_id, run_id=run_of(seeded, copy_id))
+    assert attempt["number"] == 1
+    assert attempt["run_id"] == run_of(seeded, copy_id)
 
 
 def close_with_decision(seeded, claim_id: str, number: int = 1) -> int:
@@ -113,7 +119,8 @@ def fail(seeded, claim_id: str, number: int):
 def test_start_refuses_a_decided_claim(client, seeded, queued):
     close_with_decision(seeded, queued)
     response = client.post(
-        f"/agent/claims/{queued}/start", json={"agent_version": "v", "trace_id": "t"}
+        f"/agent/claims/{queued}/start",
+        json=start_body(),
     )
     assert response.status_code == 409
     assert response.json()["detail"] == f"Claim {queued} has already been decided."
@@ -124,7 +131,8 @@ def test_start_refuses_a_claim_waiting_for_sign_off(client, seeded, queued):
     with seeded.begin() as db:
         db.execute(update(payments).values(state=PaymentState.HELD, paid_at=None))
     response = client.post(
-        f"/agent/claims/{queued}/start", json={"agent_version": "v", "trace_id": "t"}
+        f"/agent/claims/{queued}/start",
+        json=start_body(),
     )
     assert response.status_code == 409
     assert response.json()["detail"] == f"Claim {queued} has already been decided."
@@ -136,7 +144,8 @@ def test_a_start_racing_another_is_told_to_start_again(
     start(queued)
     monkeypatch.setattr(attempts_module, "unclosed_attempt", lambda db, claim_id: None)
     response = client.post(
-        f"/agent/claims/{queued}/start", json={"agent_version": "v", "trace_id": "t"}
+        f"/agent/claims/{queued}/start",
+        json=start_body(),
     )
     assert response.status_code == 409
     assert response.json()["detail"] == f"Claim {queued} is already being started."
@@ -151,7 +160,8 @@ def test_start_refuses_a_claim_left_for_a_handler(client, seeded, queued):
     fail(seeded, queued, 1)
     fail(seeded, queued, 2)
     response = client.post(
-        f"/agent/claims/{queued}/start", json={"agent_version": "v", "trace_id": "t"}
+        f"/agent/claims/{queued}/start",
+        json=start_body(),
     )
     assert response.status_code == 409
     assert "left for a handler" in response.json()["detail"]
@@ -159,7 +169,8 @@ def test_start_refuses_a_claim_left_for_a_handler(client, seeded, queued):
 
 def test_start_on_an_unknown_claim_is_a_404(client):
     response = client.post(
-        "/agent/claims/CLM-0000/start", json={"agent_version": "v", "trace_id": "t"}
+        "/agent/claims/CLM-0000/start",
+        json=start_body(),
     )
     assert response.status_code == 404
     assert response.json()["detail"] == "Claim CLM-0000 wasn't found."
@@ -233,7 +244,7 @@ def test_history_of_a_copy_has_only_the_seeded_earlier_claims(
     decided, current = SAME_CUSTOMER
     close_with_decision(seeded, decided)
     copy_id = copy_of(current)
-    start(copy_id)
+    start(copy_id, run_id=run_of(seeded, copy_id))
     assert client.get(f"/agent/claims/{copy_id}/history").json() == []
 
 

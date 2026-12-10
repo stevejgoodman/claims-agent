@@ -5,7 +5,7 @@ from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Connection, Engine, insert, select
+from sqlalchemy import Connection, Engine, func, insert, select
 
 from backend import database as database_module
 from backend.accounts import set_password
@@ -16,12 +16,14 @@ from backend.database import (
     labeled_set_claims,
     metadata,
     policies,
+    run_claims,
 )
 from backend.dependencies import database
-from backend.enums import LabeledSet
+from backend.enums import LabeledSet, RunKind
 from backend.main import app
 from backend.places import queue
 from backend.seed import seed
+from tests.backend.builders import add_run
 
 DIRECT_KEY = "direct-key-for-tests"
 GATEWAY_KEY = "gateway-key-for-tests"
@@ -183,10 +185,16 @@ def set_b_claim(seeded) -> str:
 def start(client) -> Callable[..., dict]:
     """Start or resume an attempt on a claim, returning the attempt."""
 
-    def begin(claim_id: str, trace_id: str = "trace-1") -> dict:
+    def begin(
+        claim_id: str, trace_id: str = "trace-1", run_id: int | None = None
+    ) -> dict:
         response = client.post(
             f"/agent/claims/{claim_id}/start",
-            json={"agent_version": "claim-agent@test", "trace_id": trace_id},
+            json={
+                "agent_version": "claim-agent@test",
+                "trace_id": trace_id,
+                "run_id": run_id,
+            },
         )
         assert response.status_code == 200, response.text
         return response.json()
@@ -196,16 +204,36 @@ def start(client) -> Callable[..., dict]:
 
 @pytest.fixture
 def copy_of(seeded) -> Callable[[str], str]:
-    """Make an evaluation copy of a claim, returning the copy's id."""
+    """Make evaluation copies of claims in one running evaluation, made with the
+    first copy; return each copy's id. A copy's run is in its `run_id`."""
+    evaluation: list[int] = []
 
     def make(claim_id: str) -> str:
-        copy_id = f"{claim_id}-COPY"
         with seeded.begin() as db:
+            if not evaluation:
+                evaluation.append(
+                    add_run(db, RunKind.EVALUATION, labeled_set=LabeledSet.B)
+                )
+            run_id = evaluation[0]
+            copy_id = f"{claim_id}-E{run_id}"
             original = db.execute(select(claims).where(claims.c.claim_id == claim_id))
             row = dict(original.mappings().one())
             db.execute(
                 insert(claims).values(
-                    {**row, "claim_id": copy_id, "source_claim_id": claim_id}
+                    {
+                        **row,
+                        "claim_id": copy_id,
+                        "source_claim_id": claim_id,
+                        "run_id": run_id,
+                    }
+                )
+            )
+            position = select(func.count()).where(run_claims.c.run_id == run_id)
+            db.execute(
+                insert(run_claims).values(
+                    run_id=run_id,
+                    position=db.execute(position).scalar_one(),
+                    claim_id=copy_id,
                 )
             )
         return copy_id

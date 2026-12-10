@@ -8,7 +8,14 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
-from backend.enums import AttemptState, DecisionKind, PaymentState, StepKind
+from backend.enums import (
+    AttemptState,
+    DecisionKind,
+    PaymentState,
+    Route,
+    RunKind,
+    StepKind,
+)
 from backend.money import Dollars
 from backend.payout import Benefit, CalculationLine, Line
 
@@ -157,6 +164,22 @@ class StartRequest(BaseModel):
 
     agent_version: str
     trace_id: str
+    run_id: int | None = Field(description="The run working the claim, or null")
+
+
+class NextRunRequest(BaseModel):
+    """The agent worker's poll for a run."""
+
+    route: Route = Field(description="The route the worker's runs take")
+
+
+class NextRun(BaseModel):
+    """A run the agent worker has taken, with its claims in the order to work them."""
+
+    run_id: int
+    kind: RunKind
+    claim_ids: list[str]
+    claim_agents: int
 
 
 class FailRequest(BaseModel):
@@ -198,6 +221,7 @@ class Attempt(BaseModel):
 
     attempt_id: int
     claim_id: str
+    run_id: int | None
     number: int
     state: AttemptState
     error: str | None

@@ -4,10 +4,11 @@ from the claim, and accepts none of them from the caller."""
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 
-from backend import attempts, decisions, steps
+from backend import attempts, decisions, runs, steps
 from backend.agent_key import the_agent
+from backend.api_models import Run
 from backend.calculations import calculate
 from backend.dependencies import Database
 from backend.gateway_openapi import gateway_openapi
@@ -18,6 +19,8 @@ from backend.models import (
     EarlierClaim,
     FailRequest,
     ModelCallRequest,
+    NextRun,
+    NextRunRequest,
     PaidClaim,
     PaymentRequest,
     PayoutRequest,
@@ -28,6 +31,7 @@ from backend.models import (
 )
 from backend.payout import Calculation
 from backend.reads import claim_history, claim_view, find_claim, policy_record
+from backend.run_reads import run_view
 
 router = APIRouter(prefix="/agent", dependencies=[Depends(the_agent)])
 
@@ -113,3 +117,28 @@ def record_step(claim_id: str, request: StepRequest, db: Database) -> Step:
 def get_gateway_openapi(request: Request) -> dict[str, Any]:
     """The Gateway's OpenAPI file: the claim agent's six operations."""
     return gateway_openapi(request.app, str(request.base_url))
+
+
+@router.post(
+    "/runs/next",
+    operation_id="next_run",
+    response_model=NextRun,
+    responses={204: {"description": "No run is waiting"}},
+)
+def next_run(request: NextRunRequest, db: Database) -> NextRun | Response:
+    """Poll for a run: take the oldest requested one, or get a 204 when none waits."""
+    taken = runs.take_next(db, request.route)
+    return taken if taken is not None else Response(status_code=204)
+
+
+@router.post("/runs/{run_id}/finish", operation_id="finish_run")
+def finish_run(run_id: int, db: Database) -> Run:
+    """Mark a running run finished."""
+    runs.finish(db, run_id)
+    return run_view(db, run_id)
+
+
+@router.post("/runs/stop", operation_id="stop_runs")
+def stop_runs(db: Database) -> list[int]:
+    """Mark every running run stopped, as the worker does when it starts and exits."""
+    return runs.stop_running(db)

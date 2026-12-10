@@ -128,6 +128,8 @@ def test_a_dispatch_leaves_out_claims_that_are_done(signed_in, seeded, worker_on
 
 def test_a_dispatch_never_takes_a_copy(signed_in, seeded, worker_online, copy_of):
     copy_id = copy_of(queue_ids(seeded)[0])
+    with seeded.begin() as db:
+        db.execute(update(runs).values(status=RunStatus.FINISHED))
     assert copy_id not in claims_of(seeded, dispatch(signed_in).json()["run_id"])
 
 

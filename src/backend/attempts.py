@@ -8,12 +8,13 @@ retry or a race can't close it twice.
 from sqlalchemy import Connection, RowMapping, exists, func, insert, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
-from backend.database import attempts, claims, now
-from backend.enums import AttemptState, Place
+from backend.database import ACTIVE_RUN, attempts, claims, now
+from backend.enums import AttemptState, Place, RunStatus
 from backend.errors import conflict
 from backend.models import Attempt, ModelCallRequest, StartRequest
 from backend.places import in_queue, place_of
 from backend.reads import find_claim
+from backend.run_reads import in_run, run_row
 
 ALREADY_DECIDED = "Claim {claim_id} has already been decided."
 CANT_START = {
@@ -31,6 +32,12 @@ NO_OPEN_ATTEMPT = (
     "Claim {claim_id} has no open attempt. It must be started before it can be worked."
 )
 ALREADY_STARTING = "Claim {claim_id} is already being started."
+RUN_NOT_RUNNING = "Run {run_id} isn't running, so it can't work claim {claim_id}."
+NOT_IN_RUN = "Claim {claim_id} isn't one of run {run_id}'s claims."
+COPY_NEEDS_ITS_RUN = (
+    "Claim {claim_id} is an evaluation copy, so only its evaluation can work it."
+)
+IN_ANOTHER_RUN = "Claim {claim_id} is being worked by run {run_id}."
 
 
 def unclosed_attempt(db: Connection, claim_id: str) -> RowMapping | None:
@@ -81,12 +88,35 @@ def attempt_row(db: Connection, attempt_id: int) -> RowMapping:
     return db.execute(query).mappings().one()
 
 
-def resume(db: Connection, attempt: RowMapping, trace_id: str) -> RowMapping:
-    """Carry on an unclosed attempt, under the harness's new trace."""
+def resume(db: Connection, attempt: RowMapping, request: StartRequest) -> RowMapping:
+    """Carry on an unclosed attempt, under the harness's new trace, as part of the run
+    resuming it (none for one named claim)."""
     db.execute(
-        update(attempts).where(attempts.c.id == attempt["id"]).values(trace_id=trace_id)
+        update(attempts)
+        .where(attempts.c.id == attempt["id"])
+        .values(trace_id=request.trace_id, run_id=request.run_id)
     )
     return attempt_row(db, attempt["id"])
+
+
+def refuse_outside_run(db: Connection, claim_id: str, run_id: int) -> None:
+    """Raise a 409 unless the run is running and the claim is one of its own. The
+    run is locked against a stop until the attempt is recorded."""
+    if run_row(db, run_id, share=True)["status"] != RunStatus.RUNNING:
+        raise conflict(RUN_NOT_RUNNING.format(run_id=run_id, claim_id=claim_id))
+    if not in_run(db, run_id, claim_id):
+        raise conflict(NOT_IN_RUN.format(claim_id=claim_id, run_id=run_id))
+
+
+def refuse_named(db: Connection, claim: RowMapping, attempt: RowMapping | None) -> None:
+    """Raise a 409 when one named claim is an evaluation copy, or has an unclosed
+    attempt in an active run."""
+    claim_id = claim["claim_id"]
+    if claim["source_claim_id"] is not None:
+        raise conflict(COPY_NEEDS_ITS_RUN.format(claim_id=claim_id))
+    working = attempt["run_id"] if attempt else None
+    if working is not None and run_row(db, working)["status"] in ACTIVE_RUN:
+        raise conflict(IN_ANOTHER_RUN.format(claim_id=claim_id, run_id=working))
 
 
 def open_new(db: Connection, claim_id: str, request: StartRequest) -> RowMapping:
@@ -101,6 +131,7 @@ def open_new(db: Connection, claim_id: str, request: StartRequest) -> RowMapping
         insert(attempts)
         .values(
             claim_id=claim_id,
+            run_id=request.run_id,
             number=number,
             state=AttemptState.UNCLOSED,
             agent_version=request.agent_version,
@@ -118,10 +149,14 @@ def open_new(db: Connection, claim_id: str, request: StartRequest) -> RowMapping
 
 def start(db: Connection, claim_id: str, request: StartRequest) -> RowMapping:
     """Resume the claim's unclosed attempt, or open a new one if it can be worked."""
-    find_claim(db, claim_id)
+    claim = find_claim(db, claim_id)
     attempt = unclosed_attempt(db, claim_id)
+    if request.run_id is None:
+        refuse_named(db, claim, attempt)
+    else:
+        refuse_outside_run(db, claim_id, request.run_id)
     if attempt is not None:
-        return resume(db, attempt, request.trace_id)
+        return resume(db, attempt, request)
     if not is_workable(db, claim_id):
         raise conflict(NOT_WORKABLE.format(claim_id=claim_id))
     place = place_of(db, claim_id)

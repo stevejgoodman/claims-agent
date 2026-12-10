@@ -2,10 +2,11 @@
 
 from datetime import datetime
 
-from sqlalchemy import Connection, insert
+from sqlalchemy import Connection, Engine, insert, select
 
 from backend.database import (
     attempts,
+    claims,
     decisions,
     now,
     payments,
@@ -106,3 +107,15 @@ def add_run(
 def worker_seen(db: Connection, at: datetime, route: Route = Route.DIRECT) -> None:
     """Record the worker as last seen at a moment."""
     db.execute(insert(worker).values(worker_id=1, last_seen_at=at, route=route))
+
+
+def run_of(seeded: Engine, claim_id: str) -> int | None:
+    """The run an evaluation copy belongs to."""
+    with seeded.connect() as db:
+        query = select(claims.c.run_id).where(claims.c.claim_id == claim_id)
+        return db.execute(query).scalar_one()
+
+
+def start_body(run_id: int | None = None) -> dict:
+    """What the harness sends to start a claim: in a run, or as one named claim."""
+    return {"agent_version": "v", "trace_id": "t", "run_id": run_id}
