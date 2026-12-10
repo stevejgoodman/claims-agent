@@ -85,9 +85,9 @@ After each phase a fresh subagent reviews the diff against `docs/CODING-STANDARD
 
 ### Phase 2: `insureco-account`
 
-- [ ] A synth test asserts: one `AWS::XRay::TransactionSearchConfig`; one `AWS::Budgets::Budget` of type `COST`, `MONTHLY`, limit 20 `USD`, tag filter on `project` = `insureco`, an `ACTUAL` notification at 80 % and a `FORECASTED` one at 100 %, both emailing the configured address; the tags; no termination protection.
-- [ ] Before writing the Transaction Search resource I read its CloudFormation documentation for whether it needs a CloudWatch Logs resource policy for X-Ray, and the stack includes one if it does.
-- [ ] `make check` is green.
+- [x] A synth test asserts: one `AWS::XRay::TransactionSearchConfig`; one `AWS::Budgets::Budget` of type `COST`, `MONTHLY`, limit 20 `USD`, tag filter on `project` = `insureco`, an `ACTUAL` notification at 80 % and a `FORECASTED` one at 100 %, both emailing the configured address; the tags; no termination protection.
+- [x] Before writing the Transaction Search resource I read its CloudFormation documentation for whether it needs a CloudWatch Logs resource policy for X-Ray, and the stack includes one if it does.
+- [x] `make check` is green.
 
 ### Phase 3: `insureco-dev-data`
 
