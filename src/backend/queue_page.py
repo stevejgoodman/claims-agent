@@ -3,15 +3,14 @@
 from sqlalchemy import Connection
 
 from backend.api_models import QueueClaim
-from backend.database import claims, decisions
+from backend.database import claims
+from backend.places import decision_beside as decision
 from backend.places import queue
 
 
 def queue_view(db: Connection) -> list[QueueClaim]:
     """The queue as the queue page shows it: each claim with its place, and its
     Decision and payout once it has one."""
-    # An alias, so the place's own look at decisions isn't correlated with it
-    decision = decisions.alias("decision")
     query = (
         queue()
         .add_columns(

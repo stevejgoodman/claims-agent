@@ -117,7 +117,7 @@ def test_the_status_shows_the_latest_run_and_the_worker(
         RunStatus.RUNNING,
         Route.GATEWAY,
     )
-    assert run["started_by"] == "Dana Whitfield"
+    assert run["started_by_name"] == "Dana Whitfield"
     assert datetime.fromisoformat(worker_now["last_seen_at"]) == seen
     assert (worker_now["route"], worker_now["online"]) == (Route.GATEWAY, online)
 
@@ -355,8 +355,8 @@ def test_the_settings_show_each_change_newest_first(signed_in):
     settings = get(signed_in, "/api/settings")
     assert settings["approval_limit"] == 800.0
     changed, seed_change = settings["changes"]
-    assert (changed["value"], changed["changed_by"]) == (800.0, "Dana Whitfield")
-    assert (seed_change["value"], seed_change["changed_by"]) == (1000.0, None)
+    assert (changed["value"], changed["changed_by_name"]) == (800.0, "Dana Whitfield")
+    assert (seed_change["value"], seed_change["changed_by_name"]) == (1000.0, None)
     assert changed["changed_at"] >= seed_change["changed_at"]
 
 

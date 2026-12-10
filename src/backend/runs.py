@@ -34,7 +34,7 @@ COPY_ID = "{claim_id}-E{run_id}"
 
 RUN_ACTIVE = "{run} is {status}."
 A_RUN = {RunKind.DISPATCH: "A dispatch", RunKind.EVALUATION: "An evaluation"}
-WORKER_OFFLINE = "The agent worker isn't running. Start it with `insureco worker`."
+WORKER_OFFLINE = "The agent worker isn't running."
 NOTHING_TO_DISPATCH = "The queue has no waiting or in-progress claims."
 NO_TINY_SECURITY_SET = "The security set has no tiny subset."
 NOTHING_TO_EVALUATE = "That labeled set has no claims to evaluate."
@@ -60,7 +60,9 @@ def busy(db: Connection) -> str:
 
 
 def refuse_unless_free(db: Connection) -> None:
-    """Raise a 409 while another run is active, or when the worker is offline."""
+    """Stop stale runs, then raise a 409 while another run is active, or when the
+    worker is offline."""
+    stop_stale(db)
     if active_run(db) is not None:
         raise conflict(busy(db))
     if not worker_status(db).online:

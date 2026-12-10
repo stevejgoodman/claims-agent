@@ -185,6 +185,47 @@ def test_a_new_dispatch_carries_on_a_stopped_ones_attempt(
     assert resumed["trace_id"] == "trace-2"
 
 
+STEP = {
+    "step_id": "s1",
+    "kind": "tool_call",
+    "line": "Read the claim",
+    "sources": [],
+    "result": None,
+    "error": None,
+}
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        ("steps", STEP),
+        ("model-calls", {"input_tokens": 1, "output_tokens": 1, "cost": 0.01}),
+        ("fail", {"error": "Timed out."}),
+        (
+            "decision",
+            {
+                "decision": "refer",
+                "payout": 0.0,
+                "section": "s",
+                "reason": "r",
+                "decided_by": "d",
+            },
+        ),
+    ],
+)
+def test_a_stopped_runs_claim_agent_cant_carry_on(client, seeded, queued, start, call):
+    path, body = call
+    with seeded.begin() as db:
+        run_id = add_run(db, claim_ids=(queued,))
+    start(queued, run_id=run_id)
+    assert client.post("/agent/runs/stop").json() == [run_id]
+    response = client.post(f"/agent/claims/{queued}/{path}", json=body)
+    assert response.status_code == 409
+    assert response.json()["detail"] == (
+        f"Run {run_id} isn't running, so it can't work claim {queued}."
+    )
+
+
 # --- One named claim, with no run ---
 
 

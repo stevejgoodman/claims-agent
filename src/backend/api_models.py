@@ -122,7 +122,7 @@ class Run(BaseModel):
     run_id: int
     kind: RunKind
     status: RunStatus
-    started_by: str
+    started_by_name: str
     claim_agents: int
     route: Route | None
     requested_at: datetime
@@ -145,7 +145,7 @@ class SettingChange(BaseModel):
     """One change to a setting: its value, who made it (none for the seed) and when."""
 
     value: float
-    changed_by: str | None
+    changed_by_name: str | None
     changed_at: datetime
 
 

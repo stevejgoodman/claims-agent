@@ -64,11 +64,33 @@ def latest_attempt(
 
 
 def open_attempt(db: Connection, claim: RowMapping) -> RowMapping:
-    """Return the attempt open on a claim, or raise a 409."""
-    attempt = unclosed_attempt(db, claim["claim_id"])
+    """Return the attempt open on a claim, or raise a 409. An attempt in a run is
+    open only while that run is running, which stays so until the work is recorded."""
+    claim_id = claim["claim_id"]
+    attempt = unclosed_attempt(db, claim_id)
     if attempt is None:
-        raise conflict(NO_OPEN_ATTEMPT.format(claim_id=claim["claim_id"]))
+        raise conflict(NO_OPEN_ATTEMPT.format(claim_id=claim_id))
+    refuse_stopped(db, attempt)
     return attempt
+
+
+def refuse_stopped(db: Connection, attempt: RowMapping) -> None:
+    """Raise a 409 when an unclosed attempt's run isn't running, so a stopped run's
+    claim agent can't carry on."""
+    run_id = attempt["run_id"]
+    if (
+        attempt["state"] == AttemptState.UNCLOSED
+        and run_id is not None
+        and not running(db, run_id)
+    ):
+        raise conflict(
+            RUN_NOT_RUNNING.format(run_id=run_id, claim_id=attempt["claim_id"])
+        )
+
+
+def running(db: Connection, run_id: int) -> bool:
+    """Whether a run is running, locked against a stop until the transaction ends."""
+    return run_row(db, run_id, share=True)["status"] == RunStatus.RUNNING
 
 
 def is_workable(db: Connection, claim_id: str) -> bool:
@@ -102,7 +124,7 @@ def resume(db: Connection, attempt: RowMapping, request: StartRequest) -> RowMap
 def refuse_outside_run(db: Connection, claim_id: str, run_id: int) -> None:
     """Raise a 409 unless the run is running and the claim is one of its own. The
     run is locked against a stop until the attempt is recorded."""
-    if run_row(db, run_id, share=True)["status"] != RunStatus.RUNNING:
+    if not running(db, run_id):
         raise conflict(RUN_NOT_RUNNING.format(run_id=run_id, claim_id=claim_id))
     if not in_run(db, run_id, claim_id):
         raise conflict(NOT_IN_RUN.format(claim_id=claim_id, run_id=run_id))

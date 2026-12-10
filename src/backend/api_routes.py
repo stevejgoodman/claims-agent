@@ -37,6 +37,7 @@ from backend.queue_page import queue_view
 from backend.run_reads import current_run, evaluations, latest_dispatch, run_view
 from backend.scores import evaluation_page
 from backend.sessions import SESSION_COOKIE, clear_cookie, close_session, set_cookie
+from backend.settings_page import settings_view
 from backend.sign_in import WRONG, sign_in
 
 SignsOff = Annotated[Handler, Depends(over_limit_handler("sign off a held payout"))]
@@ -84,9 +85,8 @@ def get_me(handler: SignedIn) -> Handler:
 
 
 def start_run(db: Database, request_run: Callable[[], int]) -> Run | JSONResponse:
-    """Stop stale runs, then request a run. A refusal is answered rather than
-    raised, so the stale runs stay stopped."""
-    runs.stop_stale(db)
+    """Request a run. A refusal is answered rather than raised, so the stale runs
+    the request stopped stay stopped."""
     try:
         run_id = request_run()
     except HTTPException as refusal:
@@ -130,7 +130,7 @@ def sign_off(claim_id: str, handler: SignsOff, db: Database) -> Payment:
 @router.get("/settings", operation_id="get_settings")
 def get_settings(db: Database) -> Settings:
     """Get the approval limit, who changed it and when, and its changes."""
-    return settings.settings_view(db)
+    return settings_view(db)
 
 
 @router.put("/settings/approval-limit", operation_id="change_approval_limit")
@@ -141,7 +141,7 @@ def change_approval_limit(
     settings.change(
         db, settings.APPROVAL_LIMIT, body.approval_limit, handler.handler_id
     )
-    return settings.settings_view(db)
+    return settings_view(db)
 
 
 @router.get("/queue", operation_id="get_queue")

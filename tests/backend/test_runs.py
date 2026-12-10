@@ -93,7 +93,7 @@ def test_a_dispatch_takes_every_waiting_claim_oldest_first(
     assert run["kind"] == RunKind.DISPATCH
     assert run["status"] == RunStatus.REQUESTED
     assert run["claim_agents"] == 7
-    assert run["started_by"] == "Dana Whitfield"
+    assert run["started_by_name"] == "Dana Whitfield"
     assert run["route"] is None
     chosen = claims_of(seeded, run["run_id"])
     assert sorted(chosen) == sorted(queue_ids(seeded))
@@ -294,9 +294,7 @@ def test_an_offline_worker_gets_a_409(signed_in, seeded, seconds_ago):
             worker_seen(db, now() - timedelta(seconds=seconds_ago))
     for response in (dispatch(signed_in), evaluate(signed_in)):
         assert response.status_code == 409
-        assert response.json()["detail"] == (
-            "The agent worker isn't running. Start it with `insureco worker`."
-        )
+        assert response.json()["detail"] == ("The agent worker isn't running.")
 
 
 def test_a_worker_seen_29_seconds_ago_is_online(signed_in, seeded):

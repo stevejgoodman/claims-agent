@@ -24,8 +24,9 @@ KEPT_FOR = 2 * WINDOW
 
 
 def take_turns(db: Connection, email: str) -> None:
-    """On Postgres, wait for any other sign-in for this email to end first. SQLite
-    already lets one transaction write at a time."""
+    """On Postgres, wait for any other sign-in for this email to end first. Locally,
+    SQLite lets one transaction write at a time, so of two sign-ins at once for one
+    email, one may fail with "database is locked"."""
     if db.dialect.name == "postgresql":
         db.execute(select(func.pg_advisory_xact_lock(func.hashtext(email))))
 

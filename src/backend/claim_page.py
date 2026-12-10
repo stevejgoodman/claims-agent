@@ -10,7 +10,7 @@ from backend.enums import StepKind
 from backend.models import Step
 from backend.places import place_of
 from backend.reads import claim_view, find_claim
-from backend.run_reads import seconds_between
+from backend.run_reads import seconds_in_run
 
 
 def steps_by_attempt(db: Connection, attempt_ids: list[int]) -> dict[int, list[Step]]:
@@ -43,9 +43,12 @@ def context_used(attempt_pages: list[AttemptPage]) -> list[ContextFile]:
 def claim_page(db: Connection, claim_id: str) -> ClaimPage:
     """A claim in full, or a 404."""
     claim = find_claim(db, claim_id)
-    # An attempt a stopped run left unclosed counts only to the run's end
     query = (
-        select(attempts, runs.c.ended_at.label("run_ended_at"))
+        select(
+            attempts,
+            runs.c.started_at.label("run_started_at"),
+            runs.c.ended_at.label("run_ended_at"),
+        )
         .outerjoin(runs, runs.c.run_id == attempts.c.run_id)
         .where(attempts.c.claim_id == claim_id)
         .order_by(attempts.c.number)
@@ -55,9 +58,7 @@ def claim_page(db: Connection, claim_id: str) -> ClaimPage:
     attempt_pages = [
         AttemptPage(
             **as_attempt(row).model_dump(),
-            seconds=seconds_between(
-                row["started_at"], row["ended_at"] or row["run_ended_at"]
-            ),
+            seconds=seconds_in_run(row, row["run_started_at"], row["run_ended_at"]),
             steps=found[row["id"]],
         )
         for row in rows

@@ -16,7 +16,6 @@ from backend.database import (
     ACTIVE_RUN,
     attempts,
     claims,
-    decisions,
     handlers,
     now,
     run_claims,
@@ -24,6 +23,7 @@ from backend.database import (
 )
 from backend.enums import RunKind
 from backend.errors import not_found
+from backend.places import decision_beside as decision
 from backend.places import place
 from backend.worker import worker_status
 
@@ -75,8 +75,7 @@ def named_runs() -> Select:
 
 def as_run(row: RowMapping) -> Run:
     """A row of `named_runs` as the pages see it."""
-    fields = {name: row[name] for name in Run.model_fields if name != "started_by"}
-    return Run(**fields, started_by=row["started_by_name"])
+    return Run(**{name: row[name] for name in Run.model_fields})
 
 
 def run_view(db: Connection, run_id: int) -> Run:
@@ -108,17 +107,25 @@ def work_in_run(
     cost: defaultdict[str, float] = defaultdict(float)
     seconds: defaultdict[str, float] = defaultdict(float)
     for attempt in db.execute(query).mappings():
-        start = max(attempt["started_at"], run["started_at"] or attempt["started_at"])
-        ends = [end for end in (attempt["ended_at"], run["ended_at"]) if end]
         cost[attempt["claim_id"]] += attempt["cost"]
-        seconds[attempt["claim_id"]] += seconds_between(start, min(ends, default=None))
+        seconds[attempt["claim_id"]] += seconds_in_run(
+            attempt, run["started_at"], run["ended_at"]
+        )
     return cost, seconds
+
+
+def seconds_in_run(
+    attempt: RowMapping, run_started: datetime | None, run_ended: datetime | None
+) -> float:
+    """An attempt's seconds, counted only from its run's start to its end (or to
+    now). An attempt in no run counts from its own start to its end (or to now)."""
+    start = max(attempt["started_at"], run_started or attempt["started_at"])
+    ends = [end for end in (attempt["ended_at"], run_ended) if end]
+    return seconds_between(start, min(ends, default=None))
 
 
 def run_claims_of(db: Connection, run: RowMapping) -> list[RunClaim]:
     """A run's claims in order, each with its place, Decision, cost and time."""
-    # An alias, so the place's own look at decisions isn't correlated with it
-    decision = decisions.alias("decision")
     query = (
         select(
             claims.c.claim_id,

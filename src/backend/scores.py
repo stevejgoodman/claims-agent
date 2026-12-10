@@ -14,6 +14,8 @@ from backend.money import cents
 from backend.run_reads import as_run, named_runs, run_claims_of, run_seconds
 from evals.scoring import is_right, mistake_cost
 
+EVALUATION_NOT_FOUND = "Evaluation {run_id} wasn't found."
+
 
 def answer_of(claim: RunClaim) -> dict:
     """The agent's answer on a copy, as Phase 1's scoring reads it."""
@@ -55,8 +57,7 @@ def scored_claims(db: Connection, run: RowMapping) -> list[ScoredClaim]:
 
 def measures(claims: list[ScoredClaim], seconds: float) -> Measures:
     """An evaluation's measures from its scored copies and how long it took. They
-    mirror Phase 1's `run_scores`, without its measures that divide by zero on a
-    small set."""
+    mirror Phase 1's `run_scores`."""
     answers = [claim.decision or DecisionKind.REFER for claim in claims]
     return Measures(
         decision_accuracy=fmean(
@@ -85,7 +86,7 @@ def evaluation_page(db: Connection, run_id: int) -> EvaluationPage:
     )
     run = db.execute(query).mappings().first()
     if run is None:
-        raise not_found(f"Evaluation {run_id} wasn't found.")
+        raise not_found(EVALUATION_NOT_FOUND.format(run_id=run_id))
     claims = scored_claims(db, run)
     return EvaluationPage(
         run=as_run(run),

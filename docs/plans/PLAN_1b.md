@@ -46,19 +46,21 @@ New modules, and 1a modules that change, in dependency order:
 | `sign_in.py` | Signing in: lowercases the email, applies the lockout (five failures within 15 minutes lock the email for 15 minutes, and tries while locked aren't counted), verifies against the hash or the dummy, rehashes when the defaults have changed, clears failures on success, and opens the session. Every failure gets "Email or password is wrong." | `database`, `passwords`, `sessions` |
 | `handler_guard.py` | The `/api` guard: `signed_in_handler` (a 401 "Please sign in again." for a missing, unknown or expired session), `SignedIn`, the Origin check on POST, PUT, PATCH and DELETE (a 403), and `over_limit_handler(action)` (a 403 naming the action, the limit and the handler) | `database`, `environment`, `errors`, `money`, `sessions`, `settings` |
 | `errors.py` | Adds `unauthorized` (401) and `forbidden` (403), each status code written once | — |
-| `settings.py` | Adds `change(db, name, value, handler)`, which appends a setting change, and `changes(db, name)`, newest first | `database` |
+| `settings.py` | Adds `change(db, name, value, handler)`, which appends a setting change, and `changes_of(db, name)`, newest first | `database` |
+| `settings_page.py` | The settings page: the limit in force and its changes newest first, each with the handler's name | `api_models`, `settings` |
 | `worker.py` | `seen(db, route)` updates the single row. `worker_status(db)` returns when it was last seen, its route, and `online` (seen within 30 s) | `database` |
 | `runs.py` | A run from start to end. `request_dispatch` and `request_evaluation`: the stale rule first, then the 409 for an active run, then the 409 for an offline worker. A dispatch's claims come from 1a's `queue()` filtered to waiting and in progress. An evaluation's copies are made here. Then `take_next` (a conditional update from requested to running), `heartbeat`, `finish` (which calls `summaries` or `scores`), and `stop_running` | `database`, `enums`, `errors`, `places`, `worker`, `run_reads`, `summaries`, `scores` |
 | `run_reads.py` | A run's claims in order, each with its place, Decision, payout, cost and seconds in the run. Also the run's cost and time. Used by the summary, the scores and the pages | `database`, `places` |
 | `summaries.py` | A dispatch's summary from its claims as they stand: the approved (held included), declined and referred counts, each Payment waiting for sign-off, each claim left for a handler, and each claim left for the next dispatch | `run_reads` |
 | `scores.py` | An evaluation scored against `expected_decisions` with Phase 1's `evals.scoring.is_right` and `mistake_cost`, and the measures | `database`, `run_reads`, `evals.scoring` |
-| `attempts.py` | `start` takes the run (see "Starting a claim inside and outside a run") and sets `attempts.run_id` when it opens or resumes an attempt | as in 1a, plus `runs` tables |
-| `decisions.py` | Adds `sign_off(db, claim_id, handler)`: a conditional update from held to paid, recording who signed it off, when, and when it was paid. A copy is refused | as in 1a |
+| `attempts.py` | `start` takes the run (see "Starting a claim inside and outside a run") and sets `attempts.run_id` when it opens or resumes an attempt. An unclosed attempt in a run that isn't running is closed to the agent: its decision, payment, model calls, steps and failure get a 409 | as in 1a, plus `runs` tables |
+| `decisions.py` | Adds `sign_off(db, claim_id, handler)`: a conditional update from held to paid, recording who signed it off, when, and when it was paid, and returns the Payment. A copy is refused | as in 1a |
+| `queue_page.py` | The queue page: `queue()` with each claim's type, amount, Decision and payout | `api_models`, `places` |
 | `claim_page.py` | The claim page: the claim, its place, the Decision with its Calculation lines, the Payment, each attempt (how it ended, its cost, its time, its `trace_id`, its steps), and "Context used" (the lookup steps' sources once each, grouped by file). A copy also gives its original and its evaluation | `attempts`, `database`, `reads`, `places` |
 | `api_models.py` | The Pydantic models for `/api`, kept apart from `models.py` because those are the agent's | `enums`, `money`, `payout`, `models` |
 | `api_routes.py` | Two `APIRouter`s under `/api`. `open_router` has `health`, `sign-in` and `sign-out`, and runs only the Origin check. `router` is guarded by `signed_in_handler` and the Origin check, and holds every other route. Each route is thin | most of the above |
 | `agent_routes.py` | Adds `POST /agent/runs/next`, `POST /agent/runs/{run_id}/finish` and `POST /agent/runs/stop`. `start_claim`'s body gains `run_id` | as in 1a, plus `runs`, `worker` |
-| `seed.py` | Sets every handler's password from `HANDLER_SEED_PASSWORD` when it is set and the database is the local SQLite file. Otherwise it leaves hashes alone and says so | as in 1a, plus `passwords` |
+| `seed.py` | Sets every handler's password from `HANDLER_SEED_PASSWORD` when it is set and the database is SQLite, every time `insureco seed` runs. On Postgres it refuses | as in 1a, plus `passwords` |
 | `cli.py` | Adds `insureco set-password HND-xx`. It prompts twice with `getpass` on a terminal, or reads one line from stdin, and refuses a password shorter than the rule | as in 1a, plus `passwords` |
 | `main.py` | `make_app()`, which turns `/docs`, `/redoc` and `/openapi.json` off when `deployed()`, and includes the `/agent` router and both `/api` routers. `app = make_app()` | `agent_routes`, `api_routes`, `environment`, `errors` |
 
@@ -91,7 +93,7 @@ Dependencies only point down the table, except that `runs` reaches `summaries` a
 | `get_evaluation` | `GET /api/evaluations/{run_id}` | its measures, and each copy with its original, the agent's decision and payout beside the handler's, `right`, `mistake_cost`, cost and seconds |
 | `start_evaluation` | `POST /api/evaluations` | `{labeled_set, tiny, claim_agents}`: a 202 with the requested run |
 | `get_claim_page` | `GET /api/claims/{claim_id}` | as `claim_page.py` |
-| `sign_off` | `POST /api/claims/{claim_id}/sign-off` | pays a held Payment and returns the claim page. Needs `over_limit_handler("sign off a held payout")` |
+| `sign_off` | `POST /api/claims/{claim_id}/sign-off` | pays a held Payment and returns it. Needs `over_limit_handler("sign off a held payout")` |
 | `get_settings` | `GET /api/settings` | the approval limit, who changed it and when, and its changes, newest first |
 | `change_approval_limit` | `PUT /api/settings/approval-limit` | `{approval_limit}` (dollars, above 0): appends a change and returns the settings. Needs `over_limit_handler("change a setting")` |
 
@@ -208,6 +210,6 @@ The brief's steps are reordered so that sign-in comes first. That way every hand
 - [x] `get_claim_page` for an approved claim returns the Decision with its Calculation lines and the Payment. It returns each attempt with its state, error, cost, seconds and `trace_id`, and its steps in order. "Context used" lists each looked-up file once, with its system, owner and review date, even when two lookups found the same file. For a copy it also returns `source_claim_id` and the evaluation's run id
 - [x] `get_settings` returns the limit, who changed it and when, and its changes newest first, with the seed's change showing no handler
 - [x] Every `/api` route but the three open ones gets a 401 without a session (parametrized over the router's routes). `rule_breaks` over the whole app's schema returns `[]`
-- [ ] The whole-branch review is done and its findings fixed. `docs/STATUS.md` says what 1b built, and `make check` is green
+- [x] The whole-branch review is done and its findings fixed. `docs/STATUS.md` says what 1b built, and `make check` is green
 
 **Live check:** none. The brief makes this slice tests only.

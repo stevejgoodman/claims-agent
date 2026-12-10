@@ -129,10 +129,10 @@ def test_changing_the_limit_appends_a_change(signed_in, seeded):
     body = response.json()
     assert body["approval_limit"] == 1250.56
     assert body["changes"][0]["value"] == 1250.56
-    assert body["changes"][0]["changed_by"] == "Dana Whitfield"
+    assert body["changes"][0]["changed_by_name"] == "Dana Whitfield"
     assert body["changes"][1] == {
         "value": 1000.0,
-        "changed_by": None,
+        "changed_by_name": None,
         "changed_at": body["changes"][1]["changed_at"],
     }
     with seeded.connect() as db:

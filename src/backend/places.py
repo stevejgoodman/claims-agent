@@ -62,6 +62,11 @@ def queue() -> Select:
     )
 
 
+# A claim's Decision, joined beside its place. An alias, so the place's own look at
+# decisions isn't correlated with it
+decision_beside = decisions.alias("decision")
+
+
 def place_of(db: Connection, claim_id: str) -> Place:
     """Return where one claim stands."""
     query = select(place).where(claims.c.claim_id == claim_id)
