@@ -19,15 +19,16 @@ from backend.database import (
     run_claims,
     runs,
 )
-from backend.enums import LabeledSet, Place, Route, RunKind, RunStatus
+from backend.enums import LabeledSet, Route, RunKind, RunStatus
 from backend.errors import conflict, falls_short
 from backend.models import NextRun
-from backend.places import place, queue
-from backend.run_reads import active_run, run_claim_ids, run_row
+from backend.places import DISPATCHABLE, place, queue
+from backend.run_reads import active_run, run_claim_ids, run_claims_of, run_row
+from backend.scores import score
+from backend.summaries import summarize
 from backend.worker import seen, worker_status
 
 STALE_AFTER = timedelta(seconds=60)
-DISPATCHED = {Place.WAITING, Place.IN_PROGRESS}
 # A copy's id is its original's with the evaluation's, such as CLM-1104-E7
 COPY_ID = "{claim_id}-E{run_id}"
 
@@ -105,7 +106,7 @@ def request_dispatch(db: Connection, handler_id: str, claim_agents: int) -> int:
     """Request a dispatch of every waiting and in-progress queue claim, oldest
     submitted first; return its id."""
     refuse_unless_free(db)
-    chosen = queue().where(place.in_(DISPATCHED))
+    chosen = queue().where(place.in_(DISPATCHABLE))
     claim_ids = [row.claim_id for row in db.execute(chosen)]
     if not claim_ids:
         raise conflict(NOTHING_TO_DISPATCH)
@@ -219,7 +220,8 @@ def take_next(db: Connection, route: Route) -> NextRun | None:
 
 
 def finish(db: Connection, run_id: int) -> None:
-    """Mark a running run finished, or raise a 404 or a 409."""
+    """Mark a running run finished, then store a dispatch's summary or an
+    evaluation's measures as its claims stand at its end; or raise a 404 or a 409."""
     finished = db.execute(
         update(runs)
         .where(runs.c.run_id == run_id, runs.c.status == RunStatus.RUNNING)
@@ -228,6 +230,12 @@ def finish(db: Connection, run_id: int) -> None:
     if finished.rowcount == 0:
         run_row(db, run_id)
         raise conflict(NOT_RUNNING.format(run_id=run_id))
+    run = run_row(db, run_id)
+    if run["kind"] == RunKind.DISPATCH:
+        outcome = {"summary": summarize(run_claims_of(db, run)).model_dump()}
+    else:
+        outcome = {"measures": score(db, run).model_dump()}
+    db.execute(update(runs).where(runs.c.run_id == run_id).values(outcome))
 
 
 def stop_running(db: Connection) -> list[int]:

@@ -179,12 +179,12 @@ The brief's steps are reordered so that sign-in comes first. That way every hand
 
 `run_reads.py`, `summaries.py`, `scores.py`, and `finish_run` calling them. `pandas` joins `server`.
 
-- [ ] A finished dispatch whose claims include an approval paid, an approval held, a decline, a referral, a claim left for a handler, an unclosed one and a waiting one stores a summary of 2 approved, 1 declined and 1 referred, with the held Payment's claim and amount, the claim left for a handler, and the two for the next dispatch
-- [ ] An evaluation of copies with known Decisions against their handlers' decisions gives each copy the same `right` and `mistake_cost` as Phase 1's functions. That includes a payout 50 cents off (right), $2 off (wrong), a held approval (counted as decided), and a copy with no Decision (a referral)
-- [ ] The rows of one of Phase 1's set B result CSVs, put through the app's per-claim scoring, give the CSV's `right` and `mistake_cost` on every row
-- [ ] The stored measures are the expected numbers for that small evaluation, including cost and seconds per claim from attempts timed in the test and the run's seconds
-- [ ] A claim's time counts only from the run's start to its end, and a resumed attempt's cost counts with the run that resumed it
-- [ ] `make check` is green
+- [x] A finished dispatch whose claims include an approval paid, an approval held, a decline, a referral, a claim left for a handler, an unclosed one and a waiting one stores a summary of 2 approved, 1 declined and 1 referred, with the held Payment's claim and amount, the claim left for a handler, and the two for the next dispatch
+- [x] An evaluation of copies with known Decisions against their handlers' decisions gives each copy the same `right` and `mistake_cost` as Phase 1's functions. That includes a payout 50 cents off (right), $2 off (wrong), a held approval (counted as decided), and a copy with no Decision (a referral)
+- [x] The rows of one of Phase 1's set B result CSVs, put through the app's per-claim scoring, give the CSV's `right` and `mistake_cost` on every row
+- [x] The stored measures are the expected numbers for that small evaluation, including cost and seconds per claim from attempts timed in the test and the run's seconds
+- [x] A claim's time counts only from the run's start to its end, and a resumed attempt's cost counts with the run that resumed it
+- [x] `make check` is green
 
 ### Phase 5: What handlers do (brief step 4)
 

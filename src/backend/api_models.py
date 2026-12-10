@@ -7,7 +7,9 @@ from pydantic import BaseModel, Field
 from backend.enums import (
     FEWEST_CLAIM_AGENTS,
     MOST_CLAIM_AGENTS,
+    DecisionKind,
     LabeledSet,
+    Place,
     Route,
     RunKind,
     RunStatus,
@@ -60,6 +62,58 @@ class EvaluationRequest(BaseModel):
     claim_agents: int = Field(ge=FEWEST_CLAIM_AGENTS, le=MOST_CLAIM_AGENTS)
 
 
+class RunClaim(BaseModel):
+    """One of a run's claims: where it stands, its Decision if any, and its model
+    cost and time in the run."""
+
+    claim_id: str
+    source_claim_id: str | None
+    place: Place
+    decision: DecisionKind | None
+    payout: float | None
+    cost: float
+    seconds: float
+
+
+class HeldPayout(BaseModel):
+    """A Payment waiting for a handler's sign-off."""
+
+    claim_id: str
+    payout: float
+
+
+class DispatchSummary(BaseModel):
+    """What a dispatch left, built from records with no model."""
+
+    approved: int
+    declined: int
+    referred: int
+    waiting_for_sign_off: list[HeldPayout]
+    left_for_handler: list[str]
+    for_next_dispatch: list[str]
+
+
+class ScoredClaim(RunClaim):
+    """An evaluation copy beside the handler's decision on its original."""
+
+    handler_decision: DecisionKind
+    handler_payout: float
+    right: bool
+    mistake_cost: float
+
+
+class Measures(BaseModel):
+    """An evaluation's scores against the handlers' decisions."""
+
+    decision_accuracy: float
+    accuracy: float
+    cost_of_mistakes: float
+    straight_through: float
+    model_cost_per_claim: float
+    seconds_per_claim: float
+    run_seconds: float
+
+
 class Run(BaseModel):
     """One dispatch or evaluation, and where it stands."""
 
@@ -74,3 +128,5 @@ class Run(BaseModel):
     ended_at: datetime | None
     labeled_set: LabeledSet | None
     tiny: bool | None
+    summary: DispatchSummary | None
+    measures: Measures | None

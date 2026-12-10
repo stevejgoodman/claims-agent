@@ -133,7 +133,7 @@ def next_run(request: NextRunRequest, db: Database) -> NextRun | Response:
 
 @router.post("/runs/{run_id}/finish", operation_id="finish_run")
 def finish_run(run_id: int, db: Database) -> Run:
-    """Mark a running run finished."""
+    """Finish a running run, storing a dispatch's summary or an evaluation's scores."""
     runs.finish(db, run_id)
     return run_view(db, run_id)
 

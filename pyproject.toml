@@ -61,6 +61,7 @@ server = [
     "httpx>=0.28.1",
     "mangum>=0.22.0",
     "openrouter>=1.2.1",
+    "pandas>=3.0.6",
     "psycopg[binary]>=3.3.6",
     "pyjwt[crypto]>=2.15.1",
     "pyyaml>=6.0.2",
