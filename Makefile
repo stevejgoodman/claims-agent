@@ -10,6 +10,7 @@ check:
 	uv run --no-env-file ty check
 	$(DEEPEVAL) uv run --no-env-file pytest --cov --cov-report=term-missing
 	cd dashboard && npm ci && npm run lint && npm run format:check && npm run typecheck && npm test
+	cd infra && npm ci
 
 # Handler actions must come from Vite's origin, or from the app's own when it serves the build
 ORIGINS = http://localhost:5173,http://localhost:8000

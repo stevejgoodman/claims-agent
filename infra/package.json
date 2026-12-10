@@ -1,0 +1,8 @@
+{
+  "name": "insureco-infra",
+  "private": true,
+  "description": "Pins the CDK CLI that deploys InsureCo's AWS stacks",
+  "devDependencies": {
+    "aws-cdk": "2.1150.0"
+  }
+}

@@ -28,7 +28,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: dashboard/package-lock.json
+          cache-dependency-path: |
+            dashboard/package-lock.json
+            infra/package-lock.json
 
       - name: Install dependencies
         run: uv sync --frozen

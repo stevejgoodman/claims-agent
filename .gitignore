@@ -25,3 +25,8 @@ notebooks/
 dashboard/node_modules/
 dashboard/dist/
 dashboard/coverage/
+
+# the CDK project
+infra/local.json
+infra/node_modules/
+infra/cdk.out/
