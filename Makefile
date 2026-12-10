@@ -9,13 +9,18 @@ check:
 	uv run --no-env-file ruff format --check .
 	uv run --no-env-file ty check
 	$(DEEPEVAL) uv run --no-env-file pytest --cov --cov-report=term-missing
+	cd dashboard && npm ci && npm run lint && npm run format:check && npm run typecheck && npm test
 
-# The app and the worker, each with .env and, when it's there, Omni's .env.omni
+# Handler actions must come from Vite's origin, or from the app's own when it serves the build
+ORIGINS = http://localhost:5173,http://localhost:8000
+
+# The app, the dashboard's dev server and the worker, each with .env and, when it's there, Omni's .env.omni
 ENV_FILES = $(foreach file,.env .env.omni,$(if $(wildcard $(file)),--env-file $(file)))
 
 dev:
 	trap 'kill 0' EXIT; \
-	uv run $(ENV_FILES) uvicorn backend.main:app --port 8000 --reload & \
+	APP_ORIGINS=$(ORIGINS) uv run $(ENV_FILES) uvicorn backend.main:app --port 8000 --reload & \
+	(cd dashboard && npm run dev) & \
 	AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT=true \
 	uv run $(ENV_FILES) opentelemetry-instrument insureco worker & \
 	wait

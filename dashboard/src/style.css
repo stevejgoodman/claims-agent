@@ -1,0 +1,107 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  color: #1c1c1c;
+  background: #fafafa;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 1.5rem;
+  background: #14325c;
+  color: #fff;
+}
+header nav a {
+  color: #cfe0ff;
+  margin-right: 1.25rem;
+  text-decoration: none;
+}
+header nav a.active {
+  color: #fff;
+  font-weight: 600;
+  border-bottom: 2px solid #fff;
+}
+main {
+  max-width: 72rem;
+  margin: 1rem auto;
+  padding: 0 1.5rem;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  background: #fff;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid #e3e3e3;
+}
+label {
+  display: block;
+  margin: 0.5rem 0;
+}
+label input,
+label select {
+  margin-left: 0.5rem;
+}
+.error {
+  color: #9b1c1c;
+  background: #fdecec;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+}
+.empty {
+  color: #666;
+  font-style: italic;
+}
+.banner {
+  padding: 0.5rem 0.75rem;
+  background: #e8f0fe;
+  border-radius: 4px;
+}
+.banner.offline {
+  background: #fff3cd;
+}
+.badge {
+  padding: 0.1rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.85rem;
+  background: #e3e3e3;
+}
+.place-waiting_for_sign_off {
+  background: #ffe6a8;
+}
+.place-left_for_handler {
+  background: #f8c4c4;
+}
+.place-decided {
+  background: #cdebcd;
+}
+.place-in_progress {
+  background: #cfe0ff;
+}
+.miss {
+  background: #fdecec;
+}
+.step.refusal,
+.step.payment_held,
+.step.attempt_failed {
+  border-left: 4px solid #c0392b;
+  background: #fdecec;
+}
+.step {
+  padding: 0.3rem 0.6rem;
+  margin: 0.25rem 0;
+  border-left: 4px solid #ccc;
+  background: #fff;
+}
+.source,
+.trace {
+  font-size: 0.75rem;
+  color: #666;
+}
+.sign-in {
+  max-width: 22rem;
+}
