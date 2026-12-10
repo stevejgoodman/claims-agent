@@ -9,6 +9,7 @@ import os
 import aws_cdk as cdk
 import local_config
 from account_stack import InsurecoAccount
+from data_stack import InsurecoData
 
 ENVS = ("dev",)
 PROJECT = "insureco"
@@ -30,6 +31,15 @@ def build(app: cdk.App) -> None:
         stack_name="insureco-account",
         env=env,
         budget_email=config.budget_email,
+    )
+    InsurecoData(
+        app,
+        "InsurecoDevData",
+        stack_name=f"insureco-{env_name}-data",
+        env=env,
+        env_name=env_name,
+        config=config,
+        termination_protection=True,
     )
     cdk.Tags.of(app).add("project", PROJECT)
     cdk.Tags.of(app).add("env", env_name)

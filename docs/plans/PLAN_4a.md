@@ -8,7 +8,7 @@ Phase 2's data is one Aurora PostgreSQL cluster (ADR 0009) built with CDK in Pyt
 
 ## Things I found that you should know first
 
-1. **The AWS tools in this session are signed in to a different account.** `GetCallerIdentity` returns account `142409398286` as root, not the `AIOps` profile's account in memory. I changed nothing, and everything below about that account is unverified for the target one: in `142409398286` Transaction Search is already ACTIVE, there is no `CDKToolkit` stack, no cluster, and a default VPC. Phase 6 begins by checking `AWS_PROFILE=AIOps aws sts get-caller-identity` gives the `AIOps` account.
+1. **The AWS tools in this session are signed in to a different account.** `GetCallerIdentity` returns another account as root, not the `AIOps` profile's account in memory. I changed nothing, and everything below about that account is unverified for the target one: in another account Transaction Search is already ACTIVE, there is no `CDKToolkit` stack, no cluster, and a default VPC. Phase 6 begins by checking `AWS_PROFILE=AIOps aws sts get-caller-identity` gives the `AIOps` account.
 2. **Docker isn't running** here, and there is no local Postgres. The `db-init` SQL tests skip without one, as the brief allows, but I want them to run at least once for real, so phase 4 starts Docker Desktop and uses a `pgvector/pgvector:pg17` container.
 3. **Aurora PostgreSQL 17.9 exists** in us-east-1 (17.10 and 17.11 too). I pin 17.9, the floor the brief names, so the cluster is never newer than what's been checked.
 
@@ -93,8 +93,8 @@ After each phase a fresh subagent reviews the diff against `docs/CODING-STANDARD
 
 First I read the installed `aws-cdk-lib`'s `DatabaseCluster` for scale to zero, `serverless_v2_auto_pause_duration`, managed master passwords and public access, and use the L2 wherever it covers a setting.
 
-- [ ] A template test asserts: engine `aurora-postgresql` 17.9; `ServerlessV2ScalingConfiguration` with `MinCapacity` 0, `MaxCapacity` 2 and `SecondsUntilAutoPause` 300; exactly one `AWS::RDS::DBInstance`, `db.serverless`, `PubliclyAccessible: true`; no `DBProxy`; database name `insureco`; `ManageMasterUserPassword: true`; a cluster parameter group with `rds.force_ssl` = `1`; a security group ingress on 5432 from `0.0.0.0/0`; in the default VPC's subnets from config; `DeletionPolicy: Delete` on the cluster and instance and no snapshot; three `AWS::SecretsManager::Secret`s named `insureco-dev/database/insureco_app`, `…_agent` and `…_memory`, each with no `GenerateSecretString` or `SecretString`; the stack's termination protection is on; no `Export` in the template.
-- [ ] `cdk synth --strict -c env=dev` shows both stacks and `make check` is green.
+- [x] A template test asserts: engine `aurora-postgresql` 17.9; `ServerlessV2ScalingConfiguration` with `MinCapacity` 0, `MaxCapacity` 2 and `SecondsUntilAutoPause` 300; exactly one `AWS::RDS::DBInstance`, `db.serverless`, `PubliclyAccessible: true`; no `DBProxy`; database name `insureco`; `ManageMasterUserPassword: true`; a cluster parameter group with `rds.force_ssl` = `1`; a security group ingress on 5432 from `0.0.0.0/0`; in the default VPC's subnets from config; `DeletionPolicy: Delete` on the cluster and instance and no snapshot; three `AWS::SecretsManager::Secret`s named `insureco-dev/database/insureco_app`, `…_agent` and `…_memory`, each with no `GenerateSecretString` or `SecretString`; the stack's termination protection is on; no `Export` in the template.
+- [x] `cdk synth --strict -c env=dev` shows both stacks and `make check` is green.
 
 ### Phase 4: `insureco db-init`
 
