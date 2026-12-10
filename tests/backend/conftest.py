@@ -7,6 +7,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Connection, Engine, insert, select
 
+from backend import database as database_module
+from backend.accounts import set_password
 from backend.database import (
     claims,
     customers,
@@ -23,6 +25,9 @@ from backend.seed import seed
 
 DIRECT_KEY = "direct-key-for-tests"
 GATEWAY_KEY = "gateway-key-for-tests"
+ORIGIN = "http://localhost:5173"
+PASSWORD = "a long test password"
+DANA = "dana.whitfield@insureco.example"
 
 
 @pytest.fixture
@@ -108,19 +113,53 @@ def seeded(engine) -> Engine:
 
 
 @pytest.fixture
-def client(seeded, monkeypatch) -> Iterator[TestClient]:
-    """The app on the seeded database, with both agent keys set."""
+def on_seeded(seeded, monkeypatch) -> Iterator[None]:
+    """The app working on the seeded database, with both agent keys and the dev
+    server's origin set, and not deployed."""
     monkeypatch.setenv("AGENT_DIRECT_KEY", DIRECT_KEY)
     monkeypatch.setenv("AGENT_GATEWAY_KEY", GATEWAY_KEY)
+    monkeypatch.setenv("APP_ORIGINS", ORIGIN)
+    monkeypatch.delenv("AWS_LAMBDA_FUNCTION_NAME", raising=False)
 
     def seeded_database() -> Iterator[Connection]:
         with seeded.begin() as connection:
             yield connection
 
     app.dependency_overrides[database] = seeded_database
+    yield
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def client(on_seeded) -> Iterator[TestClient]:
+    """The agent's side: the app with the direct agent key on every request."""
     with TestClient(app, headers={"X-API-Key": DIRECT_KEY}) as test_client:
         yield test_client
-    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def passwords(seeded) -> None:
+    """Every seeded handler's password set to PASSWORD."""
+    with seeded.begin() as db:
+        for handler_id in ("HND-01", "HND-02", "HND-03"):
+            set_password(db, handler_id, PASSWORD)
+
+
+@pytest.fixture
+def browser(on_seeded, passwords) -> Iterator[TestClient]:
+    """A handler's browser on the pages' origin, on localhost, not signed in."""
+    with TestClient(
+        app, base_url="http://localhost", headers={"Origin": ORIGIN}
+    ) as test_client:
+        yield test_client
+
+
+@pytest.fixture
+def signed_in(browser) -> TestClient:
+    """The browser signed in as Dana Whitfield, who can sign off over the limit."""
+    response = browser.post("/api/sign-in", json={"email": DANA, "password": PASSWORD})
+    assert response.status_code == 200, response.text
+    return browser
 
 
 @pytest.fixture
@@ -172,3 +211,13 @@ def copy_of(seeded) -> Callable[[str], str]:
         return copy_id
 
     return make
+
+
+@pytest.fixture
+def local_file(tmp_path, monkeypatch):
+    """Point the app's local SQLite file at a temporary one."""
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setattr(database_module, "SQLITE_FILE", tmp_path / ".local" / "app.db")
+    database_module.engine.cache_clear()
+    yield database_module.SQLITE_FILE
+    database_module.engine.cache_clear()

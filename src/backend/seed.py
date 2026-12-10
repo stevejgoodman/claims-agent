@@ -5,10 +5,12 @@ nothing. Set A's claims are the queue; set B's and the security set's claims are
 stored too, for evaluation copies, but stay out of the queue.
 """
 
+import os
 from datetime import date
 
 from sqlalchemy import Connection, Engine, Table, func, insert, select
 
+from backend.accounts import set_password
 from backend.database import (
     claims,
     customers,
@@ -31,12 +33,15 @@ from backend.labeled_sets import (
     read_json,
     split_ab,
 )
+from backend.passwords import check_rule
 from backend.settings import APPROVAL_LIMIT
 
 # A table, its seed rows, and its natural key (empty for the primary key)
 TableRows = tuple[Table, list[dict], tuple[str, ...]]
 
 EXPECTED_COLUMNS = ("decision", "payout", "calculation", "reason")
+# The variable's name, not a password
+SEED_PASSWORD_VARIABLE = "HANDLER_SEED_PASSWORD"  # noqa: S105
 
 
 def starting_approval_limit() -> float:
@@ -230,6 +235,25 @@ def seed(engine: Engine) -> dict[str, int]:
             inserted[table.name] = insert_if_absent(db, table, rows, key)
         inserted[setting_changes.name] = seed_approval_limit(db)
     return inserted
+
+
+def seed_passwords(engine: Engine) -> int:
+    """Give every handler the password in HANDLER_SEED_PASSWORD, on the local SQLite
+    database only; return how many were set.
+
+    Raises a ValueError when the password breaks the rule or the database isn't local.
+    """
+    password = os.getenv(SEED_PASSWORD_VARIABLE)
+    if not password:
+        return 0
+    if engine.dialect.name != "sqlite":
+        raise ValueError(
+            f"{SEED_PASSWORD_VARIABLE} only sets passwords on the local database."
+        )
+    check_rule(password)
+    with engine.begin() as db:
+        ids = db.execute(select(handlers.c.handler_id)).scalars().all()
+        return sum(set_password(db, handler_id, password) for handler_id in ids)
 
 
 def reset(engine: Engine) -> None:

@@ -1,7 +1,8 @@
 """The errors the app answers with, each a plain sentence the model can read.
 
-404 not found, 409 a conflict with where the claim stands, and 422 a request that
-falls short, such as a decision record short of section 14 or an input missing.
+401 not signed in, 403 not allowed, 404 not found, 409 a conflict with where a claim
+or run stands, and 422 a request that falls short, such as a decision record short
+of section 14 or an input missing.
 """
 
 from fastapi import HTTPException, Request
@@ -11,19 +12,35 @@ from fastapi.responses import JSONResponse
 MISSING = "missing"
 
 
+def unauthorized(detail: str) -> HTTPException:
+    """The request doesn't say who is making it."""
+    return HTTPException(401, detail)
+
+
+def forbidden(detail: str) -> HTTPException:
+    """Whoever is making the request may not do this."""
+    return HTTPException(403, detail)
+
+
 def not_found(detail: str) -> HTTPException:
     """Something named in the path doesn't exist."""
     return HTTPException(404, detail)
 
 
 def conflict(detail: str) -> HTTPException:
-    """The request doesn't fit where the claim stands."""
+    """The request doesn't fit where a claim or run stands."""
     return HTTPException(409, detail)
 
 
 def falls_short(detail: str) -> HTTPException:
     """The request is missing something it needs."""
     return HTTPException(422, detail)
+
+
+def answer(error: HTTPException) -> JSONResponse:
+    """An error as a response to return rather than raise, so the request's
+    transaction still commits."""
+    return JSONResponse(status_code=error.status_code, content={"detail": error.detail})
 
 
 def sentence(error: dict) -> str:

@@ -97,6 +97,7 @@ handlers = Table(
     Column("email", String, nullable=False, unique=True),
     Column("role", String, nullable=False),
     Column("can_sign_off_over_limit", Boolean, nullable=False),
+    Column("password_hash", String, nullable=True),
 )
 
 customers = Table(
@@ -269,6 +270,24 @@ steps = Table(
     Column("result", Text, nullable=True),
     Column("error", Text, nullable=True),
     UniqueConstraint("attempt_id", "number"),
+)
+
+sessions = Table(
+    "sessions",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("token_hash", String(64), nullable=False, unique=True),
+    Column("handler_id", ForeignKey("handlers.handler_id"), nullable=False),
+    Column("created_at", when(), nullable=False),
+    Column("expires_at", when(), nullable=False),
+)
+
+sign_in_failures = Table(
+    "sign_in_failures",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("email", String, nullable=False, index=True),
+    Column("failed_at", when(), nullable=False),
 )
 
 
