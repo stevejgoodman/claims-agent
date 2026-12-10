@@ -12,7 +12,7 @@ Phase 2 is designed and ready to build, as the eight briefs in `docs/briefs/`. S
 
 | Brief | Slice | State |
 |---|---|---|
-| 1a | The agent-facing app | in progress: phase 1 of 6 (the checks) done |
+| 1a | The agent-facing app | in progress: phases 1–2 of 6 done (the checks; the tables and derived place) |
 | 1b | The handler-facing app | not started |
 | 2 | The agent worker, direct route | not started |
 | 3 | The handler pages | not started |

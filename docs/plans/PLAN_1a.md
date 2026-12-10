@@ -16,8 +16,9 @@ The brief, read against brief 2's harness flow, conflicts with itself in three p
 
 | Module | What it's for | Depends on |
 |---|---|---|
-| `database.py` | The one `MetaData`, every table, `engine()` (`DATABASE_URL` → Postgres in schema `app` with psycopg and a pool of at most 4 that waits up to 120 s; unset → `.local/app.db`), `now()`, and `insert_if_absent(db, table, rows)`, the one way to insert if absent on either dialect | — |
-| `places.py` | `Place` (waiting, in progress, waiting for sign-off, decided, left for a handler) and the one `place` SQL expression, written once. `queue()` is the select for set A's claims, excluding copies, with each claim's place. Brief 1b's dispatch reuses it | `database` |
+| `enums.py` | The glossary's fixed sets of values: `LabeledSet`, `Place`, `AttemptState`, `DecisionKind`, `PaymentState`, `StepKind` | — |
+| `database.py` | The one `MetaData`, every table (states as checked enums, times read back in UTC), `engine()` (`DATABASE_URL` → Postgres in schema `app` with psycopg and a pool of at most 4 that waits up to 120 s; unset → `.local/app.db`), `now()`, and `insert_if_absent(db, table, rows)`, the one way to insert if absent on either dialect | — |
+| `places.py` | The one `place` SQL expression, written once. `queue()` is the select for set A's claims, excluding copies, with each claim's place. Brief 1b's dispatch reuses it | `database` |
 | `context_files.py` | Where `context/` is, the plans read from `context/plans.yaml`, and the claims manual's version read from `context/claims_manual.md`'s front matter, each read once | — |
 | `payout.py` | Phase 1's payout rules, moved here: `Line`, `Benefit`, `work_out_payout(policy, benefit, lines, paid_by_others, approval_limit)`. Phase 1's `APPROVAL_LIMIT` constant is gone | `context_files` |
 | `money.py` | `cents()` (round to the cent) and `dollars()` (`$1,250.00`) | — |
@@ -88,10 +89,10 @@ Dependencies only point down the table, and no module imports `agent` or `evals`
 
 `database.py`, with every table in the brief's list plus `claims.source_claim_id`, the unique constraints on `decisions.claim_id` and `payments.claim_id`, the partial unique index on unclosed attempts, and `insert_if_absent`. `places.py`, with `place` and `queue()`.
 
-- [ ] A test creates every table on SQLite
-- [ ] A test compiles the metadata for Postgres and checks every table sits in schema `app` and the partial index has its `WHERE`
-- [ ] Place tests, one for each case in order of precedence: held → waiting for sign-off; unclosed → in progress; a Decision (including a referral) → decided; two failed → left for a handler; one failed → in progress; none → waiting. Each takes precedence over the next
-- [ ] A second unclosed attempt on a claim raises an `IntegrityError`
+- [x] A test creates every table on SQLite
+- [x] A test compiles the metadata for Postgres and checks every table sits in schema `app` and the partial index has its `WHERE`
+- [x] Place tests, one for each case in order of precedence: held → waiting for sign-off; unclosed → in progress; a Decision (including a referral) → decided; two failed → left for a handler; one failed → in progress; none → waiting. Each takes precedence over the next
+- [x] A second unclosed attempt on a claim raises an `IntegrityError`
 
 ### Phase 3: Seeding (brief step 3)
 
