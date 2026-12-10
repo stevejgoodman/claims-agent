@@ -1,6 +1,8 @@
 """The two guards: the agent key on `/agent`, a session on `/api`, never both, and
 the Origin check on handler actions."""
 
+from pathlib import Path
+
 import pytest
 from fastapi import FastAPI
 from fastapi.dependencies.models import Dependant
@@ -14,6 +16,9 @@ from tests.backend.conftest import DANA, DIRECT_KEY, PASSWORD
 
 OPEN_ROUTES = {"/api/health", "/api/sign-in", "/api/sign-out"}
 FASTAPI_OWN = {"/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"}
+# The handler pages' build is public by design (ADR 0008): its files and its catch-all
+PAGES = {"/assets", "/{path:path}"}
+NO_PAGES = Path("no-dashboard-build")
 
 
 def calls(dependant: Dependant) -> set:
@@ -32,13 +37,15 @@ def guard_breaks(application: FastAPI) -> list[str]:
             guards = calls(route.dependant) & {the_agent, signed_in_handler}
             if len(guards) == 2:
                 breaks.append(f"{route.path} takes both guards")
+            elif route.path in PAGES:
+                continue
             elif not guards and route.path not in OPEN_ROUTES:
                 breaks.append(f"{route.path} has no guard")
             if route.path.startswith("/api/") and same_origin not in calls(
                 route.dependant
             ):
                 breaks.append(f"{route.path} has no Origin check")
-        elif getattr(route, "path", None) not in FASTAPI_OWN:
+        elif getattr(route, "path", None) not in FASTAPI_OWN | PAGES:
             breaks.append(f"{getattr(route, 'path', route)} is outside the routers")
     return breaks
 
@@ -48,7 +55,7 @@ def test_every_route_sits_behind_one_guard_or_is_open():
 
 
 def test_the_walk_catches_a_route_with_no_guard():
-    unguarded = make_app()
+    unguarded = make_app(NO_PAGES)
 
     @unguarded.get("/api/sneaky")
     def sneaky() -> dict:
@@ -61,7 +68,7 @@ def test_the_walk_catches_a_route_with_no_guard():
 
 
 def test_the_walk_catches_a_mounted_app():
-    mounted = make_app()
+    mounted = make_app(NO_PAGES)
     mounted.mount("/files", FastAPI())
     assert guard_breaks(mounted) == ["/files is outside the routers"]
 
@@ -78,7 +85,7 @@ def test_the_docs_are_on_locally(browser):
 
 def test_the_docs_are_off_when_deployed(monkeypatch):
     monkeypatch.setenv("AWS_LAMBDA_FUNCTION_NAME", "insureco-dev-app")
-    deployed = make_app()
+    deployed = make_app(NO_PAGES)
     with TestClient(deployed) as remote:
         for path in ("/docs", "/redoc", "/openapi.json"):
             assert remote.get(path).status_code == 404
