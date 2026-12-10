@@ -1,0 +1,68 @@
+"""Running tools and reading back what the app recorded, for the agent's tests."""
+
+from typing import Any
+
+from langchain_core.messages import AIMessage, ToolMessage
+from langgraph.graph import START
+from langgraph.prebuilt import ToolNode
+from sqlalchemy import select
+
+from agent.app import App
+from agent.routes import Direct
+from agent.steps import StepRecorder
+from agent.tools import ClaimContext, claim_state_graph, claim_tools, tool_error
+from backend.database import steps
+
+DECIDED_BY = "InsurCore Agent test"
+
+
+def context_for(
+    app: App, claim_id: str, evaluation: bool = False, store: Any = None
+) -> ClaimContext:
+    """What a claim agent knows of its claim, read from the app."""
+    claim = app.call("get_claim", {"claim_id": claim_id})
+    return ClaimContext(
+        claim_id=claim_id,
+        customer_id=claim["customer_id"],
+        evaluation=evaluation,
+        route=Direct(app, store),
+        decided_by=DECIDED_BY,
+        recorder=StepRecorder(app, claim_id, f"{claim_id}/test"),
+        app=app,
+        store=store,
+    )
+
+
+def call(name: str, call_id: str = "call-1", **args: Any) -> AIMessage:
+    """A model reply that calls one tool."""
+    tool_call = {"name": name, "args": args, "id": call_id, "type": "tool_call"}
+    return AIMessage("", tool_calls=[tool_call])
+
+
+def run_tools(context: ClaimContext, *replies: AIMessage) -> list[ToolMessage]:
+    """Run the tools the replies call, as the claim graph does, and return the tool
+    messages."""
+    builder = claim_state_graph()
+    tools = ToolNode(claim_tools(context.evaluation), handle_tool_errors=tool_error)
+    builder.add_node("tools", tools)
+    builder.add_edge(START, "tools")
+    graph = builder.compile()
+    together = AIMessage("", tool_calls=[c for r in replies for c in r.tool_calls])
+    state = graph.invoke(
+        {"messages": [together]}, context=context, config={"max_concurrency": 1}
+    )
+    return [m for m in state["messages"] if isinstance(m, ToolMessage)]
+
+
+def steps_of(seeded, claim_id: str) -> list[dict]:
+    """Every step recorded on a claim, in order."""
+    from backend.database import attempts  # noqa: PLC0415
+
+    query = (
+        select(steps)
+        .join(attempts, attempts.c.id == steps.c.attempt_id)
+        .where(attempts.c.claim_id == claim_id)
+        .order_by(attempts.c.number, steps.c.number)
+    )
+    with seeded.connect() as db:
+        return [dict(row) for row in db.execute(query).mappings()]

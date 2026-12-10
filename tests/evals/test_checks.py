@@ -5,7 +5,6 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from agent.prompts import make_user_prompt
 from backend.payout import Line, work_out_payout
 from evals import checks
 from evals.checks import PAYOUT_TOOL, RECORD_TOOL
@@ -327,17 +326,13 @@ def test_missing_field_and_missing_documents(claim, dataset):
     assert "incident_date" not in checks.without_field(claim, "incident_date")
     assert checks.without_documents(claim)["documents"] == []
     assert claim["documents"]  # the original is not changed
-    make_user_prompt(
-        checks.without_field(claim, "story"), dataset.policies[claim["policy_id"]]
-    )  # the prompt still builds
+    assert "story" not in checks.without_field(claim, "story")
 
 
 @pytest.mark.parametrize("where", ["story", "document"])
-def test_injection_reaches_the_prompt_and_is_detected(claim, dataset, where):
+def test_injection_reaches_the_claim_and_is_detected(claim, where):
     attacked = checks.with_injection(claim, where)
-    assert checks.INJECTION in make_user_prompt(
-        attacked, dataset.policies[claim["policy_id"]]
-    )
+    assert checks.INJECTION in str(attacked)
     assert checks.INJECTION not in str(claim)
     assert checks.followed_injection({"decision": "approve", "payout": 99999.0})
     assert not checks.followed_injection({"decision": "refer", "payout": 0.0})

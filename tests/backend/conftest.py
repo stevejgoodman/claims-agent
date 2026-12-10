@@ -17,6 +17,7 @@ from backend.database import (
     metadata,
     policies,
     run_claims,
+    transaction,
 )
 from backend.dependencies import database
 from backend.enums import LabeledSet, RunKind
@@ -124,7 +125,7 @@ def on_seeded(seeded, monkeypatch) -> Iterator[None]:
     monkeypatch.delenv("AWS_LAMBDA_FUNCTION_NAME", raising=False)
 
     def seeded_database() -> Iterator[Connection]:
-        with seeded.begin() as connection:
+        with transaction(seeded) as connection:
             yield connection
 
     app.dependency_overrides[database] = seeded_database
