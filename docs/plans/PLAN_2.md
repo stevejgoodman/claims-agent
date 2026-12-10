@@ -112,12 +112,12 @@ We follow `harness.py` (the screen → refer | agent ⇄ tools → pay → remem
 
 - `settings.py`, `app.py`, `routes.py`, `steps.py`, `security_check.py` (`claim_as_read` only), `tools.py`. A test fixture serves the app in-process with a `TestClient`, sharing `tests/backend/conftest.py`'s SQLite fixtures (moved up to `tests/conftest.py` where both need them).
 
-- [ ] A test for each tool on the direct route, against the app in-process with an attempt open, checks its answer
-- [ ] An app 422 from `record_decision` reaches the model as a tool message word for word, marked as an error and never as a success
-- [ ] A 403 is recorded as one `refusal` step labelled "refused by the app", and reaches the model as a tool message
-- [ ] An evaluation's tools have no `search_memory`, and a dispatch's do
-- [ ] The model's tool schemas have no `claim_id`, `customer_id` or `decided_by`
-- [ ] `CLAIMS_AGENT_API_KEY` changed between two requests is sent as the new value
+- [x] A test for each tool on the direct route, against the app in-process with an attempt open, checks its answer
+- [x] An app 422 from `record_decision` reaches the model as a tool message word for word, marked as an error and never as a success
+- [x] A 403 is recorded as one `refusal` step labelled "refused by the app", and reaches the model as a tool message
+- [x] An evaluation's tools have no `search_memory`, and a dispatch's do
+- [x] The model's tool schemas have no `claim_id`, `customer_id` or `decided_by`
+- [x] `CLAIMS_AGENT_API_KEY` changed between two requests is sent as the new value
 
 ### Phase 4: The claim graph (brief step 4)
 

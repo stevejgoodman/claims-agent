@@ -22,6 +22,7 @@ from memory_store.settings import (
     namespace,
 )
 
+KEPT = {"claim_id", "decision", "payout"}
 LOCAL_FILE = Path(__file__).resolve().parents[2] / ".local" / "memory.db"
 
 
@@ -55,12 +56,9 @@ def open_store(
 def save(store: BaseStore, memory: Memory) -> str:
     """Save a decided claim to its customer's memory, once: saving it again
     replaces its note. Returns the line recorded as the memory_save step."""
-    note = {TEXT_FIELD: memory.text(), **memory.model_dump(include=_KEPT)}
+    note = {TEXT_FIELD: memory.text(), **memory.model_dump(include=KEPT)}
     store.put(namespace(memory.customer_id), memory.claim_id, note)
     return f"Saved {memory.claim_id} to {memory.customer_id}'s memory"
-
-
-_KEPT = {"claim_id", "decision", "payout"}
 
 
 def search(

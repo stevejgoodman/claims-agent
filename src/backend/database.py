@@ -349,6 +349,9 @@ sign_in_failures = Table(
 )
 
 
+SQLITE_WAIT_SECONDS = 60
+
+
 def now() -> datetime:
     """The current moment, in UTC."""
     return datetime.now(UTC)
@@ -361,6 +364,7 @@ def _on_sqlite_connect(connection: DBAPIConnection, _: ConnectionPoolEntry) -> N
     each transaction begins explicitly (SQLAlchemy's documented recipe).
     """
     connection.cursor().execute("PRAGMA foreign_keys = ON")
+    connection.cursor().execute("PRAGMA journal_mode = WAL")
     connection.isolation_level = None
 
 
@@ -376,7 +380,9 @@ def engine_for(url: str | None) -> Engine:
         url = f"sqlite:///{SQLITE_FILE}"
     address = make_url(url)
     if address.get_backend_name() == "sqlite":
-        sqlite_engine = create_engine(address)
+        sqlite_engine = create_engine(
+            address, connect_args={"timeout": SQLITE_WAIT_SECONDS}
+        )
         event.listen(sqlite_engine, "connect", _on_sqlite_connect)
         event.listen(sqlite_engine, "begin", _begin_on_sqlite)
         return sqlite_engine
