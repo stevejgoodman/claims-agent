@@ -19,7 +19,7 @@ from backend.database import decisions, now, payments
 from backend.enums import AttemptState, DecisionKind, PaymentState
 from backend.errors import conflict, falls_short
 from backend.models import DecisionRequest
-from backend.money import cents, dollars
+from backend.money import dollars
 from backend.reads import find_claim, payment_row
 from backend.records import check_calculation, check_request
 from backend.settings import approval_limit
@@ -66,7 +66,7 @@ def record(db: Connection, claim_id: str, request: DecisionRequest) -> None:
             "claim_id": claim_id,
             "attempt_id": attempt["id"],
             "decision": request.decision,
-            "payout": cents(request.payout),
+            "payout": request.payout,
             "calculation_id": calculation["id"] if calculation else None,
             "section": request.section,
             "reason": request.reason,
@@ -85,7 +85,7 @@ def open_payment(db: Connection, claim_id: str, amount: float) -> None:
     """Create an approved claim's one Payment, pending until it is paid or held."""
     db.execute(
         insert(payments).values(
-            claim_id=claim_id, amount=cents(amount), state=PaymentState.PENDING
+            claim_id=claim_id, amount=amount, state=PaymentState.PENDING
         )
     )
 
@@ -116,8 +116,8 @@ def pay(db: Connection, claim_id: str, amount: float) -> str:
     if payment["state"] != PaymentState.PENDING:
         return ALREADY.format(state=payment["state"])
     attempt = attempts.open_attempt(db, claim)
-    if cents(amount) != payment["amount"]:
-        expected, given = dollars(payment["amount"]), dollars(cents(amount))
+    if amount != payment["amount"]:
+        expected, given = dollars(payment["amount"]), dollars(amount)
         refusal = WRONG_AMOUNT.format(claim_id=claim_id, expected=expected, given=given)
         raise falls_short(refusal)
     limit = approval_limit(db)

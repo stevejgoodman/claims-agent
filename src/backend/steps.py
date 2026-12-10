@@ -15,6 +15,7 @@ from backend.models import Step, StepRequest
 from backend.reads import find_claim
 
 TAKES_STEPS = {AttemptState.UNCLOSED, AttemptState.DECIDED}
+ANOTHER_ATTEMPTS = "Step {step_id} belongs to another attempt."
 NO_ATTEMPT = "Claim {claim_id} has no open or decided attempt to record a step on."
 
 
@@ -61,5 +62,5 @@ def record(db: Connection, claim_id: str, request: StepRequest) -> Step:
     )
     stored = db.execute(query).mappings().first()
     if stored is None:
-        raise conflict(f"Step {request.step_id} belongs to another attempt.")
+        raise conflict(ANOTHER_ATTEMPTS.format(step_id=request.step_id))
     return Step(**stored)

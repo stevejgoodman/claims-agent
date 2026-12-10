@@ -129,7 +129,9 @@ def test_every_claims_policy_and_customer_is_loaded(seeded):
 def test_handlers_and_the_approval_limit(seeded):
     with seeded.connect() as db:
         query = select(handlers.c.handler_id, handlers.c.can_sign_off_over_limit)
-        signers = dict(db.execute(query).tuples().all())
+        signers = {
+            row.handler_id: row.can_sign_off_over_limit for row in db.execute(query)
+        }
         limit = db.execute(select(setting_changes)).mappings().one()
     in_the_file = read_json(DATA / "handlers.json")
     assert signers == {

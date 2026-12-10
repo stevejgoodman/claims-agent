@@ -6,7 +6,10 @@ An approval's payout must be the total of its attempt's latest Calculation.
 from sqlalchemy import Connection, RowMapping, insert, select
 
 from backend.database import calculations, now
-from backend.payout import Calculation
+from backend.models import PayoutRequest
+from backend.payout import Calculation, work_out_payout
+from backend.reads import policy_record
+from backend.settings import approval_limit
 
 
 def keep_calculation(
@@ -34,3 +37,18 @@ def latest_calculation(db: Connection, attempt_id: int) -> RowMapping | None:
         .limit(1)
     )
     return db.execute(query).mappings().first()
+
+
+def calculate(
+    db: Connection, claim: RowMapping, attempt: RowMapping, request: PayoutRequest
+) -> Calculation:
+    """Work out an approval's payout for the claim's policy, and keep it."""
+    calculation = work_out_payout(
+        policy_record(db, claim["policy_id"]),
+        request.benefit,
+        request.lines,
+        request.paid_by_others,
+        approval_limit(db),
+    )
+    keep_calculation(db, attempt, calculation)
+    return calculation

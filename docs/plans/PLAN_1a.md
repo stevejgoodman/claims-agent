@@ -17,29 +17,29 @@ The brief, read against brief 2's harness flow, conflicts with itself in three p
 | Module | What it's for | Depends on |
 |---|---|---|
 | `enums.py` | The glossary's fixed sets of values: `LabeledSet`, `Place`, `AttemptState`, `DecisionKind`, `PaymentState`, `StepKind` | — |
-| `database.py` | The one `MetaData`, every table (states as checked enums, times read back in UTC), `engine()` (`DATABASE_URL` → Postgres in schema `app` with psycopg and a pool of at most 4 that waits up to 120 s; unset → `.local/app.db`), `now()`, and `insert_if_absent(db, table, rows)`, the one way to insert if absent on either dialect | — |
-| `places.py` | The one `place` SQL expression, written once. `queue()` is the select for set A's claims, excluding copies, with each claim's place. Brief 1b's dispatch reuses it | `database` |
-| `context_files.py` | Where `context/` is, the plans read from `context/plans.yaml`, and the claims manual's version read from `context/claims_manual.md`'s front matter, each read once | — |
-| `payout.py` | Phase 1's payout rules, moved here: `Line`, `Benefit`, `work_out_payout(policy, benefit, lines, paid_by_others, approval_limit)`. Phase 1's `APPROVAL_LIMIT` constant is gone | `context_files` |
-| `money.py` | `cents()` (round to the cent) and `dollars()` (`$1,250.00`) | — |
+| `database.py` | The one `MetaData`, every table (states as checked enums, times read back in UTC), `engine()` (`DATABASE_URL` → Postgres in schema `app` with psycopg and a pool of at most 4 that waits up to 120 s; unset → `.local/app.db`, with SQLAlchemy's pysqlite SAVEPOINT recipe), `now()`, and `insert_if_absent(db, table, rows, key)`, the one way to insert if absent on either dialect | `enums` |
+| `places.py` | `in_queue` (set A's claims, never copies), the one `place` SQL expression, `queue()` and `place_of()`. Brief 1b's dispatch reuses them | `database`, `enums` |
+| `context_files.py` | Where `context/` is, the plans read from `context/plans.yaml`, and the claims manual's version from `context/claims_manual.md`'s front matter, each read once | — |
+| `money.py` | `cents()` (to the cent, halves up), `dollars()` (`$1,250.00`), and `Dollars`, the input type rounded to the cent | — |
+| `payout.py` | Phase 1's payout rules, moved here: `Line`, `Benefit`, `Calculation`, `work_out_payout(policy, benefit, lines, paid_by_others, approval_limit)`. Phase 1's `APPROVAL_LIMIT` constant is gone | `context_files`, `money` |
 | `settings.py` | `APPROVAL_LIMIT` (the setting's name, written once) and `approval_limit(db)`: the latest `setting_changes` row for that name | `database` |
-| `labeled_sets.py` | Phase 1's `load_all` and `split_ab(seed=42)`, moved out of `src/agent/data.py` (which brief 2 replaces), plus the security set from `data/security/` | — |
-| `seed.py` | `seed(engine)`, insert-if-absent by natural id, and `reset(engine)`. `starting_approval_limit()` reads `data/company.json` | `database`, `labeled_sets` |
-| `cli.py` | `insureco` with `seed` and `reset --confirm <env>` (argparse) | `seed`, `database` |
-| `models.py` | The Pydantic request and response models: claim, policy, earlier claim, Calculation, Decision, Payment, attempt, step, and the bodies | `payout` |
-| `errors.py` | The app's errors, each status code written once: 404 not found, 409 conflict, 422 falls short, 403 refused | — |
+| `labeled_sets.py` | Phase 1's `load_all` and `split_ab(seed=42)`, moved out of `src/agent/data.py` (which brief 2 replaces), the security set from `data/security/`, and `read_json` for `data/` | — |
+| `seed.py` | `seed(engine)`, insert-if-absent by natural id, and `reset(engine)`. `starting_approval_limit()` reads `data/company.json` | `database`, `enums`, `labeled_sets`, `settings` |
+| `cli.py` | `insureco` with `seed` and `reset --confirm <env>` (argparse) | `database`, `seed` |
+| `models.py` | The Pydantic request and response models: claim, policy, earlier claim, Decision, Payment, `PaidClaim`, attempt, step, and the bodies | `enums`, `money`, `payout` |
+| `errors.py` | The app's errors, each status code written once (404 not found, 409 conflict, 422 falls short), and the handler that answers FastAPI's own validation errors in plain sentences | — |
 | `dependencies.py` | `Database`: one transaction per request, committed before the response is sent | `database` |
-| `reads.py` | What the agent reads: `find_claim` (404), the claim with its Decision and Payment, the policy record, and the history | `database`, `models`, `errors` |
-| `calculations.py` | Keeping a Calculation against its attempt, and finding the attempt's latest | `database`, `payout` |
-| `attempts.py` | `open_attempt(db, claim)` (raises a 409), starting or resuming, closing, and adding a model call to the attempt's totals. Every change is a conditional update on `state = 'unclosed'` | `database`, `places`, `reads`, `models`, `errors` |
-| `records.py` | The section 14 checks, each a 422 whose message names section 14 and what's missing (as Undercover's `records.py`) | `models`, `money` |
-| `decisions.py` | Recording a Decision (with its pending Payment for an approval), and paying: the pending → paid or held conditional updates | `attempts`, `calculations`, `records`, `settings`, `context_files` |
-| `steps.py` | Recording a step, ignoring an id it already has | `database`, `attempts` |
-| `agent_key.py` | The router's `X-API-Key` guard: accepts `AGENT_DIRECT_KEY` or `AGENT_GATEWAY_KEY`, compared in constant time, read from the environment on each request with no database read, and logs which key was used | — |
-| `agent_routes.py` | The `/agent` `APIRouter`, guarded by `agent_key`: the six tool operations, the four harness operations and `GET /agent/openapi.json`. Each route is thin and calls the modules above | most of the above |
+| `reads.py` | What the agent reads: `find_claim` (404), the claim with its Decision and Payment, the policy record, and the history | `database`, `enums`, `errors`, `models`, `places` |
+| `calculations.py` | Working out a Calculation for the claim's policy, keeping it against its attempt, and finding the attempt's latest | `database`, `models`, `payout`, `reads`, `settings` |
+| `attempts.py` | `open_attempt(db, claim)` (raises a 409), starting or resuming, failing, closing, and adding a model call to the attempt's totals. Every change is a conditional update on `state = 'unclosed'` | `database`, `enums`, `errors`, `models`, `places`, `reads` |
+| `records.py` | The section 14 checks, each a 422 whose message names section 14 and what's missing (as Undercover's `records.py`) | `enums`, `errors`, `models`, `money` |
+| `decisions.py` | Recording a Decision (with its pending Payment for an approval), and paying: the pending → paid or held conditional updates | `attempts`, `calculations`, `context_files`, `database`, `errors`, `money`, `reads`, `records`, `settings` |
+| `steps.py` | Recording a step on the latest unclosed or decided attempt, locked while it is numbered, ignoring an id it already has | `attempts`, `database`, `enums`, `errors`, `models`, `reads` |
+| `agent_key.py` | The router's `X-API-Key` guard: accepts `AGENT_DIRECT_KEY` or `AGENT_GATEWAY_KEY`, compared with both in constant time, read from the environment on each request with no database read, and logs the request and which key it used | — |
 | `gateway_openapi.py` | `OPERATIONS` (the six operationIds) and `gateway_openapi(app, server_url)`: an allow-listed `get_openapi` with the security schemes removed and `servers` set. Brief 5 calls it at synth | — |
 | `api_rules.py` | Undercover's `rule_breaks(schema)`, unchanged | — |
-| `main.py` | The `FastAPI` app, including the `/agent` router. There's no lifespan, so it never seeds itself | `agent_routes` |
+| `agent_routes.py` | The `/agent` `APIRouter`, guarded by `agent_key`: the six tool operations, the three harness operations beside `start_claim`, and `GET /agent/openapi.json`. Each route is thin and calls the modules above | most of the above |
+| `main.py` | The `FastAPI` app with logging at INFO, the validation-error handler and the `/agent` router. There's no lifespan, so it never seeds itself | `agent_routes`, `errors` |
 
 Dependencies only point down the table, and no module imports `agent` or `evals`. Phase 1 imports `backend.payout` and `backend.labeled_sets` until brief 2 retires it.
 
@@ -141,7 +141,7 @@ Dependencies only point down the table, and no module imports `agent` or `evals`
 - [x] The served file has exactly the six operations, each with an operationId and a one-line description, `rule_breaks` returns `[]`, it has no security schemes or header parameters, `servers` is the given URL, and `pay_claim`'s body requires `amount`
 - [x] `rule_breaks` over the app's whole `/agent` schema (harness operations included) returns `[]`
 - [x] `GET /agent/openapi.json` with no key gets a 401
-- [ ] The whole-branch review is done and fixed, and `make check` is green
+- [x] The whole-branch review is done and fixed, and `make check` is green
 
 **Live check:** none. The brief makes this slice tests only.
 

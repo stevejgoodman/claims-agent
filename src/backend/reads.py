@@ -7,13 +7,13 @@ from backend.database import (
     claims,
     decisions,
     earlier_claims,
-    labeled_set_claims,
     payments,
     policies,
 )
-from backend.enums import DecisionKind, LabeledSet, PaymentState
+from backend.enums import DecisionKind, PaymentState
 from backend.errors import not_found
 from backend.models import Claim, Decision, EarlierClaim, Payment
+from backend.places import in_queue
 
 OUTCOMES = {
     DecisionKind.APPROVE: "approved",
@@ -76,13 +76,11 @@ def queue_decisions(db: Connection, claim: RowMapping) -> list[EarlierClaim]:
     query = (
         select(claims, decisions.c.decision, payments.c.amount, payments.c.state)
         .join(decisions, decisions.c.claim_id == claims.c.claim_id)
-        .join(labeled_set_claims, labeled_set_claims.c.claim_id == claims.c.claim_id)
         .outerjoin(payments, payments.c.claim_id == claims.c.claim_id)
         .where(
             claims.c.customer_id == claim["customer_id"],
             claims.c.claim_id != claim["claim_id"],
-            claims.c.source_claim_id.is_(None),
-            labeled_set_claims.c.labeled_set == LabeledSet.A,
+            in_queue,
         )
     )
     return [

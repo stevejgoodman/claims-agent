@@ -156,7 +156,12 @@ def test_a_step_needs_every_field(client, start):
     start(CLAIM)
     body = step("ckpt-1:0")
     del body["error"]
-    assert post_step(client, body).status_code == 422
+    body["kind"] = "nap"
+    response = post_step(client, body)
+    assert response.status_code == 422
+    detail = response.json()["detail"]
+    assert detail.startswith("kind: Input should be 'security_check'")
+    assert detail.endswith("error is required.")
 
 
 def test_a_step_takes_the_number_after_one_recorded_first(client, seeded, start):

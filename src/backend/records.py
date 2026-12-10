@@ -11,7 +11,7 @@ from sqlalchemy import RowMapping
 from backend.enums import DecisionKind
 from backend.errors import falls_short
 from backend.models import DecisionRequest
-from backend.money import cents, dollars
+from backend.money import dollars
 
 SECTION_14 = "Claims manual section 14: {missing}."
 NO_REASON = "a decision record needs a reason in plain language"
@@ -51,7 +51,7 @@ def check_calculation(payout: float, calculation: RowMapping | None) -> RowMappi
     """Return an approval's Calculation, refusing one with none or another total."""
     if calculation is None:
         raise short_of_section_14(NO_CALCULATION)
-    if cents(payout) != calculation["total"]:
+    if payout != calculation["total"]:
         total = dollars(calculation["total"])
         raise short_of_section_14(NOT_THE_CALCULATION.format(total=total))
     return calculation

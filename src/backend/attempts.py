@@ -8,11 +8,11 @@ retry or a race can't close it twice.
 from sqlalchemy import Connection, RowMapping, exists, func, insert, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
-from backend.database import attempts, claims, labeled_set_claims, now
-from backend.enums import AttemptState, LabeledSet, Place
+from backend.database import attempts, claims, now
+from backend.enums import AttemptState, Place
 from backend.errors import conflict
 from backend.models import Attempt, ModelCallRequest, StartRequest
-from backend.places import place_of
+from backend.places import in_queue, place_of
 from backend.reads import find_claim
 
 ALREADY_DECIDED = "Claim {claim_id} has already been decided."
@@ -66,14 +66,10 @@ def open_attempt(db: Connection, claim: RowMapping) -> RowMapping:
 
 def is_workable(db: Connection, claim_id: str) -> bool:
     """Whether a claim is in the queue or is an evaluation copy."""
-    in_set_a = exists().where(
-        labeled_set_claims.c.claim_id == claims.c.claim_id,
-        labeled_set_claims.c.labeled_set == LabeledSet.A,
-    )
     query = select(
         exists().where(
             claims.c.claim_id == claim_id,
-            or_(claims.c.source_claim_id.is_not(None), in_set_a),
+            or_(claims.c.source_claim_id.is_not(None), in_queue),
         )
     )
     return db.execute(query).scalar_one()
@@ -136,14 +132,13 @@ def start(db: Connection, claim_id: str, request: StartRequest) -> RowMapping:
 
 def close(
     db: Connection, attempt_id: int, state: AttemptState, error: str | None
-) -> bool:
-    """Close an unclosed attempt as decided or failed; return whether it closed."""
-    statement = (
+) -> None:
+    """Close an unclosed attempt as decided or failed."""
+    db.execute(
         update(attempts)
         .where(attempts.c.id == attempt_id, attempts.c.state == AttemptState.UNCLOSED)
         .values(state=state, error=error, ended_at=now())
     )
-    return db.execute(statement).rowcount == 1
 
 
 def add_model_call(db: Connection, attempt_id: int, call: ModelCallRequest) -> None:

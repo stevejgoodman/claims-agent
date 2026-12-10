@@ -309,11 +309,13 @@ def test_payout_needs_every_input(client, queued, start):
         json={"benefit": "trip_delay", "lines": [line], "paid_by_others": 0},
     )
     assert response.status_code == 422
+    assert response.json()["detail"] == "lines.0.nights is required."
     missing = client.post(
         f"/agent/claims/{queued}/payout",
         json={"benefit": "trip_delay", "lines": [hotel(100.0)]},
     )
     assert missing.status_code == 422
+    assert missing.json()["detail"] == "paid_by_others is required."
 
 
 def test_payout_needs_an_open_attempt(client, queued):

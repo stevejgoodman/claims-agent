@@ -9,6 +9,7 @@ from datetime import date, datetime
 from pydantic import BaseModel, Field
 
 from backend.enums import AttemptState, DecisionKind, PaymentState, StepKind
+from backend.money import Dollars
 from backend.payout import Benefit, CalculationLine, Line
 
 
@@ -121,7 +122,7 @@ class PayoutRequest(BaseModel):
             "any excluded ones left out"
         )
     )
-    paid_by_others: float = Field(
+    paid_by_others: Dollars = Field(
         ge=0,
         description=(
             "Anything a carrier, hotel or other party has paid or refunded for the "
@@ -134,7 +135,7 @@ class DecisionRequest(BaseModel):
     """A Decision to record on a claim."""
 
     decision: DecisionKind = Field(description="approve, decline or refer")
-    payout: float = Field(
+    payout: Dollars = Field(
         description=(
             "For an approval, the total of this attempt's latest Calculation; "
             "otherwise 0"
@@ -148,7 +149,7 @@ class DecisionRequest(BaseModel):
 class PaymentRequest(BaseModel):
     """A payment on an approved claim."""
 
-    amount: float = Field(description="The amount to pay, in US dollars")
+    amount: Dollars = Field(description="The amount to pay, in US dollars")
 
 
 class StartRequest(BaseModel):

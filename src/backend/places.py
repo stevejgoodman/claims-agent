@@ -7,7 +7,7 @@ attempts is waiting. A claim has at most one unclosed attempt, and a new one sta
 only when none is unclosed, so an unclosed attempt is always the latest.
 """
 
-from sqlalchemy import Connection, Select, case, exists, func, select
+from sqlalchemy import Connection, Select, and_, case, exists, func, select
 
 from backend.database import attempts, claims, decisions, labeled_set_claims, payments
 from backend.enums import AttemptState, LabeledSet, PaymentState, Place
@@ -41,15 +41,21 @@ place = case(
 ).label("place")
 
 
+# A claim is in the queue when it is one of set A's, never an evaluation copy
+in_queue = and_(
+    exists().where(
+        labeled_set_claims.c.claim_id == claims.c.claim_id,
+        labeled_set_claims.c.labeled_set == LabeledSet.A,
+    ),
+    claims.c.source_claim_id.is_(None),
+)
+
+
 def queue() -> Select:
-    """Set A's claims, never evaluation copies, oldest submitted first, with places."""
+    """The queue's claims, oldest submitted first, with their places."""
     return (
         select(claims.c.claim_id, claims.c.submitted_on, place)
-        .join(labeled_set_claims, labeled_set_claims.c.claim_id == claims.c.claim_id)
-        .where(
-            labeled_set_claims.c.labeled_set == LabeledSet.A,
-            claims.c.source_claim_id.is_(None),
-        )
+        .where(in_queue)
         .order_by(claims.c.submitted_on, claims.c.claim_id)
     )
 

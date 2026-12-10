@@ -235,3 +235,17 @@ def test_only_one_settle_moves_a_pending_payment(client, seeded, worked):
         assert settle(db, CLAIM, PaymentState.HELD) is False
         state = db.execute(select(payments.c.state)).scalar_one()
     assert state == PaymentState.PAID
+
+
+def test_a_payout_under_a_cent_is_rounded_before_section_14(client, start):
+    # Others paid it all, so the Calculation's total is $0.00
+    start(CLAIM)
+    client.post(
+        f"/agent/claims/{CLAIM}/payout",
+        json={"benefit": "trip_delay", "lines": [expense(50.0)], "paid_by_others": 60},
+    )
+    response = record(client, decision(payout=0.004))
+    assert response.status_code == 422
+    assert response.json()["detail"] == (
+        "Claims manual section 14: an approval needs a payout above zero."
+    )

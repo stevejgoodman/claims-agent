@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Request
 
 from backend import attempts, decisions, steps
 from backend.agent_key import the_agent
-from backend.calculations import keep_calculation
+from backend.calculations import calculate
 from backend.dependencies import Database
 from backend.gateway_openapi import gateway_openapi
 from backend.models import (
@@ -26,9 +26,8 @@ from backend.models import (
     Step,
     StepRequest,
 )
-from backend.payout import Calculation, work_out_payout
+from backend.payout import Calculation
 from backend.reads import claim_history, claim_view, find_claim, policy_record
-from backend.settings import approval_limit
 
 router = APIRouter(prefix="/agent", dependencies=[Depends(the_agent)])
 
@@ -64,16 +63,7 @@ def calculate_payout(
     """Work out an approval's payout with InsureCo's payout rules, for this attempt."""
     claim = find_claim(db, claim_id)
     attempt = attempts.open_attempt(db, claim)
-    policy = policy_record(db, claim["policy_id"])
-    calculation = work_out_payout(
-        policy,
-        request.benefit,
-        request.lines,
-        request.paid_by_others,
-        approval_limit(db),
-    )
-    keep_calculation(db, attempt, calculation)
-    return calculation
+    return calculate(db, claim, attempt, request)
 
 
 @router.post("/claims/{claim_id}/decision", operation_id="record_decision")
