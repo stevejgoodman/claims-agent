@@ -17,6 +17,7 @@ from agent.dispatcher import RETRY, work_run
 from agent.harness import Harness, Models
 from agent.models import chat_model
 from agent.persistence import Persistence
+from agent.tracing import flush_traces
 
 log = logging.getLogger(__name__)
 
@@ -97,6 +98,7 @@ class Worker:
         try:
             self.app.stop_runs()
         finally:
+            flush_traces()
             leave(code)
 
     def stop_on_signals(self, leave: Callable[[int], None] = os._exit) -> None:

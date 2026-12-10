@@ -61,3 +61,10 @@ def model_call() -> Generator[ModelCall]:
     """Wrap one model call in a span."""
     with tracer().start_as_current_span("insureco.model_call") as span:
         yield ModelCall(span)
+
+
+def flush_traces() -> None:
+    """Send the spans still waiting, as the worker exits."""
+    flush = getattr(trace.get_tracer_provider(), "force_flush", None)
+    if flush is not None:
+        flush()
