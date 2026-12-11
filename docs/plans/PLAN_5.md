@@ -133,9 +133,9 @@ The credential provider, the Gateway, its three targets, the log and trace deliv
 
 `insureco/deployed.py`, `environments.py`, `names.py`, then `infra/README.md` (the Gateway's pieces, the OpenAI secret to fill by hand, `reservedConcurrency=off`), `docs/STATUS.md` (brief 5 and how to work on each route), and the briefs' README's settings table if it differs from what was built.
 
-- [ ] pytest, with a fake `Secrets` and `Deployed`: `env pull --env dev` adds `GATEWAY_URL`, `COGNITO_CLIENT_ID`, `COGNITO_CLIENT_SECRET` and `COGNITO_TOKEN_URL` beside 4b's three, leaving other lines alone. `env clear` removes all seven and restores the local key. A missing output names it and leaves `.env` untouched.
-- [ ] A reviewer subagent reads the docs against the code and finds no command or name that differs.
-- [ ] `make check` is green.
+- [x] pytest, with a fake `Secrets` and `Deployed`: `env pull --env dev` adds `GATEWAY_URL`, `COGNITO_CLIENT_ID`, `COGNITO_CLIENT_SECRET` and `COGNITO_TOKEN_URL` beside 4b's three, leaving other lines alone. `env clear` removes all seven and restores the local key. A missing output names it and leaves `.env` untouched.
+- [x] A reviewer subagent reads the docs against the code and finds no command or name that differs.
+- [x] `make check` is green.
 
 ### Phase 6: Live check
 
