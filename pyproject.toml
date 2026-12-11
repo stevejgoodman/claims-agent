@@ -48,11 +48,10 @@ infra = [
     "constructs>=10.4.0",
 ]
 memory = [
+    "boto3>=1.35.0",
     "langchain-openai>=1.6.2",
-    "langgraph>=1.2.18",
     "langgraph-checkpoint-postgres>=3.1.2",
-    "langgraph-checkpoint-sqlite>=3.0.0",
-    "sqlite-vec>=0.1.9",
+    "psycopg[binary]>=3.3.6",
 ]
 server = [
     "argon2-cffi>=25.1.0",
@@ -86,8 +85,11 @@ max-complexity = 10
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "infra"]
-addopts = "--import-mode=importlib -m 'not eval'"
-markers = ["eval: live LLM evals that cost money; run with pytest -m eval"]
+addopts = "--import-mode=importlib -m 'not eval and not aurora'"
+markers = [
+    "eval: live LLM evals that cost money; run with pytest -m eval",
+    "aurora: reads the deployed Aurora; run with pytest -m aurora",
+]
 
 [tool.coverage.run]
 source = ["src"]

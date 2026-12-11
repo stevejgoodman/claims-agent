@@ -1279,11 +1279,10 @@ infra = [
     { name = "constructs" },
 ]
 memory = [
+    { name = "boto3" },
     { name = "langchain-openai" },
-    { name = "langgraph" },
     { name = "langgraph-checkpoint-postgres" },
-    { name = "langgraph-checkpoint-sqlite" },
-    { name = "sqlite-vec" },
+    { name = "psycopg", extra = ["binary"] },
 ]
 server = [
     { name = "argon2-cffi" },
@@ -1334,11 +1333,10 @@ infra = [
     { name = "constructs", specifier = ">=10.4.0" },
 ]
 memory = [
+    { name = "boto3", specifier = ">=1.35.0" },
     { name = "langchain-openai", specifier = ">=1.6.2" },
-    { name = "langgraph", specifier = ">=1.2.18" },
     { name = "langgraph-checkpoint-postgres", specifier = ">=3.1.2" },
-    { name = "langgraph-checkpoint-sqlite", specifier = ">=3.0.0" },
-    { name = "sqlite-vec", specifier = ">=0.1.9" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.6" },
 ]
 server = [
     { name = "argon2-cffi", specifier = ">=25.1.0" },

@@ -14,7 +14,7 @@ from langgraph.graph import StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.store.base import BaseStore
 from langgraph.types import Command
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field
 
 from agent.app import App, AppError
 from agent.json_text import as_json
@@ -22,8 +22,8 @@ from agent.routes import Route, Target
 from agent.steps import Step, StepRecorder
 from agent.tracing import step_span
 from context_layer.files import DocumentName, PlanName, RecordName, Refused
+from insureco.lambda_target import Query
 
-Query = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Benefit = Literal[
     "trip_cancellation",
     "trip_interruption",

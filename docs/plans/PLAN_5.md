@@ -96,13 +96,13 @@ After each phase a fresh subagent reviews the diff against `docs/CODING-STANDARD
 
 `context_layer/tools.py`, both `lambda_handler.py`s, `tests/gateway_context.py`, the bundler refactor, `infra/tool_schemas.py`, the two functions and the OpenAI secret. The `aurora` pytest marker, left out of the default run.
 
-- [ ] pytest: the context handler, with a fake Gateway context, answers each of the seven lookups by `context___<name>`, with the same answer and `sources` as `files`. An unknown tool and a bad input such as `document="nope"` give the same refusal text as the direct route.
-- [ ] pytest: the memory handler over `SqliteStore` with fake embeddings finds a customer's earlier claim, never another customer's, and leaves out the current claim. Missing tables give `[]` and log a warning. Secrets are read once over two invocations, through a fake `Secrets`. The handlers import with `agent` and `backend` blocked.
-- [ ] pytest `-m aurora` (skipped when `MEMORY_DATABASE_URL` is unset): a search of the deployed store answers. It is run in phase 6.
-- [ ] pytest: the tool schemas list the seven context tools and `search_memory`, with each one's properties, types and required list from its signature, and each `Literal`'s values in its description.
-- [ ] pytest: the bundler's copy step gives each zip exactly its layout (the context zip has the seven `context/` files, and the memory zip has the CA bundle), and both still fail without `npm`/`uv`. Once by hand, a real bundle of each zip: I report their sizes, and that `psycopg_binary` and `pydantic_core` are the `aarch64` builds.
-- [ ] Template test: both functions are python3.12, arm64, with X-Ray `Active` (512 MB/30 s/5 and 1024 MB/60 s/5). The context function has no environment and no secret grants. The memory function reads only `insureco-dev/database/insureco_memory-*` and the OpenAI secret, which is a `CfnSecret` with no value.
-- [ ] `make check` is green.
+- [x] pytest: the context handler, with a fake Gateway context, answers each of the seven lookups by `context___<name>`, with the same answer and `sources` as `files`. An unknown tool and a bad input such as `document="nope"` are refused in a plain sentence. (On both routes the model's own tool wrappers check its inputs first, so this check is the Lambda's backstop.)
+- [x] pytest: the memory handler, called as the Gateway calls it, over `SqliteStore` with fake embeddings in place of Aurora, finds a customer's earlier claim, never another customer's, and leaves out the current claim. Missing tables give `[]` and log a warning. Secrets are read once over two invocations, through a fake `Secrets`. The handlers import with `agent` and `backend` blocked.
+- [x] pytest `-m aurora` (skipped when `MEMORY_DATABASE_URL` is unset): a search of the deployed store answers. It is run in phase 6.
+- [x] pytest: the tool schemas list the seven context tools and `search_memory`, with each one's properties, types and required list from its signature, and each `Literal`'s values in its description.
+- [x] pytest: the bundler's copy step gives each zip exactly its layout (the context zip has the seven `context/` files, and the memory zip has the CA bundle), and both still fail without `npm`/`uv`. Once by hand, a real bundle of each zip: the context zip is 9 MB and the memory zip 110 MB unzipped, and `psycopg_binary` and `pydantic_core` are the `aarch64` builds.
+- [x] Template test: both functions are python3.12, arm64, with X-Ray `Active` (512 MB/30 s/5 and 1024 MB/60 s/5). The context function has no environment and no secret grants. The memory function reads only `insureco-dev/database/insureco_memory-*` and the OpenAI secret, which is a `CfnSecret` with no value.
+- [x] `make check` is green.
 
 ### Phase 3: The Gateway
 

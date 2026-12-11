@@ -13,6 +13,8 @@ USER_POOL_OUTPUT = "CognitoUserPoolId"
 CLIENT_ID_OUTPUT = "CognitoClientId"
 TOKEN_URL_OUTPUT = "CognitoTokenUrl"  # noqa: S105 (an output's name)
 DATA_STACK, APP_STACK = "data", "app"
+# How the Gateway names a target's tools: `context___lookup_term`.
+TOOL_SEPARATOR = "___"
 
 
 def stack_name(env_name: str, part: str) -> str:
@@ -28,3 +30,14 @@ def database_secret(env_name: str, role: str) -> str:
 def agent_key_secret(env_name: str, route: str) -> str:
     """The secret holding the agent key for a route, which the app stack generates."""
     return f"{PROJECT}-{env_name}/agent-key/{route}"
+
+
+def openai_key_secret(env_name: str) -> str:
+    """The secret holding the OpenAI key for memory's embeddings, put in by hand."""
+    return f"{PROJECT}-{env_name}/openai-key"
+
+
+def operation_of(tool: str) -> str:
+    """The operation a Gateway tool's name calls: `lookup_term` for
+    `context___lookup_term`."""
+    return tool.partition(TOOL_SEPARATOR)[2]

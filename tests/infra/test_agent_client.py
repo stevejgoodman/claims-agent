@@ -3,26 +3,12 @@
 from pathlib import Path
 from typing import Any
 
-import aws_cdk as cdk
-from app import BUNDLING_STACKS
-from app_stack import InsurecoApp
 from aws_cdk.assertions import Template
 
 from insureco.names import CLIENT_ID_OUTPUT, TOKEN_URL_OUTPUT, USER_POOL_OUTPUT
+from tests.infra.dev_app import template
 
 PRE_TOKEN = Path(__file__).parents[2] / "infra" / "pre_token.py"
-
-
-def template() -> Template:
-    app = cdk.App(context={BUNDLING_STACKS: []})
-    stack = InsurecoApp(
-        app,
-        "InsurecoDevApp",
-        stack_name="insureco-dev-app",
-        env=cdk.Environment(account="111111111111", region="us-east-1"),
-        env_name="dev",
-    )
-    return Template.from_stack(stack)
 
 
 def one(found: Template, kind: str) -> tuple[str, dict[str, Any]]:

@@ -7,7 +7,7 @@ from typing import Any, Protocol, runtime_checkable
 from langgraph.store.base import BaseStore
 
 from agent.app import App
-from context_layer import files
+from context_layer.tools import LOOKUPS
 from memory_store import store as memory
 
 
@@ -48,6 +48,6 @@ class Direct:
         if target == Target.APP:
             return self.app.call(operation, inputs)
         if target == Target.CONTEXT:
-            return getattr(files, operation)(**inputs).model_dump(mode="json")
+            return LOOKUPS[operation](**inputs).model_dump(mode="json")
         found = memory.search(self.store, **inputs)  # ty: ignore[invalid-argument-type]
         return [each.model_dump() for each in found]

@@ -1,26 +1,35 @@
 """The Gateway's pieces in ``insureco-<env>-app``: the agent's Cognito client, which
-mints a token per attempt carrying its claim and customer (ADR 0002)."""
+mints a token per attempt carrying its claim and customer (ADR 0002), and the
+context and memory functions the Gateway invokes as its Lambda targets."""
 
 from pathlib import Path
 from typing import cast
 
 import aws_cdk as cdk
-from app_bundle import RUNTIME
 from aws_cdk import aws_cognito as cognito
 from aws_cdk import aws_lambda as lambda_
+from aws_cdk import aws_secretsmanager as secretsmanager
+from bundle import CONTEXT_ZIP, MEMORY_ZIP, PYTHONPATH, RUNTIME, Bundle, lambda_code
 from constructs import Construct
 from log_groups import week_of_logs
 
 from insureco.names import (
     CLIENT_ID_OUTPUT,
+    ENV_VARIABLE,
+    MEMORY,
     PROJECT,
     TOKEN_URL_OUTPUT,
     USER_POOL_OUTPUT,
+    database_secret,
+    openai_key_secret,
 )
 
 PRE_TOKEN = Path(__file__).with_name("pre_token.py")
 TOKEN_LIFETIME = cdk.Duration.minutes(60)
 SCOPE = "agent"
+TARGET_CONCURRENCY = 5
+CONTEXT_MEMORY_MB, CONTEXT_TIMEOUT = 512, cdk.Duration.seconds(30)
+MEMORY_MEMORY_MB, MEMORY_TIMEOUT = 1024, cdk.Duration.seconds(60)
 # A client-credentials client has no sign-in flow; refresh is the least Cognito takes.
 AUTH_FLOWS = ["ALLOW_REFRESH_TOKEN_AUTH"]
 
@@ -88,3 +97,60 @@ class AgentClient(Construct):
         cdk.CfnOutput(
             stack, TOKEN_URL_OUTPUT, value=f"{domain.base_url()}/oauth2/token"
         )
+
+
+class LambdaTargets(Construct):
+    """The context layer's function, which needs nothing but its own files, and
+    memory's, which reads its database URL and the OpenAI key, each from a secret.
+    The OpenAI key's secret is made empty, to be put in by hand."""
+
+    def __init__(
+        self,
+        scope: Construct,
+        construct_id: str,
+        *,
+        env_name: str,
+        reserve_concurrency: bool,
+    ) -> None:
+        super().__init__(scope, construct_id)
+        reserved = TARGET_CONCURRENCY if reserve_concurrency else None
+        self.context = lambda_.Function(
+            self,
+            "Context",
+            runtime=RUNTIME,
+            architecture=lambda_.Architecture.ARM_64,
+            code=lambda_code(Bundle(CONTEXT_ZIP)),
+            handler="context_layer.lambda_handler.handler",
+            memory_size=CONTEXT_MEMORY_MB,
+            timeout=CONTEXT_TIMEOUT,
+            reserved_concurrent_executions=reserved,
+            tracing=lambda_.Tracing.ACTIVE,
+            environment={"PYTHONPATH": PYTHONPATH},
+            log_group=week_of_logs(self, "ContextLogs"),
+        )
+        self.memory = lambda_.Function(
+            self,
+            "Memory",
+            runtime=RUNTIME,
+            architecture=lambda_.Architecture.ARM_64,
+            code=lambda_code(Bundle(MEMORY_ZIP)),
+            handler="memory_store.lambda_handler.handler",
+            memory_size=MEMORY_MEMORY_MB,
+            timeout=MEMORY_TIMEOUT,
+            reserved_concurrent_executions=reserved,
+            tracing=lambda_.Tracing.ACTIVE,
+            environment={ENV_VARIABLE: env_name, "PYTHONPATH": PYTHONPATH},
+            log_group=week_of_logs(self, "MemoryLogs"),
+        )
+        openai_key = secretsmanager.CfnSecret(
+            self,
+            "OpenAiKey",
+            name=openai_key_secret(env_name),
+            description="The OpenAI key for memory's embeddings, put in by hand",
+        )
+        secretsmanager.Secret.from_secret_complete_arn(
+            self, "OpenAiKeyRead", openai_key.ref
+        ).grant_read(self.memory)
+        secretsmanager.Secret.from_secret_name_v2(
+            self, "MemoryDatabaseUrl", database_secret(env_name, MEMORY)
+        ).grant_read(self.memory)

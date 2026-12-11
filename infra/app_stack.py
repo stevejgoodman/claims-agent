@@ -1,5 +1,5 @@
 """``insureco-<env>-app``: the app on Lambda behind a public Function URL, and the
-agent's Cognito client.
+agent's Cognito client and the Gateway's Lambda targets.
 
 The Function URL has no auth: the app's own guards are the only gate (ADR 0008).
 The app reads the data stack's ``insureco_app`` secret by name, and two agent
@@ -7,11 +7,11 @@ keys this stack generates.
 """
 
 import aws_cdk as cdk
-from app_bundle import RUNTIME, app_code
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_secretsmanager as secretsmanager
+from bundle import APP_ZIP, PYTHONPATH, RUNTIME, Bundle, lambda_code
 from constructs import Construct
-from gateway import AgentClient
+from gateway import AgentClient, LambdaTargets
 from log_groups import week_of_logs
 
 from insureco.names import (
@@ -24,8 +24,6 @@ from insureco.names import (
 )
 
 HANDLER = "backend.lambda_handler.handler"
-# The app's packages sit under src/ in the zip; /var/runtime is Lambda's default.
-PYTHONPATH = "/var/task/src:/var/runtime"
 MEMORY_MB = 1024
 TIMEOUT = cdk.Duration.seconds(60)
 RESERVED_CONCURRENCY = 10
@@ -49,7 +47,7 @@ class InsurecoApp(cdk.Stack):
             "App",
             runtime=RUNTIME,
             architecture=lambda_.Architecture.ARM_64,
-            code=app_code(),
+            code=lambda_code(Bundle(APP_ZIP)),
             handler=HANDLER,
             memory_size=MEMORY_MB,
             timeout=TIMEOUT,
@@ -79,3 +77,9 @@ class InsurecoApp(cdk.Stack):
         url = function.add_function_url(auth_type=lambda_.FunctionUrlAuthType.NONE)
         cdk.CfnOutput(self, APP_URL_OUTPUT, value=url.url)
         AgentClient(self, "AgentClient", env_name=env_name)
+        LambdaTargets(
+            self,
+            "LambdaTargets",
+            env_name=env_name,
+            reserve_concurrency=reserve_concurrency,
+        )

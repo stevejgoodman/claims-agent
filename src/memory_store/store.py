@@ -8,7 +8,6 @@ from typing import Any
 from langchain_core.embeddings import Embeddings
 from langgraph.store.base import BaseStore
 from langgraph.store.postgres import PostgresStore
-from langgraph.store.sqlite import SqliteStore
 from psycopg_pool import ConnectionPool
 
 from memory_store.settings import (
@@ -44,6 +43,8 @@ def open_store(
     if pool is not None:
         store = PostgresStore(pool, index=config)  # ty: ignore[invalid-argument-type]
     else:
+        from langgraph.store.sqlite import SqliteStore  # noqa: PLC0415 (not on Lambda)
+
         sqlite_file.parent.mkdir(parents=True, exist_ok=True)
         connection = sqlite3.connect(
             sqlite_file, check_same_thread=False, isolation_level=None
