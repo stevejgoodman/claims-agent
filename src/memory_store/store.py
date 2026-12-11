@@ -67,5 +67,8 @@ def search(
 ) -> list[Recalled]:
     """Search one customer's memory for what bears on a claim of theirs, leaving
     out that claim's own save."""
-    found = store.search(namespace(customer_id), query=query, limit=RESULTS + 1)
+    # No TTL refresh: that's an UPDATE, and insureco_memory may only read.
+    found = store.search(
+        namespace(customer_id), query=query, limit=RESULTS + 1, refresh_ttl=False
+    )
     return [Recalled(**item.value) for item in found if item.key != claim_id][:RESULTS]

@@ -50,16 +50,17 @@ If Transaction Search is already on in the account, `cdk import` it into `insure
 
 ## Fill the database
 
-`db-init` runs as the master user, whose password RDS manages in Secrets Manager. Build the URL in your shell and never write it to a file:
+`db-init` runs as the master user, whose password RDS manages in Secrets Manager. Build the URL in your shell, from the repo root, and never write it to a file. The password must be percent-encoded:
 
 ```
-export ADMIN_DATABASE_URL="postgresql://postgres:<password>@<cluster endpoint>:5432/insureco?sslmode=verify-full&sslrootcert=$PWD/certs/global-bundle.pem"
+export ADMIN_DATABASE_URL="postgresql://postgres:<password>@<cluster endpoint>:5432/insureco?sslmode=verify-full&sslrootcert=$PWD/infra/certs/global-bundle.pem"
 uv run --no-env-file insureco db-init
+unset ADMIN_DATABASE_URL
 ```
 
 Run it again after the worker first starts, so `insureco_memory` can read the store tables. `--rotate` gives every role a new password.
 
-Each role's URL holds the absolute path of `certs/global-bundle.pem` on the machine that ran `db-init`. Whoever reads a URL (the Lambda, `insureco env pull`, `--env dev`) points it at the bundle beside its own code with `insureco.connect.with_ca_bundle`.
+Each role's URL holds the absolute path of `infra/certs/global-bundle.pem` on the machine that ran `db-init`. Whoever reads a URL (the Lambda, `insureco env pull`, `--env dev`) points it at the bundle beside its own code with `insureco.connect.with_ca_bundle`.
 
 ## The zips
 
