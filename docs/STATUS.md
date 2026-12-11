@@ -14,9 +14,11 @@ Phase 1's three set B runs, the baseline Phase 2's switch-over gate is measured 
 
 **Phase 2, brief 3** (merged): the handler pages in `dashboard/` (React, Vite, TypeScript), served by the app from `dashboard/dist` after `npm run build`. The pages are sign-in, the queue (with the agent worker's state and Start dispatch), the latest dispatch, the scoreboard (with Start evaluation), each evaluation, each claim in full (Decision with its Calculation, sign-off, the latest attempt's steps, earlier attempts, "Context used") and settings. They poll every 2 s only while a run is requested or running. `make check` now runs the dashboard's ESLint, Prettier, `tsc` and vitest too. `make dev` starts Vite on 5173 beside the app and sets `APP_ORIGINS` to Vite's origin and the app's own.
 
+**Phase 2, brief 4b** (built and live-checked): the app on AWS Lambda. Stack `insureco-dev-app` (in `infra/app_stack.py`): one arm64 python3.12 function (1024 MB, 60 s, reserved concurrency 10, or none with `-c reservedConcurrency=off`, which dev uses because its account's Lambda limit is 10, outside any VPC, logs kept 7 days) behind a Function URL with no auth, and two generated agent key secrets. `backend/lambda_handler.py` wraps the app in Mangum and, on a copy's first request, reads the `insureco_app` URL secret and the two keys into the environment variables the app reads locally. Deployed, the app's engine uses `NullPool`. The zip is built by CDK local bundling with npm and uv, no Docker (`infra/app_bundle.py`), for `aarch64-manylinux_2_28`. Every stack, secret and output name is in `src/insureco/names.py`. `insureco env pull --env dev` writes `CLAIMS_AGENT_API`, `CLAIMS_AGENT_API_KEY` and `AGENT_DATABASE_URL` into `.env`, and `insureco env clear` removes them and sets `CLAIMS_AGENT_API_KEY` back to `.env`'s `AGENT_DIRECT_KEY`, for the local app. `seed`, `set-password` and `reset` take `--env dev` to work on the deployed database (`reset --confirm insureco --env dev`).
+
 ## Next
 
-Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 are merged. Brief 4a (AWS data) is built and deployed to the `AIOps` account (stacks `insureco-account` and `insureco-dev-data`, filled by `insureco db-init`), and brief 4b follows it. The role secrets hold the URLs; run `db-init` again after the worker first starts.
+Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 are merged. Brief 4a (AWS data) is merged and deployed to the `AIOps` account (stacks `insureco-account` and `insureco-dev-data`, filled by `insureco db-init`). Brief 4b (AWS app) is built and deployed as `insureco-dev-app`, and live-checked. The worker and `insureco work`, started together on an empty `agent` schema, both run LangGraph's `setup()` and one fails on a migration key; start one first. Brief 5 should look at this.
 
 | Brief | Slice | State |
 |---|---|---|
@@ -24,8 +26,8 @@ Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 a
 | 1b | The handler-facing app | merged |
 | 2 | The agent worker, direct route | merged |
 | 3 | The handler pages | merged |
-| 4a | AWS data | built and live-checked; awaiting merge |
-| 4b | AWS app | not started |
+| 4a | AWS data | merged |
+| 4b | AWS app | built and live-checked; awaiting merge |
 | 5 | The Gateway route | not started |
 | 6 | The finish line | not started |
 
@@ -37,4 +39,6 @@ Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 a
 - `insureco seed` creates the app's tables and seeds them, insert-if-absent (SQLite in `.local/` unless `DATABASE_URL` is set). `insureco reset --confirm local` drops them. There are no migrations: a database seeded before brief 1b needs a reset and a reseed.
 - Seeded handlers can't sign in until they have a password: `insureco set-password HND-01`, or set `HANDLER_SEED_PASSWORD` (12 characters or more) before `insureco seed` on SQLite. While it is set, every `insureco seed` sets every handler's password to it again, over any set with `set-password`.
 - `insureco db-init [--rotate]` sets up the Aurora cluster's roles, schemas and secrets (`ADMIN_DATABASE_URL` in the shell, AWS credentials). Its Postgres test runs with `TEST_POSTGRES_URL` set to a throwaway pgvector server's superuser URL and is skipped otherwise.
+- `make check` synths the CDK app with `-c bundle=skip`, which builds no zip. A real `cdk synth`, `diff` or `deploy` builds the app's zip and needs `npm` and `uv`; see `infra/README.md` for deploying `InsurecoDevApp`.
+- To work against the deployed app: `insureco seed --env dev` and `insureco set-password HND-xx --env dev` on its database, then `insureco env pull --env dev` and `uv run --env-file .env insureco worker`. `insureco env clear` goes back to all-local.
 - `make dev` starts the app on port 8000 and the agent worker. The worker needs `CLAIMS_AGENT_API_KEY` (the same value as the app's `AGENT_DIRECT_KEY`) and `OPENROUTER_API_KEY`, and `OPENAI_API_KEY` for memory embeddings, in `.env`. Set `AGENT_DIRECT_KEY` and `AGENT_GATEWAY_KEY` to call `/agent` with `X-API-Key`. Handler actions need an `Origin` listed in `APP_ORIGINS` (comma-separated), such as `http://localhost:5173`.

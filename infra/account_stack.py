@@ -12,9 +12,9 @@ from aws_cdk import aws_logs as logs
 from aws_cdk import aws_xray as xray
 from constructs import Construct
 
+from insureco.names import PROJECT, PROJECT_TAG
+
 BUDGET_USD = 20
-TAG_KEY = "project"
-TAG_VALUE = "insureco"
 SPAN_LOG_GROUPS = ("aws/spans", "/aws/application-signals/data")
 
 
@@ -101,7 +101,7 @@ class InsurecoAccount(cdk.Stack):
                 budget_limit=budgets.CfnBudget.SpendProperty(
                     amount=BUDGET_USD, unit="USD"
                 ),
-                cost_filters={"TagKeyValue": [f"user:{TAG_KEY}${TAG_VALUE}"]},
+                cost_filters={"TagKeyValue": [f"user:{PROJECT_TAG}${PROJECT}"]},
             ),
             notifications_with_subscribers=[
                 notification("ACTUAL", 80),

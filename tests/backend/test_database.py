@@ -3,14 +3,15 @@
 from datetime import UTC
 
 import pytest
-from sqlalchemy import insert, inspect, select
+from sqlalchemy import event, insert, inspect, select
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.pool import QueuePool
+from sqlalchemy.pool import NullPool, QueuePool
 from sqlalchemy.schema import CreateIndex, CreateTable
 
 from backend.database import (
     SCHEMA,
+    _connect_to_postgres,
     attempts,
     database_name,
     engine_for,
@@ -93,11 +94,9 @@ def test_a_claim_cannot_have_two_unclosed_attempts(db, add_claim):
         db.execute(insert(attempts).values(number=2, **attempt))
 
 
-def test_the_database_is_named_local_without_a_url(monkeypatch):
-    monkeypatch.delenv("DATABASE_URL", raising=False)
-    assert database_name() == "local"
-    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@host/insureco")
-    assert database_name() == "insureco"
+def test_a_database_is_named_by_its_url_or_local_without_one():
+    assert database_name(None) == "local"
+    assert database_name("postgresql://u:p@host/insureco") == "insureco"
 
 
 def test_times_come_back_in_utc_on_sqlite(db, add_claim):
@@ -145,3 +144,19 @@ def test_insert_if_absent_skips_only_a_known_key(db):
 
 def test_metadata_holds_only_the_apps_tables():
     assert set(metadata.tables) == TABLES
+
+
+def test_the_apps_engine_keeps_a_pool_of_4_locally(monkeypatch):
+    monkeypatch.delenv("AWS_LAMBDA_FUNCTION_NAME", raising=False)
+    engine = engine_for("postgresql://u:p@db.example.com:5432/insureco")
+
+    assert isinstance(engine.pool, QueuePool)
+    assert engine.pool.size() == 4
+
+
+def test_the_apps_engine_keeps_no_connections_on_lambda(monkeypatch):
+    monkeypatch.setenv("AWS_LAMBDA_FUNCTION_NAME", "insureco-dev-app")
+    engine = engine_for("postgresql://u:p@db.example.com:5432/insureco")
+
+    assert isinstance(engine.pool, NullPool)
+    assert event.contains(engine, "do_connect", _connect_to_postgres)

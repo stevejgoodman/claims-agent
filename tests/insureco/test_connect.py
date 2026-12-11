@@ -1,7 +1,9 @@
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import psycopg
 import pytest
+from psycopg.conninfo import conninfo_to_dict
 from sqlalchemy import event
 
 from agent import persistence
@@ -113,3 +115,41 @@ def test_the_workers_pool_has_a_connect_timeout(monkeypatch):
 
     assert captured["connect_timeout"] == 30
     assert captured["options"] == "-c search_path=agent,public"
+
+
+LAPTOP_URL = (
+    "postgresql://insureco_app:p%40ss@db.example.com:5432/insureco"
+    "?sslmode=verify-full&sslrootcert=/Users/someone/claims-agent/infra/certs/b.pem"
+)
+
+
+def test_with_ca_bundle_points_at_the_bundle_beside_the_code():
+    parts = conninfo_to_dict(connecting.with_ca_bundle(LAPTOP_URL))
+
+    assert parts["sslrootcert"] == str(connecting.CA_BUNDLE)
+    assert connecting.CA_BUNDLE.is_file()
+    assert parts["sslmode"] == "verify-full"
+    assert parts["password"] == "p@ss"
+    assert (parts["user"], parts["host"], parts["dbname"]) == (
+        "insureco_app",
+        "db.example.com",
+        "insureco",
+    )
+
+
+def test_with_ca_bundle_adds_the_bundle_when_the_url_names_none():
+    url = connecting.with_ca_bundle("postgresql://u:p@h/insureco?sslmode=verify-full")
+
+    assert conninfo_to_dict(url)["sslrootcert"] == str(connecting.CA_BUNDLE)
+
+
+def test_with_ca_bundle_escapes_spaces_as_libpq_reads_them(monkeypatch):
+    monkeypatch.setattr(connecting, "CA_BUNDLE", Path("/Users/a b/My Projects/b.pem"))
+    url = connecting.with_ca_bundle(
+        "postgresql://u:p@h/insureco?options=-c%20search_path%3Dapp&sslcert="
+    )
+
+    parts = conninfo_to_dict(url)
+    assert parts["sslrootcert"] == "/Users/a b/My Projects/b.pem"
+    assert parts["options"] == "-c search_path=app"
+    assert parts["sslcert"] == ""

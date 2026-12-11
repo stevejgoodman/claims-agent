@@ -9,19 +9,16 @@ the old URL against the new password, so the error says to run `--rotate` again.
 
 import secrets as random
 from dataclasses import dataclass
-from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
 import psycopg
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict
 
-from insureco.connect import connect
-from insureco.db_secrets import Secrets
+from insureco.connect import CA_BUNDLE, connect
+from insureco.names import AGENT, APP, DATABASE, MEMORY, ROLES, database_secret
+from insureco.secret_store import Secrets
 
-DATABASE = "insureco"
-APP, AGENT, MEMORY = "insureco_app", "insureco_agent", "insureco_memory"
-ROLES = (APP, AGENT, MEMORY)
 # The schemas a role searches. `vector` lives in `public`, so the agent and
 # memory roles need it on their path.
 SEARCH_PATH = {
@@ -31,18 +28,10 @@ SEARCH_PATH = {
 }
 OWNS = {APP: "app", AGENT: "agent"}
 STORE_TABLES = ("store", "store_vectors")
-CA_BUNDLE = (
-    Path(__file__).resolve().parents[2] / "infra" / "certs" / "global-bundle.pem"
-)
 
 
 class DbInitError(Exception):
     """The database can't be set up as asked."""
-
-
-def secret_name(env_name: str, role: str) -> str:
-    """The secret holding ``role``'s URL; the data stack creates it empty."""
-    return f"insureco-{env_name}/database/{role}"
 
 
 @dataclass(frozen=True)
@@ -71,7 +60,7 @@ def choose_logins(secrets: Secrets, env_name: str, rotate: bool) -> list[Login]:
     """Reuse each role's password from its secret, or make a new one."""
     logins = []
     for role in ROLES:
-        stored = secrets.read(secret_name(env_name, role))
+        stored = secrets.read(database_secret(env_name, role))
         if stored and not rotate:
             logins.append(Login(role, password_of(stored), new=False))
         else:
@@ -177,7 +166,7 @@ def run_db_init(
         if login.new:
             try:
                 secrets.write(
-                    secret_name(env_name, login.role),
+                    database_secret(env_name, login.role),
                     role_url(login.role, login.password, host, port),
                 )
             except Exception as error:

@@ -1,7 +1,6 @@
-"""Where `db-init` keeps each role's connection URL: Secrets Manager.
+"""Secrets Manager: the role URLs `db-init` writes, and the agent keys.
 
-The rest of the package sees only the `Secrets` protocol, so tests use a fake and
-boto3 is imported here alone.
+Everything else sees only the `Secrets` protocol, so tests use a fake.
 """
 
 from typing import Protocol
@@ -16,6 +15,18 @@ class Secrets(Protocol):
 
     def write(self, name: str, value: str) -> None:
         """Store ``value`` as the secret's newest version."""
+
+
+class EmptySecret(Exception):
+    """A secret that should hold a value holds none."""
+
+
+def required(secrets: Secrets, name: str) -> str:
+    """A secret's value, refusing an empty one by name."""
+    value = secrets.read(name)
+    if not value:
+        raise EmptySecret(f"The secret {name} is empty.")
+    return value
 
 
 class SecretsManager:
