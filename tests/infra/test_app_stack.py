@@ -75,6 +75,7 @@ def test_the_function_url_has_no_auth_and_is_an_output_not_an_export():
         "CognitoUserPoolId",
         "CognitoClientId",
         "CognitoTokenUrl",
+        "GatewayUrl",
     }
     for output in outputs.values():
         assert "Export" not in output

@@ -12,8 +12,10 @@ APP_URL_OUTPUT = "AppUrl"
 USER_POOL_OUTPUT = "CognitoUserPoolId"
 CLIENT_ID_OUTPUT = "CognitoClientId"
 TOKEN_URL_OUTPUT = "CognitoTokenUrl"  # noqa: S105 (an output's name)
+GATEWAY_URL_OUTPUT = "GatewayUrl"
 DATA_STACK, APP_STACK = "data", "app"
-# How the Gateway names a target's tools: `context___lookup_term`.
+# The Gateway's targets, and how it names their tools: `context___lookup_term`.
+APP_TARGET, CONTEXT_TARGET, MEMORY_TARGET = "app", "context", "memory"
 TOOL_SEPARATOR = "___"
 
 
@@ -30,6 +32,16 @@ def database_secret(env_name: str, role: str) -> str:
 def agent_key_secret(env_name: str, route: str) -> str:
     """The secret holding the agent key for a route, which the app stack generates."""
     return f"{PROJECT}-{env_name}/agent-key/{route}"
+
+
+def gateway_name(env_name: str) -> str:
+    """The Gateway's name, such as `insureco-dev-gateway`."""
+    return f"{PROJECT}-{env_name}-gateway"
+
+
+def gateway_log_group(env_name: str) -> str:
+    """The log group the Gateway's application logs are delivered to."""
+    return f"/aws/vendedlogs/bedrock-agentcore/gateway/{gateway_name(env_name)}"
 
 
 def openai_key_secret(env_name: str) -> str:
