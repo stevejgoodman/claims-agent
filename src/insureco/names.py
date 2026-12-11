@@ -4,6 +4,8 @@ PROJECT = "insureco"
 DATABASE = "insureco"
 APP, AGENT, MEMORY = "insureco_app", "insureco_agent", "insureco_memory"
 ROLES = (APP, AGENT, MEMORY)
+DIRECT, GATEWAY = "direct", "gateway"
+ROUTES = (DIRECT, GATEWAY)
 ENV_VARIABLE = "INSURECO_ENV"
 APP_URL_OUTPUT = "AppUrl"
 

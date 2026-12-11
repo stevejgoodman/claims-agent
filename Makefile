@@ -3,14 +3,14 @@
 # DeepEval loads .env and sends telemetry when imported, unless told not to
 DEEPEVAL = DEEPEVAL_DISABLE_DOTENV=1 DEEPEVAL_TELEMETRY_OPT_OUT=1
 
-# Every check, with no network and no .env
+# Every check, with no network and no .env. Synth skips building the app's zip.
 check:
 	uv run --no-env-file ruff check .
 	uv run --no-env-file ruff format --check .
 	uv run --no-env-file ty check
 	$(DEEPEVAL) uv run --no-env-file pytest --cov --cov-report=term-missing
 	cd dashboard && npm ci && npm run lint && npm run format:check && npm run typecheck && npm test
-	cd infra && npm ci && env -i PATH="$$PATH" HOME="$$HOME" AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null npx cdk synth --strict --quiet -c env=dev
+	cd infra && npm ci && env -i PATH="$$PATH" HOME="$$HOME" AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null npx cdk synth --strict --quiet -c env=dev -c bundle=skip
 
 # Handler actions must come from Vite's origin, or from the app's own when it serves the build
 ORIGINS = http://localhost:5173,http://localhost:8000

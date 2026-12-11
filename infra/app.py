@@ -1,4 +1,4 @@
-"""The CDK app: the account stack and one data stack for the chosen env.
+"""The CDK app: the account stack, and the data and app stacks for the chosen env.
 
 Run with ``-c env=dev``. The stacks' account and region come from the
 credentials in use (``CDK_DEFAULT_ACCOUNT`` and ``CDK_DEFAULT_REGION``).
@@ -9,11 +9,14 @@ import os
 import aws_cdk as cdk
 import local_config
 from account_stack import InsurecoAccount
+from app_stack import InsurecoApp
 from data_stack import InsurecoData
 
 from insureco.names import PROJECT, stack_name
 
 ENVS = ("dev",)
+# CDK's own setting for which stacks' assets to bundle; the CLI won't take it.
+BUNDLING_STACKS = "aws:cdk:bundling-stacks"
 
 
 def build(app: cdk.App) -> None:
@@ -21,6 +24,8 @@ def build(app: cdk.App) -> None:
     env_name = app.node.try_get_context("env")
     if env_name not in ENVS:
         raise SystemExit(f"Pass -c env=<one of {', '.join(ENVS)}>")
+    if app.node.try_get_context("bundle") == "skip":
+        app.node.set_context(BUNDLING_STACKS, [])
     config = local_config.load()  # refuses when local.json is missing or wrong
     env = cdk.Environment(
         account=os.environ.get("CDK_DEFAULT_ACCOUNT"),
@@ -42,6 +47,13 @@ def build(app: cdk.App) -> None:
         env_name=env_name,
         config=config,
         termination_protection=True,
+    )
+    InsurecoApp(
+        app,
+        "InsurecoDevApp",
+        stack_name=stack_name(env_name, "app"),
+        env=env,
+        env_name=env_name,
     )
     cdk.Tags.of(app).add("project", PROJECT)
     cdk.Tags.of(app).add("env", env_name)

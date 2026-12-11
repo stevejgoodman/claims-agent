@@ -17,7 +17,7 @@ Some of the brief is already in the code, so this slice only checks it:
 
 ## Things I found that you should know first
 
-1. **`make check` can't run the brief's bundling.** Bundling runs `npm ci` and `uv pip install`, which need the network, and `docs/PROCESS.md` says the checks need none. CDK skips bundling for stacks not named in the `aws:cdk:bundling-stacks` context. So `make check` and the tests synth with that context set to `[]`. The stack still synths with all its settings, with the asset hashed from source. Bundling runs for real only in `cdk synth`/`diff`/`deploy` from the laptop. I run a real bundle once in phase 2 to check it.
+1. **`make check` can't run the brief's bundling.** Bundling runs `npm ci` and `uv pip install`, which need the network, and `docs/PROCESS.md` says the checks need none. CDK skips bundling for stacks not named in its `aws:cdk:bundling-stacks` context, which the CLI won't take from `-c`. So `make check` passes `-c bundle=skip`, which `infra/app.py` turns into that context set to `[]`, and the tests set it directly. The stack still synths with all its settings, with a placeholder hash for the unbuilt asset. `bundle=skip` is for synth only: a deploy with it would upload no wheels. Bundling runs for real only in `cdk synth`/`diff`/`deploy` from the laptop. I run a real bundle once in phase 2 to check it.
 2. **The role URL secrets hold the laptop's absolute path to the CA bundle** (4a's choice 4). On Lambda that path doesn't exist, and libpq prefers the URL's `sslrootcert` to `PGSSLROOTCERT`. I fix this where the URL is read, not where it's written, so 4a's secrets can stay as they are: one function, `insureco.connect.with_ca_bundle(url)`, replaces `sslrootcert` with the bundle's path next to the code that's running. It has three callers: the Lambda, `env pull` and `--env dev`.
 3. **The zip has to keep the repo's layout.** The app finds `dashboard/dist`, `context/` and the CA bundle at `Path(__file__).parents[2]`, so its packages have to sit under `src/`, with `context/`, `dashboard/dist` and `infra/certs/` beside it. Lambda puts only `/var/task` on `sys.path`. So the zip holds the wheels at its root and our code under `src/`, and the function sets `PYTHONPATH=/var/task/src:/var/runtime`. Lambda lets a function set `PYTHONPATH`; I keep `/var/runtime` in it because that's the runtime's own default. The alternative was to rewrite the three path constants to look in two places, which is more code for the same result.
 4. **Only `evals/__init__.py` and `evals/scoring.py` go in the zip**, not all of `src/evals`. `metrics.py` imports DeepEval, which isn't in the `server` group, and the app imports only `scoring`.
@@ -25,6 +25,8 @@ Some of the brief is already in the code, so this slice only checks it:
 6. **The worker's memory role needs one more `db-init`.** After the worker first runs `setup()` on Aurora in phase 6, `insureco_memory` gets `SELECT` on the store tables only when `db-init` runs again (4a's choice 2). Brief 5 is the first slice that needs it. I'll run it in phase 6 if you agree, since it's free and idempotent.
 
 ## Choices the brief leaves open
+
+0. **The wheels are for `aarch64-manylinux_2_28`, not the brief's `aarch64-manylinux2014`.** Found while building phase 2: `argon2-cffi-bindings` 26.2.0, which the app's password hashing needs, publishes no `manylinux2014` arm64 wheel. Lambda's `python3.12` runs on Amazon Linux 2023, whose glibc 2.34 covers 2.28.
 
 1. **Secret names are written once, in `src/insureco/names.py`**, which the CDK app and the code both import. `secret_name` moves there from `infra/data_stack.py`. The agent keys are `insureco-<env>/agent-key/direct` and `insureco-<env>/agent-key/gateway`.
 2. **The Lambda reads secrets with `insureco.db_secrets.SecretsManager`**, the one Secrets Manager client the repo has. It's renamed `insureco/secret_store.py`, because it will no longer serve only `db-init`. So `src/insureco/` goes in the zip, and `boto3` joins the `server` group, so the zip carries its own boto3 and doesn't depend on the runtime's (as AWS advises).
@@ -57,7 +59,7 @@ Dependencies point one way: `backend` → `insureco` (`connect`, `secret_store`,
 
 | File | What it's for | Depends on |
 |---|---|---|
-| `app_bundle.py` (new) | `AppBundle`, CDK's `ILocalBundling`: checks that `npm` and `uv` exist and raises if either is missing, never falling back to Docker. It builds the dashboard, exports and installs the `server` wheels for `aarch64-manylinux2014`/3.12 with `--only-binary :all:`, then copies `src/backend`, `src/insureco`, `src/evals/{__init__,scoring}.py`, `context/plans.yaml`, `context/claims_manual.md`, `dashboard/dist` and `infra/certs/global-bundle.pem` | — |
+| `app_bundle.py` (new) | `AppBundle`, CDK's `ILocalBundling`: checks that `npm` and `uv` exist and raises if either is missing, never falling back to Docker. It builds the dashboard, exports and installs the `server` wheels for `aarch64-manylinux_2_28`/3.12 with `--only-binary :all:`, then copies `src/backend`, `src/insureco`, `src/evals/{__init__,scoring}.py`, `context/plans.yaml`, `context/claims_manual.md`, `dashboard/dist` and `infra/certs/global-bundle.pem` | — |
 | `app_stack.py` (new) | `insureco-<env>-app`: the log group (7 days), the two key secrets, the function, its Function URL, the reads granted on exactly three secrets, the `AppUrl` output | `app_bundle`, `insureco.names` |
 | `app.py` | Builds the app stack beside the other two | `app_stack` |
 | `data_stack.py` | Imports `secret_name` from `insureco.names` | `insureco.names` |
@@ -82,18 +84,18 @@ After each phase a fresh subagent reviews the diff against `docs/CODING-STANDARD
 
 `infra/app_bundle.py`, `boto3` added to the `server` group.
 
-- [ ] pytest: with `npm` or `uv` missing (`shutil.which` stubbed), `try_bundle` raises an error that names it. The copy step, run on a temporary directory with the build steps stubbed, gives exactly the layout above and no `metrics.py`, `tests/` or `.env`.
-- [ ] Once, by hand, not in `make check`: a real bundle into a temporary directory. I report its unzipped size against Lambda's 250 MB limit, check that `pydantic_core`, `psycopg_binary` and `argon2` are the `aarch64` Linux builds, and check that `src/backend/main.py`, `dashboard/dist/index.html`, `context/plans.yaml` and `infra/certs/global-bundle.pem` are where `parents[2]` expects them.
-- [ ] `make check` is green.
+- [x] pytest: with `npm` or `uv` missing (`shutil.which` stubbed), `try_bundle` raises an error that names it. The copy step, run on a temporary directory with the build steps stubbed, gives exactly the layout above and no `metrics.py`, `tests/` or `.env`.
+- [x] Once, by hand, not in `make check`: a real bundle into a temporary directory. I report its unzipped size against Lambda's 250 MB limit (216 MB; `check_size` now refuses over 240 MB), check that `pydantic_core`, `psycopg_binary` and `argon2` are the `aarch64` Linux builds, and check that `src/backend/main.py`, `dashboard/dist/index.html`, `context/plans.yaml` and `infra/certs/global-bundle.pem` are where `parents[2]` expects them.
+- [x] `make check` is green.
 
 ### Phase 3: The stack
 
-`infra/app_stack.py`, `app.py`, and the `Makefile`'s synth line with `-c 'aws:cdk:bundling-stacks=[]'`.
+`infra/app_stack.py`, `app.py`, and the `Makefile`'s synth line with `-c bundle=skip`.
 
-- [ ] A template test asserts these settings on one `AWS::Lambda::Function`: `python3.12`, `arm64`, 1024 MB, timeout 60, `ReservedConcurrentExecutions` 10, no `VpcConfig`, handler `backend.lambda_handler.handler`, and environment `INSURECO_ENV=dev` and `PYTHONPATH` with nothing secret in it.
-- [ ] The same test asserts a log group with 7-day retention used by the function, an `AWS::Lambda::Url` with `AuthType: NONE`, two generated secrets with the key names (40 characters, no punctuation), and an `AppUrl` output with no `Export`.
-- [ ] The same test asserts that the function role's only Secrets Manager statements read exactly the two key secrets and `insureco-dev/database/insureco_app-*`, and nothing for `insureco_agent` or `insureco_memory`.
-- [ ] `cdk synth --strict` lists all three stacks, the data stack's template is unchanged apart from where `secret_name` is imported from, and `make check` is green.
+- [x] A template test asserts these settings on one `AWS::Lambda::Function`: `python3.12`, `arm64`, 1024 MB, timeout 60, `ReservedConcurrentExecutions` 10, no `VpcConfig`, handler `backend.lambda_handler.handler`, and environment `INSURECO_ENV=dev` and `PYTHONPATH` with nothing secret in it.
+- [x] The same test asserts a log group with 7-day retention used by the function, an `AWS::Lambda::Url` with `AuthType: NONE`, two generated secrets with the key names (40 characters, no punctuation), and an `AppUrl` output with no `Export`.
+- [x] The same test asserts that the function role's only Secrets Manager statements read exactly the two key secrets and `insureco-dev/database/insureco_app-*`, and nothing for `insureco_agent` or `insureco_memory`.
+- [x] `cdk synth --strict` lists all three stacks, the data stack's template is unchanged apart from where `secret_name` is imported from, and `make check` is green.
 
 ### Phase 4: Reaching the deployed environment from the laptop
 
