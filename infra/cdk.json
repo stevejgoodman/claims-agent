@@ -1,0 +1,7 @@
+{
+  "app": "uv run --no-env-file python app.py",
+  "context": {
+    "@aws-cdk/core:checkSecretUsage": true,
+    "@aws-cdk/core:target-partitions": ["aws"]
+  }
+}

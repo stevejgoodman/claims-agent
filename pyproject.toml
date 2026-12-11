@@ -28,7 +28,7 @@ build-backend = "hatchling.build"
 packages = ["src/backend", "src/agent", "src/evals", "src/context_layer", "src/memory_store", "src/insureco"]
 
 [tool.uv]
-default-groups = ["dev", "server", "context", "memory"]
+default-groups = ["dev", "server", "context", "memory", "infra"]
 
 [dependency-groups]
 dev = [
@@ -41,6 +41,11 @@ dev = [
 context = [
     "pydantic>=2.0",
     "pyyaml>=6.0.2",
+]
+infra = [
+    "aws-cdk-lib>=2.250.0",
+    "boto3>=1.35.0",
+    "constructs>=10.4.0",
 ]
 memory = [
     "langchain-openai>=1.6.2",
@@ -64,7 +69,7 @@ server = [
 ]
 
 [tool.ruff]
-include = ["src/**/*.py", "tests/**/*.py"]
+include = ["src/**/*.py", "tests/**/*.py", "infra/**/*.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "SIM", "UP", "PL", "S", "PT", "FAST", "C90", "PLR1702"]
@@ -79,7 +84,7 @@ max-complexity = 10
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "infra"]
 addopts = "--import-mode=importlib -m 'not eval'"
 markers = ["eval: live LLM evals that cost money; run with pytest -m eval"]
 
@@ -91,7 +96,7 @@ fail_under = 80
 
 [tool.ty.environment]
 python-version = "3.12"
-extra-paths = ["src"]
+extra-paths = ["src", "infra"]
 
 [tool.ty.src]
-include = ["src", "tests"]
+include = ["src", "tests", "infra"]
