@@ -22,7 +22,8 @@ def value_of(text: str, key: str) -> str | None:
 
 def set_values(text: str, values: Mapping[str, str]) -> str:
     """Set each key, in place when the file has it, at the end when it doesn't.
-    Values are single-quoted, so spaces and `&` in them stay literal."""
+    Values are single-quoted, so spaces and `&` in them stay literal; none may
+    hold a `'`, which the keys and percent-encoded URLs written here never do."""
 
     def setting(key: str) -> str:
         return f"{key}='{values[key]}'"

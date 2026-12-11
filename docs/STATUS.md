@@ -18,7 +18,7 @@ Phase 1's three set B runs, the baseline Phase 2's switch-over gate is measured 
 
 ## Next
 
-Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 are merged. Brief 4a (AWS data) is merged and deployed to the `AIOps` account (stacks `insureco-account` and `insureco-dev-data`, filled by `insureco db-init`). Brief 4b is built and awaits its live check. The role secrets hold the URLs; run `db-init` again after the worker first starts.
+Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 are merged. Brief 4a (AWS data) is merged and deployed to the `AIOps` account (stacks `insureco-account` and `insureco-dev-data`, filled by `insureco db-init`). Brief 4b (AWS app) is built and deployed as `insureco-dev-app`; signing in on its pages awaits the user. The worker and `insureco work`, started together on an empty `agent` schema, both run LangGraph's `setup()` and one fails on a migration key; start one first. Brief 5 should look at this.
 
 | Brief | Slice | State |
 |---|---|---|
@@ -27,7 +27,7 @@ Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 a
 | 2 | The agent worker, direct route | merged |
 | 3 | The handler pages | merged |
 | 4a | AWS data | merged |
-| 4b | AWS app | built; live check pending |
+| 4b | AWS app | built and live-checked; signing in on the deployed pages awaits the user |
 | 5 | The Gateway route | not started |
 | 6 | The finish line | not started |
 

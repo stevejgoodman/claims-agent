@@ -5,6 +5,8 @@ import os
 import sys
 from pathlib import Path
 
+from botocore.exceptions import BotoCoreError, ClientError
+
 from agent import settings
 from agent.cli import add_commands as add_agent_commands
 from agent.cli import run_reset_agent
@@ -60,7 +62,7 @@ def run_env_pull(arguments: argparse.Namespace) -> None:
     against the deployed app and keeps its checkpoints and memory on Aurora."""
     try:
         values = settings_for(arguments.env, SecretsManager(), CloudFormation())
-    except (NotDeployed, EmptySecret) as error:
+    except (NotDeployed, EmptySecret, BotoCoreError, ClientError) as error:
         sys.exit(f"Not pulled: {error}")
     text = ENV_FILE.read_text() if ENV_FILE.exists() else ""
     ENV_FILE.write_text(set_values(text, values))

@@ -1,6 +1,7 @@
 """`seed`, `set-password` and `reset` with --env: the deployed database's URL."""
 
 import pytest
+from botocore.exceptions import ClientError
 
 from backend import cli as app_cli
 from insureco.cli import main
@@ -79,4 +80,19 @@ def test_an_empty_secret_says_to_run_db_init(deployed):
     deployed[0].value = None
 
     with pytest.raises(SystemExit, match="db-init"):
+        main(["seed", "--env", "dev"])
+
+
+def test_a_secret_that_cant_be_read_exits_with_its_name(deployed, monkeypatch):
+    def denied(name):
+        raise ClientError(
+            {"Error": {"Code": "ResourceNotFoundException", "Message": "missing"}},
+            "GetSecretValue",
+        )
+
+    monkeypatch.setattr(deployed[0], "read", denied)
+
+    with pytest.raises(
+        SystemExit, match="can't read insureco-dev/database/insureco_app"
+    ):
         main(["seed", "--env", "dev"])

@@ -1,6 +1,7 @@
 """Every deployed name, each written once, for the CDK app and the code alike."""
 
 PROJECT = "insureco"
+PROJECT_TAG = "project"
 DATABASE = "insureco"
 APP, AGENT, MEMORY = "insureco_app", "insureco_agent", "insureco_memory"
 ROLES = (APP, AGENT, MEMORY)

@@ -76,7 +76,7 @@ uv run insureco env clear                 # back to all-local
 
 ## Tear down
 
-The app stack has no protection: `npx cdk destroy InsurecoDevApp -c env=dev`. A redeploy generates new agent keys: run `insureco env pull --env dev` again after it.
+The app stack has no protection: `npx cdk destroy InsurecoDevApp -c env=dev`. Destroying and redeploying it generates new agent keys: run `insureco env pull --env dev` again after it.
 
 The data stack: turn termination protection off, then destroy:
 

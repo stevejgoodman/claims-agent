@@ -12,7 +12,7 @@ from account_stack import InsurecoAccount
 from app_stack import InsurecoApp
 from data_stack import InsurecoData
 
-from insureco.names import APP_STACK, DATA_STACK, PROJECT, stack_name
+from insureco.names import APP_STACK, DATA_STACK, PROJECT, PROJECT_TAG, stack_name
 
 ENVS = ("dev",)
 # CDK's own setting for which stacks' assets to bundle; the CLI won't take it.
@@ -64,7 +64,7 @@ def build(app: cdk.App) -> None:
         env_name=env_name,
         reserve_concurrency=reserve_concurrency(app),
     )
-    cdk.Tags.of(app).add("project", PROJECT)
+    cdk.Tags.of(app).add(PROJECT_TAG, PROJECT)
     cdk.Tags.of(app).add("env", env_name)
 
 

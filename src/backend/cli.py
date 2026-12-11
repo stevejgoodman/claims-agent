@@ -4,6 +4,8 @@ import argparse
 import getpass
 import sys
 
+from botocore.exceptions import BotoCoreError, ClientError
+
 from backend.accounts import set_password
 from backend.database import DATABASE_URL, database_name, database_url, engine_for
 from backend.passwords import check_rule
@@ -20,10 +22,13 @@ def app_database_url(arguments: argparse.Namespace) -> str | None:
     else DATABASE_URL's, else none for the local SQLite file."""
     if not arguments.env:
         return database_url()
+    name = database_secret(arguments.env, APP)
     try:
-        url = required(SecretsManager(), database_secret(arguments.env, APP))
+        url = required(SecretsManager(), name)
     except EmptySecret as error:
         sys.exit(f"Not run: {error} Run `insureco db-init` first.")
+    except (BotoCoreError, ClientError) as error:
+        sys.exit(f"Not run: can't read {name} ({error}).")
     return with_ca_bundle(url)
 
 
@@ -68,7 +73,8 @@ def run_reset(arguments: argparse.Namespace) -> None:
     url = app_database_url(arguments)
     name = database_name(url)
     if not name:
-        sys.exit(f"Not reset: {DATABASE_URL} names no database.")
+        source = database_secret(arguments.env, APP) if arguments.env else DATABASE_URL
+        sys.exit(f"Not reset: {source} names no database.")
     if arguments.confirm != name:
         env = f" --env {arguments.env}" if arguments.env else ""
         sys.exit(

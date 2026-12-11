@@ -1,6 +1,7 @@
 """`insureco env pull` and `env clear`, against stand-in AWS clients."""
 
 import pytest
+from botocore.exceptions import NoCredentialsError
 from psycopg.conninfo import conninfo_to_dict
 
 from insureco import cli
@@ -184,3 +185,17 @@ def test_value_of_reads_quoted_and_bare_values():
     assert value_of("A='x y'\nB=2\n", "B") == "2"
     assert value_of("# C=3\n", "C") is None
     assert value_of('export D="4\'"\n', "D") == "4'"
+
+
+def test_pull_with_expired_credentials_exits_and_touches_nothing(env_file, monkeypatch):
+    env_file.write_text(EXISTING)
+
+    def expired():
+        raise NoCredentialsError()
+
+    monkeypatch.setattr(cli, "SecretsManager", expired)
+
+    with pytest.raises(SystemExit, match="Not pulled: Unable to locate credentials"):
+        cli.main(["env", "pull", "--env", "dev"])
+
+    assert env_file.read_text() == EXISTING

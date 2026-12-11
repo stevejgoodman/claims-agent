@@ -1,6 +1,8 @@
 """The app on Lambda: its secrets loaded once, and requests through Mangum."""
 
 import os
+import subprocess
+import sys
 
 import pytest
 from psycopg.conninfo import conninfo_to_dict
@@ -121,3 +123,29 @@ def test_an_empty_secret_is_refused_by_name(on_lambda, monkeypatch):
 
     with pytest.raises(EmptySecret, match="insureco-dev/agent-key/gateway is empty"):
         lambda_handler.adapter()
+
+
+BLOCKED = ("agent", "context_layer", "memory_store", "evals.metrics", "deepeval")
+IMPORT_WITH_ONLY_THE_ZIPS_PACKAGES = f"""
+import sys
+
+class Refuse:
+    def find_spec(self, name, path=None, target=None):
+        if name.split(".")[0] in {BLOCKED!r} or name in {BLOCKED!r}:
+            raise ImportError(f"{{name}} isn't in the app's zip")
+
+sys.meta_path.insert(0, Refuse())
+import backend.lambda_handler
+"""
+
+
+def test_the_handler_imports_nothing_the_zip_leaves_out():
+    """The zip holds backend, insureco and evals.scoring; nothing else of ours."""
+    imported = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", IMPORT_WITH_ONLY_THE_ZIPS_PACKAGES],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert imported.returncode == 0, imported.stderr

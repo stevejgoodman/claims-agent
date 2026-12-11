@@ -47,13 +47,13 @@ Some of the brief is already in the code, so this slice only checks it:
 | `insureco/secret_store.py` (renamed from `db_secrets.py`) | The `Secrets` protocol and the Secrets Manager implementation | `boto3` |
 | `insureco/deployed.py` (new) | The `Deployed` protocol, which reads a stack output, and its CloudFormation implementation. The only other boto3 user | `boto3` |
 | `insureco/env_file.py` (new) | Pure functions: set and remove keys in `.env` text, keeping every other line | — |
-| `insureco/environments.py` (new) | `settings_for(env, secrets, deployed)`, the three settings `env pull` writes, named by `agent.settings`'s constants so each is written once. Never imported on Lambda | `names`, `connect`, `secret_store`, `deployed`, `agent.settings` |
+| `insureco/environments.py` (new) | `settings_for(env, secrets, deployed)`, the three settings `env pull` writes, named by `agent.settings`'s constants so each is written once, and the local key `env clear` restores. Never imported on Lambda | `names`, `connect`, `secret_store`, `deployed`, `agent.settings`, `backend.agent_key` |
 | `insureco/cli.py` | Gains `env pull --env dev` and `env clear`, and `--env` on `reset` | `environments`, `env_file` |
 | `backend/database.py` | `engine_for` uses `NullPool` when `deployed()` | `environment` |
 | `backend/lambda_handler.py` (new) | Loads the secrets into the environment once, then `handler = Mangum(app, lifespan="off")` | `insureco.secret_store`, `insureco.names`, `insureco.connect`, `main` |
 | `backend/cli.py` | `seed`, `set-password` and `reset` take `--env`, through `app_database_url`, which reads the `insureco_app` secret | `insureco.names`, `insureco.connect`, `insureco.secret_store` |
 
-Dependencies point one way: `backend` → `insureco` (`connect`, `secret_store`, `names`), never back, and `backend` never imports `agent`. `insureco.environments` and `insureco.cli` import `agent`, which the Lambda never loads.
+`backend` imports only `insureco`'s `connect`, `secret_store` and `names`, and never `agent`, since the Lambda's zip holds only `backend`, `insureco` and `evals`; a test imports the handler with the rest blocked. The commands in `insureco.cli` and `insureco.environments` import `backend` and `agent`, and the Lambda never loads them.
 
 ### `infra/`
 
@@ -64,7 +64,7 @@ Dependencies point one way: `backend` → `insureco` (`connect`, `secret_store`,
 | `app.py` | Builds the app stack beside the other two | `app_stack` |
 | `data_stack.py` | Imports `secret_name` from `insureco.names` | `insureco.names` |
 
-The asset's source is the repo root, with `.git`, `.venv`, `node_modules`, `.local`, `cdk.out`, `notebooks`, `data` and `tests` excluded, so the source hash stays fast and changes only when the code does.
+The asset's source path is `src/`, only because CDK needs one: the bundle reads the repo itself, and the asset is hashed by its output, since the pages and context files go in it too.
 
 ## Phases
 
@@ -102,7 +102,7 @@ After each phase a fresh subagent reviews the diff against `docs/CODING-STANDARD
 `insureco/deployed.py`, `env_file.py`, `environments.py`, `env pull`/`env clear`, and `--env` on `seed`, `reset` and `set-password`.
 
 - [x] pytest, with a fake `Secrets` and a fake `Deployed`: `env pull --env dev` writes `CLAIMS_AGENT_API` (no trailing `/`), `CLAIMS_AGENT_API_KEY` (the direct key) and `AGENT_DATABASE_URL` (with the bundle path fixed). It replaces those keys if they are already there and leaves every other line and comment as it was. With no `.env`, it creates one.
-- [x] pytest: `env clear` removes exactly those three keys and nothing else, and saying so is enough when they aren't there.
+- [x] pytest: `env clear` removes exactly those three keys and nothing else, and saying so is enough when they aren't there. (Phase 6 added one thing: it sets `CLAIMS_AGENT_API_KEY` back from `AGENT_DIRECT_KEY`, for the local app.)
 - [x] pytest: a missing stack or an empty secret exits with a message naming it, and `.env` is not touched.
 - [x] pytest: `seed --env dev` and `set-password --env dev` build their engine from the `insureco_app` secret (fake), not from `DATABASE_URL`, and `reset --env dev` still asks for `--confirm insureco`. `reset --agent --env dev` is refused, since `--agent` clears whatever `AGENT_DATABASE_URL` names. `CloudFormation.output` is tested against a stand-in boto3 client, and `.env` is written readable only by you.
 - [x] `insureco env pull --help`, `insureco seed --help` and `make check` are green.
@@ -122,7 +122,7 @@ Only with your go-ahead, and only the steps the brief lists. Every command uses 
 - [x] I show you `cdk diff insureco-dev-app` (the real bundle), then deploy it.
 - [x] `insureco seed --env dev`; `set-password` is yours to run, so the password never passes through me.
 - [ ] Through the Playwright MCP server: sign in on the Function URL, and the queue page loads with the seeded claims.
-- [x] `insureco env pull --env dev`, then the worker alone (`uv run --env-file .env insureco worker`), then `insureco work <the oldest waiting claim>`. The claim's Decision is complete on Aurora (read through `/api/claims/{id}`). The checkpoint and store tables have rows in schema `agent`, and their memory save is there. Its steps show on the deployed claim page.
+- [x] `insureco env pull --env dev`, then the worker alone (`uv run --env-file .env insureco worker`), then `insureco work <the oldest waiting claim>`. The claim's Decision is complete on Aurora (read through `/api/claims/{id}`). The checkpoint and store tables have rows in schema `agent`, and their memory save is there. Its steps are recorded in the app (`app.steps`); seeing them on the deployed claim page is the sign-in check above.
 - [x] `db-init` runs again so `insureco_memory` can read the store tables (point 6 above).
 - [x] `insureco env clear` takes `.env` back to local mode.
 - [x] I report the models' spend from the attempt's recorded cost, the Lambda's invocations and duration, and the stack's idle cost: two more secrets at about $0.80 a month, and a Lambda and Function URL that cost nothing while idle. That's against 4a's roughly $5.
