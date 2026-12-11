@@ -9,6 +9,9 @@ DIRECT, GATEWAY = "direct", "gateway"
 ROUTES = (DIRECT, GATEWAY)
 ENV_VARIABLE = "INSURECO_ENV"
 APP_URL_OUTPUT = "AppUrl"
+USER_POOL_OUTPUT = "CognitoUserPoolId"
+CLIENT_ID_OUTPUT = "CognitoClientId"
+TOKEN_URL_OUTPUT = "CognitoTokenUrl"  # noqa: S105 (an output's name)
 DATA_STACK, APP_STACK = "data", "app"
 
 

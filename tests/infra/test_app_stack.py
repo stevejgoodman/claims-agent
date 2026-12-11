@@ -6,7 +6,7 @@ from typing import Any
 import aws_cdk as cdk
 import pytest
 from app import BUNDLING_STACKS, build
-from app_stack import InsurecoApp
+from app_stack import HANDLER, InsurecoApp
 from aws_cdk.assertions import Template
 
 from insureco.names import ROLES
@@ -34,7 +34,8 @@ def only(resources: Mapping[str, Any]) -> dict[str, Any]:
 
 def app_function(found: Template) -> dict[str, Any]:
     functions = found.find_resources(
-        "AWS::Lambda::Function", {"Properties": {"Runtime": "python3.12"}}
+        "AWS::Lambda::Function",
+        {"Properties": {"Handler": HANDLER}},
     )
     return only(functions)["Properties"]
 
@@ -62,11 +63,10 @@ def test_its_environment_holds_the_env_name_and_nothing_secret():
 
 def test_its_logs_are_kept_7_days():
     found = template()
-    log_group = only(found.find_resources("AWS::Logs::LogGroup"))
-    log_group_id = next(iter(found.find_resources("AWS::Logs::LogGroup")))
+    log_group_id = app_function(found)["LoggingConfig"]["LogGroup"]["Ref"]
+    log_group = found.find_resources("AWS::Logs::LogGroup")[log_group_id]
 
     assert log_group["Properties"]["RetentionInDays"] == 7
-    assert app_function(found)["LoggingConfig"]["LogGroup"] == {"Ref": log_group_id}
 
 
 def test_the_function_url_has_no_auth_and_is_an_output_not_an_export():
@@ -85,8 +85,14 @@ def test_the_function_url_has_no_auth_and_is_an_output_not_an_export():
         },
     )
     assert len(invokes) == 1
-    assert set(outputs) == {"AppUrl"}
-    assert "Export" not in outputs["AppUrl"]
+    assert set(outputs) == {
+        "AppUrl",
+        "CognitoUserPoolId",
+        "CognitoClientId",
+        "CognitoTokenUrl",
+    }
+    for output in outputs.values():
+        assert "Export" not in output
 
 
 def test_the_stack_generates_both_agent_keys():

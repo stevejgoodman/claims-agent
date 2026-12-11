@@ -88,9 +88,9 @@ After each phase a fresh subagent reviews the diff against `docs/CODING-STANDARD
 
 `infra/pre_token.py`, and the user pool, domain, resource server, client and trigger in `infra/gateway.py`, added to the app stack with its outputs.
 
-- [ ] pytest: the trigger's handler, given a sample V3_0 client-credentials event with `aws_client_metadata`, returns both `claim_id` and `customer_id` under `claimsAndScopeOverrideDetails.accessTokenGeneration.claimsToAddOrOverride`. With no metadata it adds nothing and doesn't fail.
-- [ ] Template test: a user pool on the `ESSENTIALS` feature plan, a domain whose prefix starts `insureco-dev-`, one resource server, one client with only `client_credentials`, a secret, and a 60-minute access token. The trigger is attached as `PreTokenGenerationConfig` with `LambdaVersion: V3_0`, and the trigger's code is the text of `infra/pre_token.py`.
-- [ ] `cdk synth --strict` and `make check` are green.
+- [x] pytest: the trigger's handler, given a sample V3_0 client-credentials event with `aws_client_metadata`, returns both `claim_id` and `customer_id` under `claimsAndScopeOverrideDetails.accessTokenGeneration.claimsToAddOrOverride`. With no metadata it adds nothing and doesn't fail.
+- [x] Template test: a user pool on the `ESSENTIALS` feature plan, a domain whose prefix starts `insureco-dev-`, one resource server, one client with only `client_credentials`, a secret, the one `insureco/agent` scope, no sign-in flow but the refresh Cognito requires (`ALLOW_REFRESH_TOKEN_AUTH`), and a 60-minute access token. The trigger is attached as `PreTokenGenerationConfig` with `LambdaVersion: V3_0`, and the trigger's code is the text of `infra/pre_token.py`.
+- [x] `cdk synth --strict` and `make check` are green.
 
 ### Phase 2: The context and memory Lambdas
 

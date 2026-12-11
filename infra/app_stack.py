@@ -1,4 +1,5 @@
-"""``insureco-<env>-app``: the app on Lambda behind a public Function URL.
+"""``insureco-<env>-app``: the app on Lambda behind a public Function URL, and the
+agent's Cognito client.
 
 The Function URL has no auth: the app's own guards are the only gate (ADR 0008).
 The app reads the data stack's ``insureco_app`` secret by name, and two agent
@@ -8,9 +9,10 @@ keys this stack generates.
 import aws_cdk as cdk
 from app_bundle import RUNTIME, app_code
 from aws_cdk import aws_lambda as lambda_
-from aws_cdk import aws_logs as logs
 from aws_cdk import aws_secretsmanager as secretsmanager
 from constructs import Construct
+from gateway import AgentClient
+from log_groups import week_of_logs
 
 from insureco.names import (
     APP,
@@ -41,12 +43,7 @@ class InsurecoApp(cdk.Stack):
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
-        log_group = logs.LogGroup(
-            self,
-            "AppLogs",
-            retention=logs.RetentionDays.ONE_WEEK,
-            removal_policy=cdk.RemovalPolicy.DESTROY,
-        )
+        log_group = week_of_logs(self, "AppLogs")
         function = lambda_.Function(
             self,
             "App",
@@ -81,3 +78,4 @@ class InsurecoApp(cdk.Stack):
         ).grant_read(function)
         url = function.add_function_url(auth_type=lambda_.FunctionUrlAuthType.NONE)
         cdk.CfnOutput(self, APP_URL_OUTPUT, value=url.url)
+        AgentClient(self, "AgentClient", env_name=env_name)
