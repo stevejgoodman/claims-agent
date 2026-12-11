@@ -32,7 +32,13 @@ KEY_LENGTH = 40
 
 class InsurecoApp(cdk.Stack):
     def __init__(
-        self, scope: Construct, construct_id: str, *, env_name: str, **kwargs
+        self,
+        scope: Construct,
+        construct_id: str,
+        *,
+        env_name: str,
+        reserve_concurrency: bool = True,
+        **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
         log_group = logs.LogGroup(
@@ -50,7 +56,9 @@ class InsurecoApp(cdk.Stack):
             handler=HANDLER,
             memory_size=MEMORY_MB,
             timeout=TIMEOUT,
-            reserved_concurrent_executions=RESERVED_CONCURRENCY,
+            reserved_concurrent_executions=(
+                RESERVED_CONCURRENCY if reserve_concurrency else None
+            ),
             environment={ENV_VARIABLE: env_name, "PYTHONPATH": PYTHONPATH},
             log_group=log_group,
             # JSON logs let Lambda set the app's log level, so its INFO lines show.

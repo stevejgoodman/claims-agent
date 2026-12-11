@@ -27,6 +27,12 @@ npx cdk diff InsurecoDevApp -c env=dev
 npx cdk deploy InsurecoDevApp -c env=dev
 ```
 
+Lambda keeps a minimum of each account's concurrency unreserved, so an account whose limit is only 10 (the one behind the `AIOps` profile, for now) can reserve none. There, `diff` and `deploy` take `-c reservedConcurrency=off` (only `off` is recognised), and the account's own limit caps all its functions together, the app included, at 10 at once:
+
+```
+npx cdk deploy InsurecoDevApp -c env=dev -c reservedConcurrency=off
+```
+
 The app stack needs the data stack deployed and `db-init` run first, since the app reads the `insureco_app` secret on its first request.
 
 If Transaction Search is already on in the account, `cdk import` it into `insureco-account` first. Then activate `project` as a cost allocation tag in Billing, or the budget's tag filter sees nothing.

@@ -10,6 +10,16 @@ def key_of(line: str) -> str:
     return line.split("=", 1)[0].removeprefix("export ").strip()
 
 
+def value_of(text: str, key: str) -> str | None:
+    """The value a key is set to, without its quotes, or None when it isn't set."""
+    for line in text.splitlines():
+        if key_of(line) == key:
+            value = line.split("=", 1)[1].strip()
+            quoted = len(value) > 1 and value[0] == value[-1] and value[0] in "'\""
+            return value[1:-1] if quoted else value
+    return None
+
+
 def set_values(text: str, values: Mapping[str, str]) -> str:
     """Set each key, in place when the file has it, at the end when it doesn't.
     Values are single-quoted, so spaces and `&` in them stay literal."""

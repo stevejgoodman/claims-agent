@@ -2,6 +2,7 @@
 `insureco env pull` writes into `.env` and `insureco env clear` removes."""
 
 from agent import settings
+from backend.agent_key import KEYS
 from insureco.connect import with_ca_bundle
 from insureco.deployed import Deployed
 from insureco.names import (
@@ -16,6 +17,8 @@ from insureco.names import (
 from insureco.secret_store import Secrets, required
 
 PULLED = (settings.API_URL, settings.API_KEY, settings.DATABASE_URL)
+# Locally the worker sends the key the local app accepts as its direct key.
+LOCAL_KEY = KEYS[DIRECT]
 
 
 class NotDeployed(Exception):

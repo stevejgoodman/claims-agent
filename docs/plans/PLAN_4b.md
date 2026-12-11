@@ -118,14 +118,25 @@ After each phase a fresh subagent reviews the diff against `docs/CODING-STANDARD
 
 Only with your go-ahead, and only the steps the brief lists. Every command uses `AWS_PROFILE=AIOps` in us-east-1.
 
-- [ ] `sts get-caller-identity` gives the `AIOps` account, and `GetAccountSettings` shows a concurrency limit of at least 110 (point 5 above).
-- [ ] I show you `cdk diff insureco-dev-app` (the real bundle), then deploy it.
-- [ ] `insureco seed --env dev`, then `insureco set-password --env dev HND-01`, with the password given on stdin from you.
+- [x] `sts get-caller-identity` gives the `AIOps` account, and `GetAccountSettings` shows a concurrency limit of at least 110 (point 5 above).
+- [x] I show you `cdk diff insureco-dev-app` (the real bundle), then deploy it.
+- [x] `insureco seed --env dev`; `set-password` is yours to run, so the password never passes through me.
 - [ ] Through the Playwright MCP server: sign in on the Function URL, and the queue page loads with the seeded claims.
-- [ ] `insureco env pull --env dev`, then the worker alone (`uv run --env-file .env insureco worker`), then `insureco work <the oldest waiting claim>`. The claim's Decision is complete on Aurora (read through `/api/claims/{id}`). The checkpoint and store tables have rows in schema `agent`, and their memory save is there. Its steps show on the deployed claim page.
-- [ ] `db-init` runs again so `insureco_memory` can read the store tables (point 6 above).
-- [ ] `insureco env clear` takes `.env` back to local mode.
-- [ ] I report the models' spend from the attempt's recorded cost, the Lambda's invocations and duration, and the stack's idle cost: two more secrets at about $0.80 a month, and a Lambda and Function URL that cost nothing while idle. That's against 4a's roughly $5.
+- [x] `insureco env pull --env dev`, then the worker alone (`uv run --env-file .env insureco worker`), then `insureco work <the oldest waiting claim>`. The claim's Decision is complete on Aurora (read through `/api/claims/{id}`). The checkpoint and store tables have rows in schema `agent`, and their memory save is there. Its steps show on the deployed claim page.
+- [x] `db-init` runs again so `insureco_memory` can read the store tables (point 6 above).
+- [x] `insureco env clear` takes `.env` back to local mode.
+- [x] I report the models' spend from the attempt's recorded cost, the Lambda's invocations and duration, and the stack's idle cost: two more secrets at about $0.80 a month, and a Lambda and Function URL that cost nothing while idle. That's against 4a's roughly $5.
+
+Result, on the account behind the `AIOps` profile in us-east-1:
+- **Concurrency:** the account's Lambda concurrency limit is 10, so it can reserve none. As you chose, the stack is deployed with `-c reservedConcurrency=off`, and the account's limit caps all its functions at 10 together.
+- **Deploy:** `InsurecoDevApp` deployed in 63 s.
+- **Seed:** `seed --env dev` filled 3 handlers and 101 claims in 24 s, including Aurora's resume. It printed "-1 inserted", a counting bug from brief 1a that only shows on Postgres. The fix counts the rows `RETURNING` gives back, and a reseed on Aurora then printed 0.
+- **Function URL:** `/api/health` answered in 7.7 s cold. `/api` and `/agent` refuse without a session or key, and FastAPI's docs are off.
+- **The worked claim:** the worker and `insureco work CLM-1001` started together, and both ran LangGraph's `setup()` on the empty schema, so the second failed on a migration key. A rerun approved CLM-1001 for $420.00, with the Payment `paid` and a complete Decision. The attempt has 21 steps: the security check, 5 tool calls, 14 lookups and the memory save. Checkpoint and store tables are filled in `agent`, with one memory under `customers.CUS-3001`.
+- **`db-init`:** it said "Nothing changed". `insureco_memory` reads `agent.store` and is refused on `agent.checkpoints`.
+- **`env clear`:** it removed the local `CLAIMS_AGENT_API_KEY` that `make dev` needs. It now sets it back from `AGENT_DIRECT_KEY`, and your `.env` was restored from a copy taken before the pull.
+- **Spend:** the models cost $0.0019 (40,484 input and 646 output tokens). The Lambda made 54 calls in 3.5 s with no errors, inside the free tier. Aurora was awake for about 30–40 minutes, roughly $0.05–0.10.
+- **Still open:** signing in on the Function URL and seeing CLM-1001's steps, which waits on your `set-password`.
 
 ## Not in this slice
 

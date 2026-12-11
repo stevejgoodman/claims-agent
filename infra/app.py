@@ -19,6 +19,14 @@ ENVS = ("dev",)
 BUNDLING_STACKS = "aws:cdk:bundling-stacks"
 
 
+def reserve_concurrency(app: cdk.App) -> bool:
+    """Whether the app reserves concurrency: yes, unless -c reservedConcurrency=off."""
+    value = app.node.try_get_context("reservedConcurrency")
+    if value not in (None, "off"):
+        raise SystemExit("Pass -c reservedConcurrency=off, or leave it out")
+    return value is None
+
+
 def build(app: cdk.App) -> None:
     """Add the stacks and tags to ``app``."""
     env_name = app.node.try_get_context("env")
@@ -54,6 +62,7 @@ def build(app: cdk.App) -> None:
         stack_name=stack_name(env_name, APP_STACK),
         env=env,
         env_name=env_name,
+        reserve_concurrency=reserve_concurrency(app),
     )
     cdk.Tags.of(app).add("project", PROJECT)
     cdk.Tags.of(app).add("env", env_name)

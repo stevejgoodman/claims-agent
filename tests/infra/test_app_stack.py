@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from typing import Any
 
 import aws_cdk as cdk
+import pytest
 from app import BUNDLING_STACKS, build
 from app_stack import InsurecoApp
 from aws_cdk.assertions import Template
@@ -141,3 +142,26 @@ def test_bundle_skip_tells_cdk_to_bundle_no_stack(monkeypatch):
     build(app)
 
     assert app.node.try_get_context(BUNDLING_STACKS) == []
+
+
+@pytest.mark.parametrize(
+    ("context", "reserved"), [({}, 10), ({"reservedConcurrency": "off"}, None)]
+)
+def test_reserved_concurrency_is_10_unless_switched_off(monkeypatch, context, reserved):
+    monkeypatch.delenv("CDK_DEFAULT_ACCOUNT", raising=False)
+    app = cdk.App(context={"env": "dev", "bundle": "skip", **context})
+
+    build(app)
+
+    stack = app.node.find_child("InsurecoDevApp")
+    assert isinstance(stack, cdk.Stack)
+    props = app_function(Template.from_stack(stack))
+    assert props.get("ReservedConcurrentExecutions") == reserved
+
+
+def test_an_unknown_reserved_concurrency_value_is_refused(monkeypatch):
+    monkeypatch.delenv("CDK_DEFAULT_ACCOUNT", raising=False)
+    app = cdk.App(context={"env": "dev", "bundle": "skip", "reservedConcurrency": "no"})
+
+    with pytest.raises(SystemExit, match="reservedConcurrency=off"):
+        build(app)

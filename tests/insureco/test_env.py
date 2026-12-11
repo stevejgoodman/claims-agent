@@ -5,7 +5,7 @@ from psycopg.conninfo import conninfo_to_dict
 
 from insureco import cli
 from insureco.connect import CA_BUNDLE
-from insureco.env_file import remove_keys, set_values
+from insureco.env_file import remove_keys, set_values, value_of
 
 URL = "https://abc123.lambda-url.us-east-1.on.aws/"
 AGENT_URL = (
@@ -147,6 +147,21 @@ def test_clear_with_nothing_pulled_or_no_file_is_fine(env_file, capsys):
     assert "Removed CLAIMS_AGENT_API" in capsys.readouterr().out
 
 
+def test_clear_gives_the_worker_back_the_local_apps_key(env_file, aws):
+    env_file.write_text(
+        "AGENT_DIRECT_KEY='local-key'\nCLAIMS_AGENT_API_KEY='local-key'\n"
+    )
+    cli.main(["env", "pull", "--env", "dev"])
+    assert values_in(env_file.read_text())["CLAIMS_AGENT_API_KEY"] == "the-direct-key"
+
+    cli.main(["env", "clear"])
+
+    assert values_in(env_file.read_text()) == {
+        "AGENT_DIRECT_KEY": "local-key",
+        "CLAIMS_AGENT_API_KEY": "local-key",
+    }
+
+
 def test_set_values_quotes_values_and_rewrites_an_export_line_in_place():
     text = set_values("export B=old\nC=3\n", {"B": "a b&c", "D": "4"})
 
@@ -162,3 +177,10 @@ def test_reset_agent_refuses_env_rather_than_clear_the_wrong_database(monkeypatc
 
     with pytest.raises(SystemExit, match="--env works with --confirm only"):
         cli.main(["reset", "--agent", "--env", "dev"])
+
+
+def test_value_of_reads_quoted_and_bare_values():
+    assert value_of("A='x y'\nB=2\n# C=3\n", "A") == "x y"
+    assert value_of("A='x y'\nB=2\n", "B") == "2"
+    assert value_of("# C=3\n", "C") is None
+    assert value_of('export D="4\'"\n', "D") == "4'"

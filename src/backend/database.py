@@ -483,5 +483,10 @@ def insert_if_absent(
     if not rows:
         return 0
     columns = list(key) or [column.name for column in table.primary_key]
-    statement = dialect_insert(db, table).on_conflict_do_nothing(index_elements=columns)
-    return db.execute(statement, list(rows)).rowcount
+    statement = (
+        dialect_insert(db, table)
+        .on_conflict_do_nothing(index_elements=columns)
+        .returning(*(table.c[name] for name in columns))
+    )
+    # psycopg can't count a many-row insert's rows, so count the rows it returns.
+    return len(db.execute(statement, list(rows)).all())

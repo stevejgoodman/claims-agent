@@ -5,14 +5,15 @@ import os
 import sys
 from pathlib import Path
 
+from agent import settings
 from agent.cli import add_commands as add_agent_commands
 from agent.cli import run_reset_agent
 from backend.cli import ENV_HELP, run_reset
 from backend.cli import add_commands as add_app_commands
 from insureco.db_init import DbInitError, run_db_init
 from insureco.deployed import CloudFormation
-from insureco.env_file import remove_keys, set_values
-from insureco.environments import PULLED, NotDeployed, settings_for
+from insureco.env_file import remove_keys, set_values, value_of
+from insureco.environments import LOCAL_KEY, PULLED, NotDeployed, settings_for
 from insureco.secret_store import EmptySecret, SecretsManager
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
@@ -68,10 +69,18 @@ def run_env_pull(arguments: argparse.Namespace) -> None:
 
 
 def run_env_clear(_: argparse.Namespace) -> None:
-    """Remove the deployed settings from .env, so everything runs locally again."""
-    if ENV_FILE.exists():
-        ENV_FILE.write_text(remove_keys(ENV_FILE.read_text(), PULLED))
+    """Remove the deployed settings from .env, so everything runs locally again:
+    the worker's key goes back to the local app's direct key, when .env has one."""
+    if not ENV_FILE.exists():
+        return
+    text = remove_keys(ENV_FILE.read_text(), PULLED)
+    local_key = value_of(text, LOCAL_KEY)
+    if local_key:
+        text = set_values(text, {settings.API_KEY: local_key})
+    ENV_FILE.write_text(text)
     print(f"Removed {', '.join(PULLED)} from {ENV_FILE.name}")
+    if local_key:
+        print(f"Set {settings.API_KEY} to {LOCAL_KEY}'s value, for the local app")
 
 
 def add_env_commands(subcommands: argparse._SubParsersAction) -> None:
