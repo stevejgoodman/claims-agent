@@ -45,15 +45,15 @@ Some of the brief is already in the code, so this slice only checks it:
 | `insureco/names.py` (new) | Every deployed name, each written once: the stack name, the role URL secrets, the agent key secrets, the `AppUrl` output | — |
 | `insureco/connect.py` | Gains `CA_BUNDLE` (moved from `db_init`) and `with_ca_bundle(url)` | `psycopg` |
 | `insureco/secret_store.py` (renamed from `db_secrets.py`) | The `Secrets` protocol and the Secrets Manager implementation | `boto3` |
-| `insureco/deployed.py` (new) | The `Deployed` protocol, which reads a stack output, and its CloudFormation implementation. The only other boto3 user | `boto3`, `names` |
+| `insureco/deployed.py` (new) | The `Deployed` protocol, which reads a stack output, and its CloudFormation implementation. The only other boto3 user | `boto3` |
 | `insureco/env_file.py` (new) | Pure functions: set and remove keys in `.env` text, keeping every other line | — |
-| `insureco/environments.py` (new) | `settings_for(env, secrets, deployed)`, the three settings `env pull` writes, and `app_database_url(env, secrets)` for `--env dev` | `names`, `connect`, `secret_store`, `deployed` |
+| `insureco/environments.py` (new) | `settings_for(env, secrets, deployed)`, the three settings `env pull` writes, named by `agent.settings`'s constants so each is written once. Never imported on Lambda | `names`, `connect`, `secret_store`, `deployed`, `agent.settings` |
 | `insureco/cli.py` | Gains `env pull --env dev` and `env clear`, and `--env` on `reset` | `environments`, `env_file` |
 | `backend/database.py` | `engine_for` uses `NullPool` when `deployed()` | `environment` |
 | `backend/lambda_handler.py` (new) | Loads the secrets into the environment once, then `handler = Mangum(app, lifespan="off")` | `insureco.secret_store`, `insureco.names`, `insureco.connect`, `main` |
-| `backend/cli.py` | `seed` and `set-password` take `--env` | `insureco.environments` |
+| `backend/cli.py` | `seed`, `set-password` and `reset` take `--env`, through `app_database_url`, which reads the `insureco_app` secret | `insureco.names`, `insureco.connect`, `insureco.secret_store` |
 
-Dependencies point one way: `backend` → `insureco` (`connect`, `secret_store`, `names`, `environments`), never back.
+Dependencies point one way: `backend` → `insureco` (`connect`, `secret_store`, `names`), never back, and `backend` never imports `agent`. `insureco.environments` and `insureco.cli` import `agent`, which the Lambda never loads.
 
 ### `infra/`
 
@@ -101,11 +101,11 @@ After each phase a fresh subagent reviews the diff against `docs/CODING-STANDARD
 
 `insureco/deployed.py`, `env_file.py`, `environments.py`, `env pull`/`env clear`, and `--env` on `seed`, `reset` and `set-password`.
 
-- [ ] pytest, with a fake `Secrets` and a fake `Deployed`: `env pull --env dev` writes `CLAIMS_AGENT_API` (no trailing `/`), `CLAIMS_AGENT_API_KEY` (the direct key) and `AGENT_DATABASE_URL` (with the bundle path fixed). It replaces those keys if they are already there and leaves every other line and comment as it was. With no `.env`, it creates one.
-- [ ] pytest: `env clear` removes exactly those three keys and nothing else, and saying so is enough when they aren't there.
-- [ ] pytest: a missing stack or an empty secret exits with a message naming it, and `.env` is not touched.
-- [ ] pytest: `seed --env dev` and `set-password --env dev` build their engine from the `insureco_app` secret (fake), not from `DATABASE_URL`, and `reset --env dev` still asks for `--confirm insureco`.
-- [ ] `insureco env pull --help`, `insureco seed --help` and `make check` are green.
+- [x] pytest, with a fake `Secrets` and a fake `Deployed`: `env pull --env dev` writes `CLAIMS_AGENT_API` (no trailing `/`), `CLAIMS_AGENT_API_KEY` (the direct key) and `AGENT_DATABASE_URL` (with the bundle path fixed). It replaces those keys if they are already there and leaves every other line and comment as it was. With no `.env`, it creates one.
+- [x] pytest: `env clear` removes exactly those three keys and nothing else, and saying so is enough when they aren't there.
+- [x] pytest: a missing stack or an empty secret exits with a message naming it, and `.env` is not touched.
+- [x] pytest: `seed --env dev` and `set-password --env dev` build their engine from the `insureco_app` secret (fake), not from `DATABASE_URL`, and `reset --env dev` still asks for `--confirm insureco`. `reset --agent --env dev` is refused, since `--agent` clears whatever `AGENT_DATABASE_URL` names. `CloudFormation.output` is tested against a stand-in boto3 client, and `.env` is written readable only by you.
+- [x] `insureco env pull --help`, `insureco seed --help` and `make check` are green.
 
 ### Phase 5: Docs
 

@@ -452,9 +452,8 @@ def engine() -> Engine:
     return engine_for(database_url())
 
 
-def database_name() -> str:
-    """Name the app's database: `local` for the SQLite file."""
-    url = database_url()
+def database_name(url: str | None) -> str:
+    """Name a database by its URL: `local` for the SQLite file."""
     if not url:
         return "local"
     return make_url(url).database or ""

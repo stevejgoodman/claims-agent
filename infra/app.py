@@ -12,7 +12,7 @@ from account_stack import InsurecoAccount
 from app_stack import InsurecoApp
 from data_stack import InsurecoData
 
-from insureco.names import PROJECT, stack_name
+from insureco.names import APP_STACK, DATA_STACK, PROJECT, stack_name
 
 ENVS = ("dev",)
 # CDK's own setting for which stacks' assets to bundle; the CLI won't take it.
@@ -42,7 +42,7 @@ def build(app: cdk.App) -> None:
     InsurecoData(
         app,
         "InsurecoDevData",
-        stack_name=stack_name(env_name, "data"),
+        stack_name=stack_name(env_name, DATA_STACK),
         env=env,
         env_name=env_name,
         config=config,
@@ -51,7 +51,7 @@ def build(app: cdk.App) -> None:
     InsurecoApp(
         app,
         "InsurecoDevApp",
-        stack_name=stack_name(env_name, "app"),
+        stack_name=stack_name(env_name, APP_STACK),
         env=env,
         env_name=env_name,
     )

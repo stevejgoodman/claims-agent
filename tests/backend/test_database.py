@@ -94,11 +94,9 @@ def test_a_claim_cannot_have_two_unclosed_attempts(db, add_claim):
         db.execute(insert(attempts).values(number=2, **attempt))
 
 
-def test_the_database_is_named_local_without_a_url(monkeypatch):
-    monkeypatch.delenv("DATABASE_URL", raising=False)
-    assert database_name() == "local"
-    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@host/insureco")
-    assert database_name() == "insureco"
+def test_a_database_is_named_by_its_url_or_local_without_one():
+    assert database_name(None) == "local"
+    assert database_name("postgresql://u:p@host/insureco") == "insureco"
 
 
 def test_times_come_back_in_utc_on_sqlite(db, add_claim):

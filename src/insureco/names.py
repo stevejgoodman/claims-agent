@@ -8,6 +8,7 @@ DIRECT, GATEWAY = "direct", "gateway"
 ROUTES = (DIRECT, GATEWAY)
 ENV_VARIABLE = "INSURECO_ENV"
 APP_URL_OUTPUT = "AppUrl"
+DATA_STACK, APP_STACK = "data", "app"
 
 
 def stack_name(env_name: str, part: str) -> str:

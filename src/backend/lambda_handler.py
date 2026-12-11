@@ -15,23 +15,15 @@ from backend.database import DATABASE_URL
 from backend.main import app
 from insureco.connect import with_ca_bundle
 from insureco.names import APP, ENV_VARIABLE, agent_key_secret, database_secret
-from insureco.secret_store import Secrets, SecretsManager
-
-
-def read(secrets: Secrets, name: str) -> str:
-    """A secret's value, refusing an empty secret by name."""
-    value = secrets.read(name)
-    if not value:
-        raise RuntimeError(f"The secret {name} is empty.")
-    return value
+from insureco.secret_store import Secrets, SecretsManager, required
 
 
 def load_secrets(secrets: Secrets, env_name: str) -> None:
     """Set the app's database URL, with this copy's CA bundle, and both agent keys."""
-    database = read(secrets, database_secret(env_name, APP))
+    database = required(secrets, database_secret(env_name, APP))
     os.environ[DATABASE_URL] = with_ca_bundle(database)
     for route, variable in KEYS.items():
-        os.environ[variable] = read(secrets, agent_key_secret(env_name, route))
+        os.environ[variable] = required(secrets, agent_key_secret(env_name, route))
 
 
 @cache

@@ -8,6 +8,7 @@ from psycopg.conninfo import conninfo_to_dict
 from backend import lambda_handler
 from backend.main import make_app
 from insureco.connect import CA_BUNDLE
+from insureco.secret_store import EmptySecret
 
 APP_URL = (
     "postgresql://insureco_app:pw@db.example.com:5432/insureco"
@@ -118,5 +119,5 @@ def test_an_empty_secret_is_refused_by_name(on_lambda, monkeypatch):
         lambda_handler, "SecretsManager", lambda: CountingSecrets(values)
     )
 
-    with pytest.raises(RuntimeError, match="insureco-dev/agent-key/gateway is empty"):
+    with pytest.raises(EmptySecret, match="insureco-dev/agent-key/gateway is empty"):
         lambda_handler.adapter()
