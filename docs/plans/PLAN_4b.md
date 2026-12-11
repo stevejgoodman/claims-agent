@@ -111,8 +111,8 @@ After each phase a fresh subagent reviews the diff against `docs/CODING-STANDARD
 
 `infra/README.md` (the app stack's deploy and teardown, the bundling it needs and the context that skips it), `docs/STATUS.md` (4b's commands and how to switch between local and deployed with `env pull`/`env clear`), and the `.env` settings in the briefs' README if they differ from what was built.
 
-- [ ] A reviewer subagent reads the docs against the code and finds no command or name that differs.
-- [ ] `make check` is green.
+- [x] A reviewer subagent reads the docs against the code and finds no command or name that differs.
+- [x] `make check` is green.
 
 ### Phase 6: Live check
 
