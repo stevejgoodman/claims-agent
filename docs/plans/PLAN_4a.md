@@ -113,14 +113,16 @@ First I read the installed `aws-cdk-lib`'s `DatabaseCluster` for scale to zero, 
 
 Only with your go-ahead, and only the steps the brief lists. Every command is `AWS_PROFILE=AIOps`, us-east-1.
 
-- [ ] `sts get-caller-identity` returns the `AIOps` account's id. I create `infra/local.json` from you: the budget email and the default VPC's ids, which I read with `describe-vpcs` and `describe-subnets`, shown to you first.
-- [ ] `cdk bootstrap` if `CDKToolkit` is missing. I show `cdk diff` for both stacks before each deploy.
-- [ ] Transaction Search: if it's already on in the account, `cdk import` it into `insureco-account`, else deploy it. Then deploy `insureco-account` and `insureco-dev-data`.
-- [ ] I tell you to activate `project` as a cost allocation tag in Billing, which I can't do.
-- [ ] `db-init` runs twice, with `ADMIN_DATABASE_URL` built in the shell from the master secret and the cluster endpoint, never written to a file. The second run's output says nothing changed and the three secrets keep their version ids.
-- [ ] Each role connects with `verify-full`: `insureco_app` creates and drops a table in `app`; `insureco_memory` fails to create one; `insureco_agent` can't read `app`.
-- [ ] With nothing connected, `ServerlessDatabaseCapacity` reaches 0 about 5 minutes later, checked in CloudWatch, and the first connection afterwards resumes it, with the time it took.
-- [ ] I report each stack's resources and the expected idle cost against ADR 0010's about $7 a month, with the live check's own spend.
+- [x] `sts get-caller-identity` returns the `AIOps` account's id. I create `infra/local.json` from you: the budget email and the default VPC's ids, which I read with `describe-vpcs` and `describe-subnets`, shown to you first.
+- [x] `cdk bootstrap` if `CDKToolkit` is missing. I show `cdk diff` for both stacks before each deploy.
+- [x] Transaction Search: if it's already on in the account, `cdk import` it into `insureco-account`, else deploy it. Then deploy `insureco-account` and `insureco-dev-data`.
+- [x] I tell you to activate `project` as a cost allocation tag in Billing, which I can't do.
+- [x] `db-init` runs twice, with `ADMIN_DATABASE_URL` built in the shell from the master secret and the cluster endpoint, never written to a file. The second run's output says nothing changed and the three secrets keep their version ids.
+- [x] Each role connects with `verify-full`: `insureco_app` creates and drops a table in `app`; `insureco_memory` fails to create one; `insureco_agent` can't read `app`.
+- [x] With nothing connected, `ServerlessDatabaseCapacity` reaches 0 about 5 minutes later, checked in CloudWatch, and the first connection afterwards resumes it, with the time it took.
+- [x] I report each stack's resources and the expected idle cost against ADR 0010's about $7 a month, with the live check's own spend.
+
+Result: the stacks deployed with the `AIOps` profile in us-east-1. Transaction Search was already on, so `insureco-account` was deployed with `-c transactionSearch=skip` and the existing config then imported (no drift); the resource has `DeletionPolicy: Retain`. `db-init` ran twice: the second said "Nothing changed." and the three secrets kept one version each. The `GRANT <role> TO CURRENT_USER WITH SET TRUE` works on Aurora. Over `verify-full` each role did what it should and nothing else. Capacity fell from 2 to 0 about 8 minutes after the last connection, and the first connection after that took 14.3 s (the next 0.8 s). Idle cost is estimated at about $5 a month: Secrets Manager $1.60 for four secrets, the public IPv4 address about $3.65, storage pennies, compute $0 while paused; the live check's compute was well under $0.20.
 
 ## Not in this slice
 

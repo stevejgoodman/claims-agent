@@ -16,7 +16,7 @@ Phase 1's three set B runs, the baseline Phase 2's switch-over gate is measured 
 
 ## Next
 
-Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 are merged. Brief 4a (AWS data) is next and brief 4b follows it.
+Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 are merged. Brief 4a (AWS data) is built and deployed to the `AIOps` account (stacks `insureco-account` and `insureco-dev-data`, filled by `insureco db-init`), and brief 4b follows it. The role secrets hold the URLs; run `db-init` again after the worker first starts.
 
 | Brief | Slice | State |
 |---|---|---|
@@ -24,7 +24,7 @@ Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 a
 | 1b | The handler-facing app | merged |
 | 2 | The agent worker, direct route | merged |
 | 3 | The handler pages | merged |
-| 4a | AWS data | in progress (phase 5 of 6: connect timeout and retry; the live check is left) |
+| 4a | AWS data | in progress (built and live-checked; awaiting merge) |
 | 4b | AWS app | not started |
 | 5 | The Gateway route | not started |
 | 6 | The finish line | not started |

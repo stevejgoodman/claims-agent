@@ -31,6 +31,7 @@ def build(app: cdk.App) -> None:
         stack_name="insureco-account",
         env=env,
         budget_email=config.budget_email,
+        transaction_search=app.node.try_get_context("transactionSearch") != "skip",
     )
     InsurecoData(
         app,

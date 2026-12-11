@@ -60,3 +60,24 @@ def test_the_stack_is_tagged_and_not_protected():
 
     assert artifact.tags == {"project": "insureco", "env": "dev"}
     assert not stack.termination_protection
+
+
+def test_transaction_search_can_be_left_out_for_importing_it_later():
+    stack = InsurecoAccount(
+        cdk.App(),
+        "InsurecoAccount",
+        budget_email=EMAIL,
+        transaction_search=False,
+        env=cdk.Environment(account="111111111111", region="us-east-1"),
+    )
+
+    t = Template.from_stack(stack)
+
+    t.resource_count_is("AWS::XRay::TransactionSearchConfig", 0)
+    t.resource_count_is("AWS::Budgets::Budget", 1)
+
+
+def test_the_stack_keeps_transaction_search_when_it_is_removed():
+    t = template()
+
+    t.has_resource("AWS::XRay::TransactionSearchConfig", {"DeletionPolicy": "Retain"})

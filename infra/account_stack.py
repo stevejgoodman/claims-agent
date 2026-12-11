@@ -20,13 +20,19 @@ SPAN_LOG_GROUPS = ("aws/spans", "/aws/application-signals/data")
 
 class InsurecoAccount(cdk.Stack):
     def __init__(
-        self, scope: Construct, construct_id: str, *, budget_email: str, **kwargs
+        self,
+        scope: Construct,
+        construct_id: str,
+        *,
+        budget_email: str,
+        transaction_search: bool = True,
+        **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
-        self._add_transaction_search()
+        self._add_transaction_search(transaction_search)
         self._add_budget(budget_email)
 
-    def _add_transaction_search(self) -> None:
+    def _add_transaction_search(self, include: bool) -> None:
         # X-Ray must be allowed to write spans to CloudWatch Logs; the console
         # adds this policy when it turns the feature on, the API does not.
         def arn(service: str, rest: str) -> str:
@@ -58,10 +64,14 @@ class InsurecoAccount(cdk.Stack):
                 }
             ),
         )
+        if not include:
+            return  # `-c transactionSearch=skip`: it's on already and gets imported
         search = xray.CfnTransactionSearchConfig(
             self, "TransactionSearch", indexing_percentage=100
         )
         search.node.add_dependency(policy)
+        # One per account: removing this stack must not switch it off.
+        search.apply_removal_policy(cdk.RemovalPolicy.RETAIN)
 
     def _add_budget(self, email: str) -> None:
         subscriber = budgets.CfnBudget.SubscriberProperty(
