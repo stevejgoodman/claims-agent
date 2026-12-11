@@ -8,7 +8,7 @@ from langgraph.prebuilt import ToolNode
 from sqlalchemy import select
 
 from agent.app import App
-from agent.routes import Direct
+from agent.routes import Direct, Route
 from agent.steps import StepRecorder
 from agent.tools import ClaimContext, claim_state_graph, claim_tools, tool_error
 from backend.database import steps
@@ -17,15 +17,21 @@ DECIDED_BY = "InsurCore Agent test"
 
 
 def context_for(
-    app: App, claim_id: str, evaluation: bool = False, store: Any = None
+    app: App,
+    claim_id: str,
+    evaluation: bool = False,
+    store: Any = None,
+    route: Route | None = None,
 ) -> ClaimContext:
-    """What a claim agent knows of its claim, read from the app."""
+    """What a claim agent knows of its claim, read from the app, on the direct
+    route unless another is given."""
     claim = app.call("get_claim", {"claim_id": claim_id})
+    on = route or Direct(app, store)
     return ClaimContext(
         claim_id=claim_id,
         customer_id=claim["customer_id"],
         evaluation=evaluation,
-        route=Direct(app, store),
+        route=on.for_claim(claim_id, claim["customer_id"]),
         decided_by=DECIDED_BY,
         recorder=StepRecorder(app, claim_id, f"{claim_id}/test"),
         app=app,

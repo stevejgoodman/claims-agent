@@ -17,6 +17,8 @@ DATA_STACK, APP_STACK = "data", "app"
 # The Gateway's targets, and how it names their tools: `context___lookup_term`.
 APP_TARGET, CONTEXT_TARGET, MEMORY_TARGET = "app", "context", "memory"
 TOOL_SEPARATOR = "___"
+# The Cognito resource server is the project, and the agent's one scope on it.
+AGENT_SCOPE = "agent"
 
 
 def stack_name(env_name: str, part: str) -> str:
@@ -37,6 +39,16 @@ def agent_key_secret(env_name: str, route: str) -> str:
 def gateway_name(env_name: str) -> str:
     """The Gateway's name, such as `insureco-dev-gateway`."""
     return f"{PROJECT}-{env_name}-gateway"
+
+
+def tool_name(target: str, operation: str) -> str:
+    """A tool as the Gateway names it, such as `app___get_claim`."""
+    return f"{target}{TOOL_SEPARATOR}{operation}"
+
+
+def agent_scope() -> str:
+    """The scope a token for the agent's client asks for: `insureco/agent`."""
+    return f"{PROJECT}/{AGENT_SCOPE}"
 
 
 def gateway_log_group(env_name: str) -> str:

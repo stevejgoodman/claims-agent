@@ -2,6 +2,7 @@
 AGENT_DATABASE_URL is set, otherwise in SQLite files in `.local/`."""
 
 import sqlite3
+import time
 from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -27,6 +28,10 @@ LOCAL = Path(__file__).resolve().parents[2] / ".local"
 CHECKPOINT_FILE = LOCAL / "checkpoints.db"
 MEMORY_FILE = memory.LOCAL_FILE
 PREFIXES = ("checkpoint", "store")
+# Held while the saver and the store set up, so a worker and `insureco work`
+# started together on an empty schema don't both run the same migration.
+SETUP_LOCK = 4_756_801
+LOCK_POLL_SECONDS = 0.2
 
 
 @dataclass
@@ -74,8 +79,26 @@ def persistence(
         return
     with pool_for(url) as pool:
         saver = PostgresSaver(pool)
-        saver.setup()
-        yield Persistence(saver, memory.open_store(embed, pool))
+        with setting_up(pool):
+            saver.setup()
+            store = memory.open_store(embed, pool)
+        yield Persistence(saver, store)
+
+
+@contextmanager
+def setting_up(pool: ConnectionPool[Any]) -> Generator[None]:
+    """Hold the setup lock, on a connection of its own, while the body runs. The
+    lock is tried, not waited on, so a waiting process holds no statement open:
+    the saver's `CREATE INDEX CONCURRENTLY` waits for every open one to end."""
+    with pool.connection() as connection:
+        while not connection.execute(
+            "SELECT pg_try_advisory_lock(%s) AS taken", (SETUP_LOCK,)
+        ).fetchone()["taken"]:
+            time.sleep(LOCK_POLL_SECONDS)
+        try:
+            yield
+        finally:
+            connection.execute("SELECT pg_advisory_unlock(%s)", (SETUP_LOCK,))
 
 
 def clear() -> str:

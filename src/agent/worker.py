@@ -14,16 +14,21 @@ from agent import settings
 from agent.app import App, AppError
 from agent.configuration import MODEL, REASONING_EFFORT
 from agent.dispatcher import RETRY, work_run
+from agent.gateway import gateway_from_environment
 from agent.harness import Harness, Models
 from agent.models import chat_model
 from agent.persistence import Persistence
+from agent.routes import Direct, GatewayFailed, Route
 from agent.tracing import flush_traces
 
 log = logging.getLogger(__name__)
 
 POLL_SECONDS = 10
-ROUTE = "direct"
 INTERRUPTED = 130
+NO_AGENT_DATABASE = (
+    "AGENT_DATABASE_URL isn't set, so memory is saved to SQLite in .local/ and "
+    "the memory Lambda behind the Gateway won't find it"
+)
 
 
 def make_models() -> Models:
@@ -52,7 +57,7 @@ class Worker:
 
     def poll(self) -> dict[str, Any] | None:
         """Poll once, which is also the heartbeat, and work the run it takes."""
-        run = self.app.next_run(ROUTE)
+        run = self.app.next_run(self.harness.route.kind)
         if run is not None:
             self.work(run)
         return run
@@ -76,7 +81,7 @@ class Worker:
         other run, since only one runs at a time."""
         while not done.wait(self.poll_seconds):
             try:
-                self.app.next_run(ROUTE)
+                self.app.next_run(self.harness.route.kind)
             except Exception as error:  # the heartbeat must never stop the run
                 log.warning("Heartbeat failed: %s", error)
 
@@ -114,6 +119,21 @@ class Worker:
         signal.signal(signal.SIGTERM, stop)
 
 
+def choose_route(app: App, kept: Persistence, **gateway: Any) -> Route:
+    """The route every claim takes, chosen once at start: the Gateway when
+    GATEWAY_URL is set, checked now, or direct. A Gateway that fails its check
+    exits with the error, and never falls back to direct."""
+    try:
+        route = gateway_from_environment(**gateway)
+    except GatewayFailed as error:
+        raise SystemExit(f"The Gateway route can't start: {error}") from error
+    if route is None:
+        return Direct(app, kept.store)
+    if settings.database_url() is None:
+        log.warning(NO_AGENT_DATABASE)
+    return route
+
+
 def make_harness(app: App, kept: Persistence) -> Harness:
-    """The harness over the real models."""
-    return Harness(app, kept, make_models())
+    """The harness over the real models, on the route chosen at start."""
+    return Harness(app, kept, make_models(), choose_route(app, kept))

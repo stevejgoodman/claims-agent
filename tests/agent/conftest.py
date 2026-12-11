@@ -2,6 +2,10 @@
 
 import pytest
 from langchain_core.embeddings import DeterministicFakeEmbedding
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from agent.app import App
 from memory_store import store as memory
@@ -40,3 +44,21 @@ def store(tmp_path):
     return memory.open_store(
         DeterministicFakeEmbedding(size=DIMENSIONS), sqlite_file=tmp_path / "m.db"
     )
+
+
+EXPORTER = InMemorySpanExporter()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def provider():
+    """One tracer provider for the whole run, since OpenTelemetry takes only the
+    first, exporting to memory."""
+    sdk = TracerProvider()
+    sdk.add_span_processor(SimpleSpanProcessor(EXPORTER))
+    trace.set_tracer_provider(sdk)
+
+
+@pytest.fixture
+def spans():
+    EXPORTER.clear()
+    return EXPORTER

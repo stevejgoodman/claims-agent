@@ -1,9 +1,5 @@
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
-from opentelemetry import trace
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from sqlalchemy import select
 
 from agent.configuration import INSTRUCTIONS  # noqa: F401
@@ -12,23 +8,6 @@ from agent.persistence import Persistence
 from backend.database import attempts
 from tests.agent.stubs import Screener, Script, approval
 from tests.agent.test_claim_graph import steps_of  # noqa: F401
-
-EXPORTER = InMemorySpanExporter()
-
-
-@pytest.fixture(scope="session", autouse=True)
-def provider():
-    """One tracer provider for the whole run, since OpenTelemetry takes only the
-    first, exporting to memory."""
-    sdk = TracerProvider()
-    sdk.add_span_processor(SimpleSpanProcessor(EXPORTER))
-    trace.set_tracer_provider(sdk)
-
-
-@pytest.fixture
-def spans():
-    EXPORTER.clear()
-    return EXPORTER
 
 
 def names(spans) -> list[str]:

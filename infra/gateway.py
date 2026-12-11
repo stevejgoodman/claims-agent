@@ -22,6 +22,7 @@ from backend.agent_key import API_KEY_HEADER
 from backend.gateway_openapi import gateway_openapi
 from backend.main import make_app
 from insureco.names import (
+    AGENT_SCOPE,
     APP_TARGET,
     CLIENT_ID_OUTPUT,
     CONTEXT_TARGET,
@@ -40,7 +41,6 @@ from insureco.names import (
 
 PRE_TOKEN = Path(__file__).with_name("pre_token.py")
 TOKEN_LIFETIME = cdk.Duration.minutes(60)
-SCOPE = "agent"
 TARGET_CONCURRENCY = 5
 CONTEXT_MEMORY_MB, CONTEXT_TIMEOUT = 512, cdk.Duration.seconds(30)
 MEMORY_MEMORY_MB, MEMORY_TIMEOUT = 1024, cdk.Duration.seconds(60)
@@ -84,7 +84,7 @@ class AgentClient(Construct):
             cognito.LambdaVersion.V3_0,
         )
         agent_scope = cognito.ResourceServerScope(
-            scope_name=SCOPE, scope_description="The claim agent's Gateway calls"
+            scope_name=AGENT_SCOPE, scope_description="The claim agent's Gateway calls"
         )
         server = self.pool.add_resource_server(
             "ResourceServer", identifier=PROJECT, scopes=[agent_scope]
