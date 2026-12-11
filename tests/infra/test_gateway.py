@@ -149,10 +149,7 @@ def test_the_role_invokes_only_the_two_functions_and_reads_none_of_our_secrets()
         statement
         for statement in statements
         if any(a.startswith("secretsmanager:") for a in actions_of(statement))
-        and statement["Effect"] == "Allow"
     ]
-    denied = [statement for statement in statements if statement["Effect"] == "Deny"]
-    provider_id = ref_of(found, "AWS::BedrockAgentCore::ApiKeyCredentialProvider")
 
     assert len(invoked) == 2
     assert any("LambdaTargetsContext" in resource for resource in invoked)
@@ -160,11 +157,6 @@ def test_the_role_invokes_only_the_two_functions_and_reads_none_of_our_secrets()
     assert len(secrets) == 1
     assert actions_of(secrets[0]) == ["secretsmanager:GetSecretValue"]
     assert "secret:bedrock-agentcore-identity!*" in str(secrets[0]["Resource"])
-    assert len(denied) == 1
-    assert actions_of(denied[0]) == ["secretsmanager:GetSecretValue"]
-    assert denied[0]["NotResource"] == {
-        "Fn::GetAtt": [provider_id, "ApiKeySecretArn.SecretArn"]
-    }
     for statement in statements:
         assert "insureco-dev/" not in str(statement.get("Resource"))
         assert "*" not in actions_of(statement)

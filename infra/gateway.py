@@ -9,7 +9,6 @@ from typing import cast
 import aws_cdk as cdk
 from aws_cdk import aws_bedrockagentcore as agentcore
 from aws_cdk import aws_cognito as cognito
-from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_logs as logs
 from aws_cdk import aws_secretsmanager as secretsmanager
@@ -247,11 +246,11 @@ class AgentGateway(Construct):
                 policy_engine=engine, mode=agentcore.PolicyEngineMode.LOG_ONLY
             ),
         )
-        # The L2 grants AgentCore Identity's secrets by prefix; the Deny below
-        # narrows that to the one secret holding the key's copy.
+        # The L2 grants AgentCore Identity's secrets by prefix, and CloudFormation
+        # gives no way to name the key's copy alone (PLAN_5, point 2).
         cdk.Annotations.of(self.gateway).acknowledge_warning(
             "aws-cdk-lib.aws-bedrockagentcore:wildcardSecretArnGrant",
-            "Narrowed by a Deny on every secret but the key's copy",
+            "The key's copy can't be named; the prefix is AgentCore Identity's own",
         )
         provider = agentcore.ApiKeyCredentialProvider(
             self,
@@ -259,7 +258,6 @@ class AgentGateway(Construct):
             api_key_credential_provider_name=f"{gateway_name(env_name)}-app-key",
             api_key=backends.gateway_key.secret_value,
         )
-        self.read_only_the_keys_copy(provider)
         app_target = self.gateway.add_open_api_target(
             "App",
             gateway_target_name=APP_TARGET,
@@ -312,34 +310,6 @@ class AgentGateway(Construct):
         # A Gateway made here always has its URL; only an imported one may not.
         url = cast(str, self.gateway.gateway_url)
         cdk.CfnOutput(stack, GATEWAY_URL_OUTPUT, value=url)
-
-    def read_only_the_keys_copy(
-        self, provider: agentcore.ApiKeyCredentialProvider
-    ) -> None:
-        """Deny the role every secret but the one AgentCore Identity keeps the
-        key's copy in. The L2's own ARN for it is the whole object, so the
-        secret's ARN is read from CloudFormation's nested attribute."""
-        provider_resource = cast(
-            agentcore.CfnApiKeyCredentialProvider, provider.node.default_child
-        )
-        keys_copy = cdk.Fn.get_att(
-            provider_resource.logical_id, "ApiKeySecretArn.SecretArn"
-        ).to_string()
-        self.gateway.role.add_to_principal_policy(
-            iam.PolicyStatement(
-                effect=iam.Effect.DENY,
-                actions=["secretsmanager:GetSecretValue"],
-                not_resources=[keys_copy],
-            )
-        )
-        # The resource's registry schema defines this nested attribute; CDK's
-        # validator knows only the documented top-level ones.
-        cdk.Validations.of(self.gateway).acknowledge(
-            cdk.Acknowledgment(
-                id="CloudFormation-Validate::E9004",
-                reason="ApiKeySecretArn.SecretArn is in the resource's registry schema",
-            )
-        )
 
     def deliver_logs_and_traces(self, env_name: str) -> None:
         """Send the Gateway's logs to a log group kept 7 days, and its traces to
