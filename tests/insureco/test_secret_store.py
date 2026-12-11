@@ -1,8 +1,8 @@
 import pytest
 from botocore.exceptions import ClientError
 
-from insureco import db_secrets
-from insureco.db_secrets import SecretsManager
+from insureco import secret_store
+from insureco.secret_store import SecretsManager
 
 
 def error(code: str) -> ClientError:
@@ -30,7 +30,7 @@ class FakeClient:
 
 
 def manager(monkeypatch, client: FakeClient) -> SecretsManager:
-    monkeypatch.setattr(db_secrets.boto3, "client", lambda _: client)
+    monkeypatch.setattr(secret_store.boto3, "client", lambda _: client)
     return SecretsManager()
 
 

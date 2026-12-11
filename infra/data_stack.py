@@ -13,16 +13,11 @@ from aws_cdk import aws_secretsmanager as secretsmanager
 from constructs import Construct
 from local_config import Config
 
-DATABASE = "insureco"
-ROLES = ("insureco_app", "insureco_agent", "insureco_memory")
+from insureco.names import DATABASE, ROLES, database_secret
+
 ENGINE_VERSION = rds.AuroraPostgresEngineVersion.VER_17_9
 MAX_ACU = 2
 AUTO_PAUSE = cdk.Duration.minutes(5)
-
-
-def secret_name(env_name: str, role: str) -> str:
-    """The name of ``role``'s URL secret, which db-init fills and the app reads."""
-    return f"insureco-{env_name}/database/{role}"
 
 
 class InsurecoData(cdk.Stack):
@@ -82,7 +77,7 @@ class InsurecoData(cdk.Stack):
             secretsmanager.CfnSecret(
                 self,
                 f"{role}Secret",
-                name=secret_name(env_name, role),
+                name=database_secret(env_name, role),
                 description=f"Connection URL for the {role} database role",
             )
 

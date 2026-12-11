@@ -5,7 +5,7 @@ import getpass
 import sys
 
 from backend.accounts import set_password
-from backend.database import database_name, engine
+from backend.database import DATABASE_URL, database_name, engine
 from backend.passwords import check_rule
 from backend.seed import SEED_PASSWORD_VARIABLE, reset, seed, seed_passwords
 
@@ -49,7 +49,7 @@ def run_reset(arguments: argparse.Namespace) -> None:
     """Drop the app's tables, once the database is named to confirm it."""
     name = database_name()
     if not name:
-        sys.exit("Not reset: DATABASE_URL names no database.")
+        sys.exit(f"Not reset: {DATABASE_URL} names no database.")
     if arguments.confirm != name:
         sys.exit(
             f"Not reset: this would drop the tables in {name!r}. "

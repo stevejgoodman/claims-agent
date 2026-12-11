@@ -1,0 +1,23 @@
+"""Every deployed name, each written once, for the CDK app and the code alike."""
+
+PROJECT = "insureco"
+DATABASE = "insureco"
+APP, AGENT, MEMORY = "insureco_app", "insureco_agent", "insureco_memory"
+ROLES = (APP, AGENT, MEMORY)
+ENV_VARIABLE = "INSURECO_ENV"
+APP_URL_OUTPUT = "AppUrl"
+
+
+def stack_name(env_name: str, part: str) -> str:
+    """A stack's name, such as `insureco-dev-app`."""
+    return f"{PROJECT}-{env_name}-{part}"
+
+
+def database_secret(env_name: str, role: str) -> str:
+    """The secret holding a database role's URL, which db-init fills."""
+    return f"{PROJECT}-{env_name}/database/{role}"
+
+
+def agent_key_secret(env_name: str, route: str) -> str:
+    """The secret holding the agent key for a route, which the app stack generates."""
+    return f"{PROJECT}-{env_name}/agent-key/{route}"

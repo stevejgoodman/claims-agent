@@ -9,7 +9,7 @@ from agent.cli import run_reset_agent
 from backend.cli import add_commands as add_app_commands
 from backend.cli import run_reset
 from insureco.db_init import DbInitError, run_db_init
-from insureco.db_secrets import SecretsManager
+from insureco.secret_store import SecretsManager
 
 
 def run_reset_either(arguments: argparse.Namespace) -> None:

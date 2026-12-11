@@ -1,7 +1,8 @@
 """The app's tables, the engine that reaches them, and inserting rows only if absent.
 
 With DATABASE_URL set the app uses Postgres, where the tables sit in schema `app`;
-otherwise a SQLite file in `.local/`.
+otherwise a SQLite file in `.local/`. On Lambda each copy of the app opens a
+connection per request and keeps none.
 """
 
 import os
@@ -41,7 +42,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.engine.interfaces import DBAPIConnection
-from sqlalchemy.pool import ConnectionPoolEntry
+from sqlalchemy.pool import ConnectionPoolEntry, NullPool
 
 from backend.enums import (
     FEWEST_CLAIM_AGENTS,
@@ -55,11 +56,13 @@ from backend.enums import (
     RunStatus,
     StepKind,
 )
+from backend.environment import deployed
 from insureco.connect import connect
 
 ROOT = Path(__file__).resolve().parents[2]
 SQLITE_FILE = ROOT / ".local" / "app.db"
 SCHEMA = "app"
+DATABASE_URL = "DATABASE_URL"
 POOL_SIZE = 4
 POOL_WAIT_SECONDS = 120
 ACTIVE_RUN = (RunStatus.REQUESTED, RunStatus.RUNNING)
@@ -410,12 +413,19 @@ def engine_for(url: str | None) -> Engine:
         event.listen(sqlite_engine, "connect", _on_sqlite_connect)
         event.listen(sqlite_engine, "begin", _begin_on_sqlite)
         return sqlite_engine
+    pooling: dict[str, Any] = (
+        {"poolclass": NullPool}
+        if deployed()
+        else {
+            "pool_size": POOL_SIZE,
+            "max_overflow": 0,
+            "pool_timeout": POOL_WAIT_SECONDS,
+        }
+    )
     postgres_engine = create_engine(
         address.set(drivername="postgresql+psycopg"),
-        pool_size=POOL_SIZE,
-        max_overflow=0,
-        pool_timeout=POOL_WAIT_SECONDS,
         execution_options={"schema_translate_map": {None: SCHEMA}},
+        **pooling,
     )
     event.listen(postgres_engine, "do_connect", _connect_to_postgres)
     return postgres_engine
@@ -433,7 +443,7 @@ def _connect_to_postgres(
 
 def database_url() -> str | None:
     """The app's database URL, from DATABASE_URL; none means the local SQLite file."""
-    return os.getenv("DATABASE_URL")
+    return os.getenv(DATABASE_URL)
 
 
 @cache

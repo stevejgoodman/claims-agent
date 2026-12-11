@@ -11,8 +11,9 @@ import local_config
 from account_stack import InsurecoAccount
 from data_stack import InsurecoData
 
+from insureco.names import PROJECT, stack_name
+
 ENVS = ("dev",)
-PROJECT = "insureco"
 
 
 def build(app: cdk.App) -> None:
@@ -28,7 +29,7 @@ def build(app: cdk.App) -> None:
     InsurecoAccount(
         app,
         "InsurecoAccount",
-        stack_name="insureco-account",
+        stack_name=f"{PROJECT}-account",
         env=env,
         budget_email=config.budget_email,
         transaction_search=app.node.try_get_context("transactionSearch") != "skip",
@@ -36,7 +37,7 @@ def build(app: cdk.App) -> None:
     InsurecoData(
         app,
         "InsurecoDevData",
-        stack_name=f"insureco-{env_name}-data",
+        stack_name=stack_name(env_name, "data"),
         env=env,
         env_name=env_name,
         config=config,
