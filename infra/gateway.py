@@ -240,7 +240,15 @@ class AgentGateway(Construct):
             authorizer_configuration=agentcore.GatewayAuthorizer.using_cognito(
                 user_pool=client.pool, allowed_clients=[client.client]
             ),
-            protocol_configuration=agentcore.McpProtocolConfiguration(),
+            # AgentCore refuses an empty MCP configuration. The first version
+            # is the one our mcp client asks for.
+            protocol_configuration=agentcore.McpProtocolConfiguration(
+                supported_versions=[
+                    agentcore.MCPProtocolVersion.MCP_2025_11_25,
+                    agentcore.MCPProtocolVersion.MCP_2025_06_18,
+                    agentcore.MCPProtocolVersion.MCP_2025_03_26,
+                ]
+            ),
             exception_level=agentcore.GatewayExceptionLevel.DEBUG,
             policy_engine_configuration=agentcore.GatewayPolicyEngineConfig(
                 policy_engine=engine, mode=agentcore.PolicyEngineMode.LOG_ONLY

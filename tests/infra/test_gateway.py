@@ -62,7 +62,10 @@ def test_errors_are_debug_semantic_search_is_off_and_the_policy_logs_only():
     assert gateway["Name"] == "insureco-dev-gateway"
     assert gateway["ExceptionLevel"] == "DEBUG"
     assert gateway["ProtocolType"] == "MCP"
-    assert "SearchType" not in gateway["ProtocolConfiguration"]["Mcp"]
+    mcp = gateway["ProtocolConfiguration"]["Mcp"]
+    assert "SearchType" not in mcp
+    # AgentCore refuses an empty MCP configuration at deploy, though synth allows it.
+    assert set(mcp["SupportedVersions"]) == {"2025-11-25", "2025-06-18", "2025-03-26"}
     assert gateway["PolicyEngineConfiguration"]["Mode"] == "LOG_ONLY"
     engine = ref_of(found, "AWS::BedrockAgentCore::PolicyEngine")
     assert gateway["PolicyEngineConfiguration"]["Arn"] == {
