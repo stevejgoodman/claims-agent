@@ -208,3 +208,24 @@ def test_the_memory_zip_holds_the_store_and_the_ca_bundle(repo, tmp_path):
         "src/insureco/secret_store.py",
         "infra/certs/global-bundle.pem",
     }
+
+
+def test_each_zip_in_a_stack_is_bundled_on_its_own(repo, monkeypatch):
+    """CDK caches a bundle by its source and options, and all three zips share
+    `src`, so without something to tell them apart every function got the first."""
+    monkeypatch.setattr(bundle.shutil, "which", lambda tool: tool)
+    recorder = Recorder()
+    app = cdk.App()
+    stack = cdk.Stack(app, "Bundled")
+    for name, zip_ in (("Context", CONTEXT_ZIP), ("Memory", MEMORY_ZIP)):
+        lambda_.Function(
+            stack,
+            name,
+            runtime=bundle.RUNTIME,
+            handler=HANDLER,
+            code=lambda_code(Bundle(zip_, recorder, repo)),
+        )
+    app.synth()
+
+    groups = {arg for command, _ in recorder.commands for arg in command}
+    assert {"context", "memory"} <= groups

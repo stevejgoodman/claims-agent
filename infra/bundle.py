@@ -172,6 +172,9 @@ def lambda_code(bundle: Bundle) -> lambda_.Code:
         # CDK requires an image; local bundling always handles the asset.
         bundling=cdk.BundlingOptions(
             image=RUNTIME.bundling_image,
+            # CDK reuses a bundle whose source and options match, and every zip
+            # shares `src`: naming the zip here keeps the three apart.
+            environment={"INSURECO_ZIP": bundle.zip.group},
             # jsii.implements makes it an ILocalBundling, which ty can't see.
             local=bundle,  # ty: ignore[invalid-argument-type]
         ),
