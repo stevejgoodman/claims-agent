@@ -141,14 +141,21 @@ The credential provider, the Gateway, its three targets, the log and trace deliv
 
 Only with your go-ahead, and only the steps the brief lists. Every command uses `AWS_PROFILE=AIOps` in us-east-1.
 
-- [ ] I show you `cdk diff insureco-dev-app -c reservedConcurrency=off`, then deploy it.
-- [ ] You put the OpenAI key in `insureco-dev/openai-key` (so it never passes through me), and I check that the secret has a value without reading it.
-- [ ] `insureco env pull --env dev`. The worker starts with `GATEWAY_URL` set, lists the 14 tools and gets a token.
-- [ ] The `-m aurora` memory test passes against the deployed store.
-- [ ] `insureco work <the oldest waiting claim>` records a complete Decision through the Gateway. Its steps on the claim page show `app___…` names, and its Payment went through `app___pay_claim`.
-- [ ] In CloudWatch: the Gateway's spans for that attempt, with its LOG_ONLY policy decisions, joined to the worker's trace id.
-- [ ] `insureco env clear` takes `.env` back to local mode.
-- [ ] I report what it spent: the models' cost from the attempt's record, the Gateway's and Lambdas' calls, and the stack's added idle cost (one more secret at about $0.40 a month, with Cognito's Essentials plan, the Gateway and the Lambdas costing nothing while idle).
+- [x] I show you `cdk diff insureco-dev-app -c reservedConcurrency=off`, then deploy it.
+- [x] You put the OpenAI key in `insureco-dev/openai-key` (so it never passes through me), and I check that the secret has a value without reading it.
+- [x] `insureco env pull --env dev`. The worker starts with `GATEWAY_URL` set, lists the 14 tools and gets a token.
+- [x] The `-m aurora` memory test passes against the deployed store.
+- [x] `insureco work <the oldest waiting claim>` records a complete Decision through the Gateway. Its steps on the claim page show `app___…` names, and its Payment went through `app___pay_claim`.
+- [x] In CloudWatch: the Gateway's spans for that attempt, with its LOG_ONLY policy decisions, joined to the worker's trace id.
+- [x] `insureco env clear` takes `.env` back to local mode.
+- [x] I report what it spent: the models' cost from the attempt's record, the Gateway's and Lambdas' calls, and the stack's added idle cost (one more secret at about $0.40 a month, with Cognito's Essentials plan, the Gateway and the Lambdas costing nothing while idle).
+
+What the live check found and fixed (each with a test, then redeployed with the user's go-ahead):
+
+- AgentCore refuses an empty MCP protocol configuration at deploy, though synth allows it. The Gateway names its supported versions (2025-11-25, 2025-06-18 and 2025-03-26); our `mcp` client negotiates 2025-11-25.
+- LangGraph's `store.search` refreshes TTLs by default, which is an `UPDATE` the SELECT-only `insureco_memory` is refused. The memory search passes `refresh_ttl=False`.
+- CDK reuses a bundle whose source and options match, and all three zips bundle from `src`, so the context and memory functions had been deployed with the app's zip. Each zip's name now goes in its bundling environment.
+- Each Gateway call costs four round trips, not two: `initialize`, `notifications/initialized`, `tools/list` (the `mcp` client lists the tools to validate a result's output schema) and `tools/call`, about 1 s in all. Caching a session per attempt would cut that; not done here.
 
 ## Not in this slice
 
