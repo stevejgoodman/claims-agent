@@ -1,0 +1,188 @@
+"""A stand-in AgentCore Gateway and Cognito, in-process, for the Gateway route's tests.
+
+The Gateway is a small MCP server over streamable HTTP, answering JSON-RPC by hand,
+since an MCP server library turns a tool's error into an `isError` result and can't
+answer with the Policy's `-32002`. It names tools `<target>___<operation>`, sends
+`app___…` to the app in-process with the gateway key, and calls the context and
+memory Lambda handlers in-process with the Gateway's client context. It can be made
+to answer `isError`, refuse with `-32002`, turn a token away with a 401, leave a
+tool out, or drop the connection."""
+
+import itertools
+import json
+from contextlib import nullcontext
+from dataclasses import dataclass, field
+from typing import Any
+from urllib.parse import parse_qs
+
+import httpx
+from fastapi.testclient import TestClient
+from starlette.applications import Starlette
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
+from starlette.routing import Route
+
+from agent.app import OPERATIONS
+from agent.gateway import expected_tools
+from agent.mcp_calls import POLICY_REFUSED, McpServer
+from agent.tokens import Cognito
+from context_layer import lambda_handler as context_lambda
+from insureco.lambda_target import call_tool
+from insureco.names import APP_TARGET, CONTEXT_TARGET, TOOL_SEPARATOR
+from memory_store.lambda_handler import MemoryTarget
+from tests.backend.conftest import GATEWAY_KEY
+from tests.gateway_context import gateway_context
+
+URL = "https://gateway.test/mcp"
+TOKEN_URL = "https://cognito.test/oauth2/token"  # noqa: S105 (a stand-in's URL)
+APP_ERROR = "Client error: API request failed with status: {status} - {body}"
+
+
+@dataclass
+class StandInGateway:
+    """The stand-in Gateway, over the app's test client and a memory store."""
+
+    app: TestClient
+    store: Any = None
+    tools: set[str] = field(default_factory=expected_tools)
+    refuse: dict[str, str] = field(default_factory=dict)
+    errors: dict[str, str] = field(default_factory=dict)
+    turn_away: int = 0
+    turn_away_with: int = 401
+    drop: bool = False
+    requests: list[dict[str, Any]] = field(default_factory=list)
+    called: list[str] = field(default_factory=list)
+
+    def asgi(self) -> Starlette:
+        return Starlette(
+            routes=[Route("/mcp", self.handle, methods=["GET", "POST", "DELETE"])]
+        )
+
+    async def handle(self, request: Request) -> Response:
+        if request.method != "POST":
+            return Response(status_code=405)
+        message = await request.json()
+        self.requests.append({"headers": dict(request.headers), "message": message})
+        if not request.headers.get("authorization", "").startswith("Bearer "):
+            return Response(status_code=401)
+        if self.turn_away:
+            self.turn_away -= 1
+            return Response(status_code=self.turn_away_with)
+        if "id" not in message:
+            return Response(status_code=202)
+        answer = self.answer(message["method"], message.get("params") or {})
+        return JSONResponse({"jsonrpc": "2.0", "id": message["id"], **answer})
+
+    def answer(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
+        if method == "initialize":
+            return {
+                "result": {
+                    "protocolVersion": params["protocolVersion"],
+                    "capabilities": {"tools": {}},
+                    "serverInfo": {"name": "stand-in-gateway", "version": "1"},
+                }
+            }
+        if method == "tools/list":
+            listed = [
+                {"name": name, "inputSchema": {"type": "object"}}
+                for name in sorted(self.tools)
+            ]
+            return {"result": {"tools": listed}}
+        return self.call(params["name"], params.get("arguments") or {})
+
+    def call(self, name: str, inputs: dict[str, Any]) -> dict[str, Any]:
+        self.called.append(name)
+        if name in self.refuse:
+            return {"error": {"code": POLICY_REFUSED, "message": self.refuse[name]}}
+        if name in self.errors:
+            return result(self.errors[name], error=True)
+        target, _, operation = name.partition(TOOL_SEPARATOR)
+        if target == APP_TARGET:
+            return self.on_app(operation, inputs)
+        try:
+            if target == CONTEXT_TARGET:
+                answer = context_lambda.handler(inputs, gateway_context(name))
+            else:
+                tools = MemoryTarget(lambda: nullcontext(self.store)).tools()
+                answer = call_tool(tools, inputs, gateway_context(name))
+        except Exception as error:  # the Gateway hands a Lambda's error back
+            return result(str(error), error=True)
+        return result(json.dumps(answer))
+
+    def on_app(self, operation: str, inputs: dict[str, Any]) -> dict[str, Any]:
+        method, path = OPERATIONS[operation]
+        rest = {key: value for key, value in inputs.items() if key != "claim_id"}
+        response = self.app.request(
+            method,
+            path.format(claim_id=inputs["claim_id"]),
+            json=rest if method == "POST" else None,
+            headers={"X-API-Key": GATEWAY_KEY},
+        )
+        if response.is_error:
+            text = APP_ERROR.format(status=response.status_code, body=response.text)
+            return result(text, error=True)
+        return result(response.text)
+
+    def client_factory(self):
+        """The MCP client's httpx client, sending to this stand-in in-process."""
+        gateway = self
+
+        class Dropping(httpx.AsyncBaseTransport):
+            def __init__(self) -> None:
+                self.inner = httpx.ASGITransport(app=gateway.asgi())
+
+            async def handle_async_request(self, request):
+                if gateway.drop:
+                    raise httpx.RemoteProtocolError("Server disconnected")
+                return await self.inner.handle_async_request(request)
+
+        def factory(headers=None, timeout=None, auth=None) -> httpx.AsyncClient:
+            return httpx.AsyncClient(
+                transport=Dropping(), headers=headers, timeout=timeout, auth=auth
+            )
+
+        return factory
+
+    def server(self) -> McpServer:
+        return McpServer(URL, self.client_factory())
+
+
+def result(text: str, error: bool = False) -> dict[str, Any]:
+    return {"result": {"content": [{"type": "text", "text": text}], "isError": error}}
+
+
+@dataclass
+class StandInCognito:
+    """A stand-in token endpoint that hands out numbered tokens, each valid for
+    `lifetime` seconds on a clock the test moves."""
+
+    lifetime: float = 3600
+    now: float = 0.0
+    refuse: bool = False
+    forms: list[dict[str, str]] = field(default_factory=list)
+    numbers: Any = field(default_factory=lambda: itertools.count(1))
+
+    def handle(self, request: httpx.Request) -> httpx.Response:
+        form = {k: v[0] for k, v in parse_qs(request.content.decode()).items()}
+        self.forms.append(form)
+        if self.refuse:
+            return httpx.Response(400, json={"error": "invalid_client"})
+        return httpx.Response(
+            200,
+            json={
+                "access_token": f"token-{next(self.numbers)}",
+                "expires_in": self.lifetime,
+                "token_type": "Bearer",
+            },
+        )
+
+    def cognito(self) -> Cognito:
+        client = httpx.Client(transport=httpx.MockTransport(self.handle))
+        return Cognito(TOKEN_URL, "client", "secret", client, clock=lambda: self.now)
+
+    @property
+    def metadata(self) -> list[dict[str, str]]:
+        """The client metadata each token request carried."""
+        return [
+            json.loads(form.get("aws_client_metadata", "{}")) for form in self.forms
+        ]

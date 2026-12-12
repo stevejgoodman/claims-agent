@@ -8,7 +8,6 @@ from typing import Any
 from langchain_core.embeddings import Embeddings
 from langgraph.store.base import BaseStore
 from langgraph.store.postgres import PostgresStore
-from langgraph.store.sqlite import SqliteStore
 from psycopg_pool import ConnectionPool
 
 from memory_store.settings import (
@@ -44,6 +43,8 @@ def open_store(
     if pool is not None:
         store = PostgresStore(pool, index=config)  # ty: ignore[invalid-argument-type]
     else:
+        from langgraph.store.sqlite import SqliteStore  # noqa: PLC0415 (not on Lambda)
+
         sqlite_file.parent.mkdir(parents=True, exist_ok=True)
         connection = sqlite3.connect(
             sqlite_file, check_same_thread=False, isolation_level=None
@@ -66,5 +67,8 @@ def search(
 ) -> list[Recalled]:
     """Search one customer's memory for what bears on a claim of theirs, leaving
     out that claim's own save."""
-    found = store.search(namespace(customer_id), query=query, limit=RESULTS + 1)
+    # No TTL refresh: that's an UPDATE, and insureco_memory may only read.
+    found = store.search(
+        namespace(customer_id), query=query, limit=RESULTS + 1, refresh_ttl=False
+    )
     return [Recalled(**item.value) for item in found if item.key != claim_id][:RESULTS]

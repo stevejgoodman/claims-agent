@@ -59,7 +59,7 @@ The app and the worker each fall back to SQLite on their own when their database
 |---|---|---|
 | `DATABASE_URL` | the app, `seed`, `reset` | Aurora as `insureco_app`; unset means a SQLite file in `.local/` |
 | `AGENT_DATABASE_URL` | the worker | Aurora as `insureco_agent`, for checkpoints and memory; unset means SQLite files in `.local/` |
-| `MEMORY_DATABASE_URL` | the memory Lambda | Aurora as `insureco_memory`, read-only |
+| `MEMORY_DATABASE_URL` | `pytest -m aurora` | Aurora as `insureco_memory`, read-only. The memory Lambda reads the same URL from its secret |
 | `ADMIN_DATABASE_URL` | `db-init` only | The master user. Never kept in `.env` |
 | `AGENT_DIRECT_KEY`, `AGENT_GATEWAY_KEY` | the app | The two agent API keys it accepts. On Lambda, from Secrets Manager |
 | `CLAIMS_AGENT_API` | the worker | The app's URL; unset means `http://localhost:8000` |

@@ -6,25 +6,14 @@ from typing import Any
 import aws_cdk as cdk
 import pytest
 from app import BUNDLING_STACKS, build
-from app_stack import InsurecoApp
+from app_stack import HANDLER
 from aws_cdk.assertions import Template
 
 from insureco.names import ROLES
+from tests.infra.dev_app import actions_of, function_with, role_statements, template
 
 DEV_APP_DATABASE = "insureco-dev/database/insureco_app"
 KEYS = ("insureco-dev/agent-key/direct", "insureco-dev/agent-key/gateway")
-
-
-def template() -> Template:
-    app = cdk.App(context={BUNDLING_STACKS: []})
-    stack = InsurecoApp(
-        app,
-        "InsurecoDevApp",
-        stack_name="insureco-dev-app",
-        env=cdk.Environment(account="111111111111", region="us-east-1"),
-        env_name="dev",
-    )
-    return Template.from_stack(stack)
 
 
 def only(resources: Mapping[str, Any]) -> dict[str, Any]:
@@ -33,10 +22,7 @@ def only(resources: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def app_function(found: Template) -> dict[str, Any]:
-    functions = found.find_resources(
-        "AWS::Lambda::Function", {"Properties": {"Runtime": "python3.12"}}
-    )
-    return only(functions)["Properties"]
+    return function_with(found, HANDLER)
 
 
 def test_the_function_has_the_briefs_settings():
@@ -62,11 +48,10 @@ def test_its_environment_holds_the_env_name_and_nothing_secret():
 
 def test_its_logs_are_kept_7_days():
     found = template()
-    log_group = only(found.find_resources("AWS::Logs::LogGroup"))
-    log_group_id = next(iter(found.find_resources("AWS::Logs::LogGroup")))
+    log_group_id = app_function(found)["LoggingConfig"]["LogGroup"]["Ref"]
+    log_group = found.find_resources("AWS::Logs::LogGroup")[log_group_id]
 
     assert log_group["Properties"]["RetentionInDays"] == 7
-    assert app_function(found)["LoggingConfig"]["LogGroup"] == {"Ref": log_group_id}
 
 
 def test_the_function_url_has_no_auth_and_is_an_output_not_an_export():
@@ -85,12 +70,21 @@ def test_the_function_url_has_no_auth_and_is_an_output_not_an_export():
         },
     )
     assert len(invokes) == 1
-    assert set(outputs) == {"AppUrl"}
-    assert "Export" not in outputs["AppUrl"]
+    assert set(outputs) == {
+        "AppUrl",
+        "CognitoUserPoolId",
+        "CognitoClientId",
+        "CognitoTokenUrl",
+        "GatewayUrl",
+    }
+    for output in outputs.values():
+        assert "Export" not in output
 
 
 def test_the_stack_generates_both_agent_keys():
-    secrets = template().find_resources("AWS::SecretsManager::Secret")
+    secrets = template().find_resources(
+        "AWS::SecretsManager::Secret", {"Properties": {"GenerateSecretString": {}}}
+    )
 
     by_name = {s["Properties"]["Name"]: s["Properties"] for s in secrets.values()}
     assert set(by_name) == set(KEYS)
@@ -101,21 +95,24 @@ def test_the_stack_generates_both_agent_keys():
 
 
 def secret_statements(found: Template) -> list[dict[str, Any]]:
-    """Every IAM statement on the function's role that mentions Secrets Manager."""
-    statements = []
-    for policy in found.find_resources("AWS::IAM::Policy").values():
-        for statement in policy["Properties"]["PolicyDocument"]["Statement"]:
-            actions = statement["Action"]
-            actions = actions if isinstance(actions, list) else [actions]
-            if any(action.startswith("secretsmanager:") for action in actions):
-                statements.append(statement)
-    return statements
+    """Every IAM statement on the app function's role that mentions Secrets
+    Manager."""
+    return [
+        statement
+        for statement in role_statements(found, app_function(found)["Role"])
+        if any(action.startswith("secretsmanager:") for action in actions_of(statement))
+    ]
 
 
 def test_the_role_reads_only_its_own_three_secrets():
     found = template()
     statements = secret_statements(found)
-    key_ids = set(found.find_resources("AWS::SecretsManager::Secret"))
+    key_ids = set(
+        found.find_resources(
+            "AWS::SecretsManager::Secret",
+            {"Properties": {"GenerateSecretString": {}}},
+        )
+    )
 
     assert len(statements) == 3
     resources = [statement["Resource"] for statement in statements]

@@ -12,18 +12,37 @@ def error(code: str, message: str) -> ClientError:
 
 
 class FakeClient:
-    def __init__(self, stacks=None, failure=None):
-        self.stacks, self.failure = stacks, failure
+    def __init__(self, stacks=None, failure=None, client=None):
+        self.stacks, self.failure, self.client = stacks, failure, client or {}
+        self.asked: list[tuple[str, str]] = []
 
     def describe_stacks(self, StackName):
         if self.failure:
             raise self.failure
         return {"Stacks": self.stacks}
 
+    def describe_user_pool_client(self, UserPoolId, ClientId):
+        self.asked.append((UserPoolId, ClientId))
+        return {"UserPoolClient": self.client}
+
 
 def cloudformation(monkeypatch, client: FakeClient) -> CloudFormation:
     monkeypatch.setattr(deployed.boto3, "client", lambda _: client)
     return CloudFormation()
+
+
+def test_reads_the_cognito_clients_secret(monkeypatch):
+    client = FakeClient(client={"ClientSecret": "s"})
+    found = cloudformation(monkeypatch, client)
+
+    assert found.client_secret("us-east-1_pool", "the-client") == "s"
+    assert client.asked == [("us-east-1_pool", "the-client")]
+
+
+def test_a_client_without_a_secret_gives_none(monkeypatch):
+    found = cloudformation(monkeypatch, FakeClient())
+
+    assert found.client_secret("us-east-1_pool", "the-client") is None
 
 
 def test_reads_an_output(monkeypatch):

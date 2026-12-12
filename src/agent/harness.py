@@ -14,7 +14,7 @@ from agent.app import App, AppError
 from agent.claim_graph import TOOLS, begin, claim_graph
 from agent.configuration import INSTRUCTIONS, agent_version, decided_by
 from agent.persistence import Persistence
-from agent.routes import Direct, Route
+from agent.routes import HELD, PENDING, Direct, Route
 from agent.steps import Step, StepRecorder
 from agent.tools import ClaimContext
 from agent.tracing import claim_span
@@ -53,7 +53,11 @@ def thread_of(attempt_id: int, claim_id: str) -> str:
 def report(claim_id: str, decision: dict, payment: str) -> str:
     """Say in one line how a decided claim ended: its Decision and payout."""
     line = f"{claim_id}  {decision['decision']}  ${decision['payout']:,.2f}"
-    return f"{line}, waiting for sign-off" if payment == "held" else line
+    if payment == HELD:
+        return f"{line}, waiting for sign-off"
+    if payment == PENDING:
+        return f"{line}, its payment refused by the Gateway"
+    return line
 
 
 @dataclass
@@ -132,7 +136,7 @@ class Harness:
             claim_id=claim_id,
             customer_id=claim["customer_id"],
             evaluation=evaluation,
-            route=self.route,
+            route=self.route.for_claim(claim_id, claim["customer_id"]),
             decided_by=decided_by(),
             recorder=StepRecorder(self.app, claim_id, thread),
             app=self.app,

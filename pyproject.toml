@@ -6,10 +6,12 @@ dependencies = [
     "aws-opentelemetry-distro>=0.20.0",
     "httpx>=0.28.1",
     "langchain>=1.4.2",
+    "langchain-mcp-adapters>=0.3.2",
     "langchain-openai>=1.6.2",
     "langgraph>=1.2.18",
     "langgraph-checkpoint-postgres>=3.1.2",
     "langgraph-checkpoint-sqlite>=3.0.0",
+    "mcp>=1.30.0",
     "opentelemetry-sdk>=1.30.0",
     "psycopg[binary,pool]>=3.3.6",
     "pydantic>=2.0",
@@ -48,11 +50,10 @@ infra = [
     "constructs>=10.4.0",
 ]
 memory = [
+    "boto3>=1.35.0",
     "langchain-openai>=1.6.2",
-    "langgraph>=1.2.18",
     "langgraph-checkpoint-postgres>=3.1.2",
-    "langgraph-checkpoint-sqlite>=3.0.0",
-    "sqlite-vec>=0.1.9",
+    "psycopg[binary]>=3.3.6",
 ]
 server = [
     "argon2-cffi>=25.1.0",
@@ -86,8 +87,11 @@ max-complexity = 10
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "infra"]
-addopts = "--import-mode=importlib -m 'not eval'"
-markers = ["eval: live LLM evals that cost money; run with pytest -m eval"]
+addopts = "--import-mode=importlib -m 'not eval and not aurora'"
+markers = [
+    "eval: live LLM evals that cost money; run with pytest -m eval",
+    "aurora: reads the deployed Aurora; run with pytest -m aurora",
+]
 
 [tool.coverage.run]
 source = ["src"]

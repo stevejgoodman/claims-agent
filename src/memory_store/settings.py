@@ -10,6 +10,7 @@ DIMENSIONS = 1536
 DISTANCE = "cosine"
 TEXT_FIELD = "text"
 RESULTS = 3
+OPENAI_KEY = "OPENAI_API_KEY"
 
 
 def index_config(embed: Any) -> dict[str, Any]:

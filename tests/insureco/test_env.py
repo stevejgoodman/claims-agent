@@ -9,6 +9,24 @@ from insureco.connect import CA_BUNDLE
 from insureco.env_file import remove_keys, set_values, value_of
 
 URL = "https://abc123.lambda-url.us-east-1.on.aws/"
+GATEWAY = "https://gw-1.gateway.bedrock-agentcore.us-east-1.amazonaws.com/mcp"
+TOKEN_URL = "https://insureco-dev-ab12.auth.us-east-1.amazoncognito.com/oauth2/token"
+OUTPUTS = {
+    "AppUrl": URL,
+    "GatewayUrl": GATEWAY,
+    "CognitoUserPoolId": "us-east-1_pool",
+    "CognitoClientId": "the-client",
+    "CognitoTokenUrl": TOKEN_URL,
+}
+PULLED = {
+    "CLAIMS_AGENT_API",
+    "CLAIMS_AGENT_API_KEY",
+    "AGENT_DATABASE_URL",
+    "GATEWAY_URL",
+    "COGNITO_CLIENT_ID",
+    "COGNITO_CLIENT_SECRET",
+    "COGNITO_TOKEN_URL",
+}
 AGENT_URL = (
     "postgresql://insureco_agent:pw@db.example.com:5432/insureco"
     "?sslmode=verify-full&sslrootcert=/someone/else/global-bundle.pem"
@@ -32,9 +50,13 @@ class FakeSecrets:
 class FakeDeployed:
     def __init__(self, outputs: dict[tuple[str, str], str]) -> None:
         self.outputs = outputs
+        self.secrets = {("us-east-1_pool", "the-client"): "the-client-secret"}
 
     def output(self, stack: str, name: str) -> str | None:
         return self.outputs.get((stack, name))
+
+    def client_secret(self, pool_id: str, client_id: str) -> str | None:
+        return self.secrets.get((pool_id, client_id))
 
 
 def deployed_secrets() -> dict[str, str | None]:
@@ -55,7 +77,9 @@ def env_file(tmp_path, monkeypatch):
 def aws(monkeypatch):
     """Stand-ins for Secrets Manager and CloudFormation, holding a deployed dev."""
     secrets = FakeSecrets(deployed_secrets())
-    deployed = FakeDeployed({("insureco-dev-app", "AppUrl"): URL})
+    deployed = FakeDeployed(
+        {("insureco-dev-app", name): value for name, value in OUTPUTS.items()}
+    )
     monkeypatch.setattr(cli, "SecretsManager", lambda: secrets)
     monkeypatch.setattr(cli, "CloudFormation", lambda: deployed)
     return secrets, deployed
@@ -66,7 +90,7 @@ def values_in(text: str) -> dict[str, str]:
     return {key: value.strip("'") for key, value in pairs if not key.startswith("#")}
 
 
-def test_pull_writes_the_three_settings_and_keeps_the_rest(env_file, aws):
+def test_pull_writes_the_seven_settings_and_keeps_the_rest(env_file, aws):
     env_file.write_text(EXISTING)
 
     cli.main(["env", "pull", "--env", "dev"])
@@ -79,6 +103,10 @@ def test_pull_writes_the_three_settings_and_keeps_the_rest(env_file, aws):
     database = conninfo_to_dict(values["AGENT_DATABASE_URL"])
     assert database["sslrootcert"] == str(CA_BUNDLE)
     assert database["user"] == "insureco_agent"
+    assert values["GATEWAY_URL"] == GATEWAY
+    assert values["COGNITO_CLIENT_ID"] == "the-client"
+    assert values["COGNITO_CLIENT_SECRET"] == "the-client-secret"
+    assert values["COGNITO_TOKEN_URL"] == TOKEN_URL
     lines = text.splitlines()
     assert lines[:2] == ["# my settings", "OPENROUTER_API_KEY='or-key'"]
     assert lines[2].startswith("CLAIMS_AGENT_API='https://")
@@ -98,11 +126,7 @@ def test_pull_twice_changes_nothing_more(env_file, aws):
 def test_pull_makes_a_env_file_when_there_is_none(env_file, aws):
     cli.main(["env", "pull", "--env", "dev"])
 
-    assert set(values_in(env_file.read_text())) == {
-        "CLAIMS_AGENT_API",
-        "CLAIMS_AGENT_API_KEY",
-        "AGENT_DATABASE_URL",
-    }
+    assert set(values_in(env_file.read_text())) == PULLED
 
 
 def test_pull_without_the_app_stack_names_it_and_touches_nothing(env_file, aws):
@@ -110,6 +134,33 @@ def test_pull_without_the_app_stack_names_it_and_touches_nothing(env_file, aws):
     aws[1].outputs.clear()
 
     with pytest.raises(SystemExit, match="insureco-dev-app has no AppUrl output"):
+        cli.main(["env", "pull", "--env", "dev"])
+
+    assert env_file.read_text() == EXISTING
+
+
+@pytest.mark.parametrize(
+    "missing", ["GatewayUrl", "CognitoClientId", "CognitoTokenUrl", "CognitoUserPoolId"]
+)
+def test_pull_without_a_gateway_output_names_it_and_touches_nothing(
+    env_file, aws, missing
+):
+    env_file.write_text(EXISTING)
+    del aws[1].outputs[("insureco-dev-app", missing)]
+
+    with pytest.raises(SystemExit, match=f"insureco-dev-app has no {missing} output"):
+        cli.main(["env", "pull", "--env", "dev"])
+
+    assert env_file.read_text() == EXISTING
+
+
+def test_pull_with_a_client_without_a_secret_names_it_and_touches_nothing(
+    env_file, aws
+):
+    env_file.write_text(EXISTING)
+    aws[1].secrets.clear()
+
+    with pytest.raises(SystemExit, match="the-client has no secret"):
         cli.main(["env", "pull", "--env", "dev"])
 
     assert env_file.read_text() == EXISTING

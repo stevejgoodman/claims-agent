@@ -80,3 +80,18 @@ def test_the_store_is_postgres_with_a_pool(monkeypatch):
     assert built["index"]["dims"] == 1536
     assert built["index"]["distance_type"] == "cosine"
     assert built["setup"]
+
+
+def test_a_search_only_reads_so_the_read_only_memory_role_can_run_it(store):
+    """LangGraph refreshes TTLs on a search by default, which is an UPDATE that
+    `insureco_memory`, granted SELECT alone, isn't allowed to run."""
+    asked = {}
+    search = store.search
+
+    def spy(*args, **kwargs):
+        asked.update(kwargs)
+        return search(*args, **kwargs)
+
+    store.search = spy
+    memory.search(store, "CUS-1", "CLM-2", "laptop")
+    assert asked["refresh_ttl"] is False

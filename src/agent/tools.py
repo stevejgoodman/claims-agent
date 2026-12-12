@@ -14,16 +14,16 @@ from langgraph.graph import StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.store.base import BaseStore
 from langgraph.types import Command
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field
 
 from agent.app import App, AppError
 from agent.json_text import as_json
-from agent.routes import Route, Target
+from agent.routes import GatewayRefused, Route, Target, TargetError
 from agent.steps import Step, StepRecorder
 from agent.tracing import step_span
 from context_layer.files import DocumentName, PlanName, RecordName, Refused
+from insureco.lambda_target import Query
 
-Query = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Benefit = Literal[
     "trip_cancellation",
     "trip_interruption",
@@ -48,6 +48,7 @@ KINDS = {
 }
 REFUSAL = "refusal"
 REFUSED_BY_THE_APP = "refused by the app"
+REFUSED_BY_THE_GATEWAY = "refused by the Gateway"
 
 
 @dataclass
@@ -141,6 +142,16 @@ def arguments(inputs: dict[str, Any]) -> str:
     return ", ".join(f"{key}={json.dumps(value)}" for key, value in shown.items())
 
 
+def record_gateway_refusal(
+    context: "ClaimContext", key: str, name: str, refused: GatewayRefused
+) -> None:
+    """Record a call the Gateway's Policy refused as a refusal step labelled as the
+    Gateway's."""
+    shown = f"{name} {REFUSED_BY_THE_GATEWAY}: {refused.detail}"
+    with step_span(REFUSAL, source="gateway", operation=name):
+        context.recorder.record(key, Step(REFUSAL, shown, error=refused.detail))
+
+
 def perform(
     runtime: ToolRuntime[ClaimContext],
     target: Target,
@@ -149,13 +160,14 @@ def perform(
 ) -> Any:
     """Make one call on the route and record it as a step. An answer the model should
     read, such as a refusal, is raised as a ToolException with the app's own
-    sentence; any other failure is raised as it is."""
+    sentence, or the Gateway's when its Policy refuses; any other failure is raised
+    as it is."""
     context = runtime.context
     name = context.route.name(target, operation)
     line = f"{name}({arguments(inputs)})"
     key = str(runtime.tool_call_id)
     try:
-        with step_span(KINDS[target], operation=operation) as span:
+        with step_span(KINDS[target], operation=name) as span:
             answer = context.route.call(target, operation, inputs)
             for source in answer.get("sources", []) if isinstance(answer, dict) else []:
                 span.set_attribute("insureco.file", source["file"])
@@ -169,12 +181,15 @@ def perform(
         kind = REFUSAL if refused else KINDS[target]
         shown = f"{name} {REFUSED_BY_THE_APP}: {error.detail}" if refused else line
         if refused:
-            with step_span(REFUSAL, source="app", operation=operation):
+            with step_span(REFUSAL, source="app", operation=name):
                 context.recorder.record(key, Step(kind, shown, error=error.detail))
         else:
             context.recorder.record(key, Step(kind, shown, error=error.detail))
         raise ToolException(error.detail) from error
-    except Refused as error:
+    except GatewayRefused as error:
+        record_gateway_refusal(context, key, name, error)
+        raise ToolException(f"Refused by the Gateway: {error.detail}") from error
+    except (Refused, TargetError) as error:
         context.recorder.record(key, Step(KINDS[target], line, error=str(error)))
         raise ToolException(str(error)) from error
     sources = answer.get("sources") if isinstance(answer, dict) else None

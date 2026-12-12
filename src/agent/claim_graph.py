@@ -15,7 +15,7 @@ from langgraph.runtime import Runtime
 from langgraph.types import RetryPolicy
 
 from agent.models import usage_of
-from agent.routes import Target
+from agent.routes import HELD, PAY_CLAIM, PENDING, GatewayRefused, Target
 from agent.security_check import SecurityCheck, claim_as_read, screen
 from agent.steps import Step
 from agent.tools import (
@@ -23,6 +23,7 @@ from agent.tools import (
     ClaimState,
     claim_state_graph,
     claim_tools,
+    record_gateway_refusal,
     tool_error,
 )
 from agent.tracing import model_call, step_span
@@ -46,7 +47,6 @@ FOUND = "Instructions found. {reason}"
 NONE_FOUND = "No instructions found. {reason}"
 CHECK_SECTION = "Security check: no section of the wording or the manual applies"
 CHECK_MAKER = "Security check"
-HELD = "held"
 
 
 class TooManyModelCalls(Exception):
@@ -140,13 +140,19 @@ def after_agent(state: ClaimState) -> str:
 
 def pay(state: ClaimState, runtime: Runtime[ClaimContext]) -> dict[str, Any]:
     """Pay the approved payout through the route, which holds it over the limit, and
-    record a held Payment as a step."""
+    record a held Payment as a step. A payment the Gateway refuses is recorded as
+    a refusal, and the Payment stays pending with the claim keeping its Decision."""
     context = runtime.context
-    paid = context.route.call(
-        Target.APP,
-        "pay_claim",
-        {"claim_id": context.claim_id, "amount": state["decision"]["payout"]},
-    )
+    try:
+        paid = context.route.call(
+            Target.APP,
+            PAY_CLAIM,
+            {"claim_id": context.claim_id, "amount": state["decision"]["payout"]},
+        )
+    except GatewayRefused as refused:
+        name = context.route.name(Target.APP, PAY_CLAIM)
+        record_gateway_refusal(context, PAY, name, refused)
+        return {"payment": PENDING}
     payment = paid["payment"]["state"]
     if payment == HELD:
         with step_span("payment_held", amount=state["decision"]["payout"]):
