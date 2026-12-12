@@ -155,6 +155,7 @@ What the live check found and fixed (each with a test, then redeployed with the 
 - AgentCore refuses an empty MCP protocol configuration at deploy, though synth allows it. The Gateway names its supported versions (2025-11-25, 2025-06-18 and 2025-03-26); our `mcp` client negotiates 2025-11-25.
 - LangGraph's `store.search` refreshes TTLs by default, which is an `UPDATE` the SELECT-only `insureco_memory` is refused. The memory search passes `refresh_ttl=False`.
 - CDK reuses a bundle whose source and options match, and all three zips bundle from `src`, so the context and memory functions had been deployed with the app's zip. Each zip's name now goes in its bundling environment.
+- The branch review raised two route differences to check before brief 6 and ENFORCE. An app 5xx fails the attempt on the direct route, but on the Gateway route it arrives as an `isError` whose text doesn't match `APP_STATUS` (only "Client error" does), so the model would read it as a tool error. And a Gateway JSON-RPC error other than `-32002`, such as `-32602` for bad inputs, fails the attempt; the route assumes the Gateway reports input validation as `isError`, which the live check didn't probe.
 - Each Gateway call costs four round trips, not two: `initialize`, `notifications/initialized`, `tools/list` (the `mcp` client lists the tools to validate a result's output schema) and `tools/call`, about 1 s in all. Caching a session per attempt would cut that; not done here.
 
 ## Not in this slice

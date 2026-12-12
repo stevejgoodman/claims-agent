@@ -21,7 +21,8 @@ class Target(StrEnum):
     MEMORY = MEMORY_TARGET
 
 
-# The one operation the harness calls on the route itself, after an approval.
+# The payment the harness makes on the route itself after an approval, beside
+# the security check's get_claim and a referral's record_decision.
 PAY_CLAIM = "pay_claim"
 # The Payment's states the graph keeps: held over the limit, or left pending when
 # the Gateway refuses it.

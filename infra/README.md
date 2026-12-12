@@ -64,7 +64,7 @@ Each role's URL holds the absolute path of `infra/certs/global-bundle.pem` on th
 
 ## The zips
 
-`cdk synth`, `diff` and `deploy` build the three functions' zips on this machine (`bundle.py`), with no Docker, so they need `npm` and `uv` on the PATH and refuse to run without them:
+`cdk synth`, `diff` and `deploy` build the three functions' zips on this machine (`bundle.py`), with no Docker, so they need `npm` and `uv` on the PATH and refuse to run without them. The app's zip is:
 
 1. `npm ci && npm run build` in `dashboard/`.
 2. The `server` dependency group's locked wheels, for `aarch64-manylinux_2_28` and Python 3.12 (Lambda's python3.12 runs on Amazon Linux 2023). `manylinux2014` won't do: `argon2-cffi-bindings` has no arm64 wheel for it.
