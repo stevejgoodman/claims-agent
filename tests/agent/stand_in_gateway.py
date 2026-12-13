@@ -5,8 +5,8 @@ since an MCP server library turns a tool's error into an `isError` result and ca
 answer with the Policy's `-32002`. It names tools `<target>___<operation>`, sends
 `app___…` to the app in-process with the gateway key, and calls the context and
 memory Lambda handlers in-process with the Gateway's client context. It can be made
-to answer `isError`, refuse with `-32002`, turn a token away with a 401, leave a
-tool out, or drop the connection."""
+to answer `isError` (always, or a set number of times), refuse with `-32002`, turn
+a token away with a 401, leave a tool out, or drop the connection."""
 
 import itertools
 import json
@@ -47,6 +47,7 @@ class StandInGateway:
     tools: set[str] = field(default_factory=expected_tools)
     refuse: dict[str, str] = field(default_factory=dict)
     errors: dict[str, str] = field(default_factory=dict)
+    error_times: dict[str, int] = field(default_factory=dict)
     turn_away: int = 0
     turn_away_with: int = 401
     drop: bool = False
@@ -94,7 +95,9 @@ class StandInGateway:
         self.called.append(name)
         if name in self.refuse:
             return {"error": {"code": POLICY_REFUSED, "message": self.refuse[name]}}
-        if name in self.errors:
+        if name in self.errors and self.error_times.get(name, 1):
+            if name in self.error_times:
+                self.error_times[name] -= 1
             return result(self.errors[name], error=True)
         target, _, operation = name.partition(TOOL_SEPARATOR)
         if target == APP_TARGET:

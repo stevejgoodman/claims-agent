@@ -12,16 +12,19 @@ from mcp.types import CallToolResult, TextContent
 from opentelemetry import propagate
 
 from agent import settings
-from agent.app import AppError
+from agent.app import app_error, waited_out
 from agent.mcp_calls import McpServer, Unauthorized
 from agent.routes import PAY_CLAIM, GatewayFailed, Target, TargetError
 from agent.tokens import AttemptToken, Cognito, cognito_from_environment
 from agent.tools import APP_TOOLS, CONTEXT_TOOLS, search_memory
 from insureco.names import GATEWAY, tool_name
 
-# How the Gateway passes on an app's 4xx: "Client error: API request failed with
-# status: 422 - {...}". The status is read from it, and the text kept whole.
-APP_STATUS = re.compile(r"^Client error: API request failed with status: (\d{3})\b")
+# How the Gateway passes on an app's failed answer: "Client error: API request failed
+# with status: 422 - {...}", and "Server error: …" for a 5xx. The status is read
+# from it, and the text kept whole.
+APP_STATUS = re.compile(
+    r"^(?:Client|Server) error: API request failed with status: (\d{3})\b"
+)
 
 
 def expected_tools() -> set[str]:
@@ -47,7 +50,7 @@ def error_of(text: str) -> Exception:
     Gateway's words, or the words alone when no app answered."""
     found = APP_STATUS.search(text)
     if found:
-        return AppError(int(found.group(1)), text)
+        return app_error(int(found.group(1)), text)
     return TargetError(text)
 
 
@@ -84,7 +87,12 @@ class GatewayRoute:
 
     def call(self, target: Target, operation: str, inputs: dict[str, Any]) -> Any:
         """Call one tool and return its answer, parsed from its JSON. An `isError`
-        result is raised as an AppError or a TargetError."""
+        result is raised as an AppError or a TargetError, and a throttled app is
+        waited out as on the direct route."""
+        return waited_out(lambda: self.call_once(target, operation, inputs))
+
+    def call_once(self, target: Target, operation: str, inputs: dict[str, Any]) -> Any:
+        """Call one tool, once."""
         result = self.send(self.name(target, operation), inputs)
         text = text_of(result)
         if result.isError:

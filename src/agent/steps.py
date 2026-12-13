@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from agent.app import App, AppError
+from agent.app import App, AppError, AppRateLimited
 
 log = logging.getLogger(__name__)
 
@@ -34,7 +34,8 @@ class Step:
 
 class StepRecorder:
     """Posts one claim's steps. A post that fails is tried once more, then logged:
-    losing a step never stops a claim."""
+    losing a step never stops a claim. A throttled post has already been waited
+    out by the app's client, so it is logged at once."""
 
     def __init__(self, app: App, claim_id: str, thread_id: str) -> None:
         self.app = app
@@ -48,7 +49,8 @@ class StepRecorder:
             try:
                 self.app.record_step(self.claim_id, body)
             except (AppError, httpx.TransportError) as failure:
-                if attempt == TRIES - 1:
+                if attempt == TRIES - 1 or isinstance(failure, AppRateLimited):
                     log.warning("%s  step not recorded: %s", self.claim_id, failure)
+                    return
             else:
                 return
