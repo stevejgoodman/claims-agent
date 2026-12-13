@@ -109,19 +109,28 @@ Describe Phase 2 as built, before the checks, so the checks follow the docs. Pha
 Each step that changes AWS waits for your go-ahead.
 
 - [x] `aws sso login --profile AIOps`. `cdk diff InsurecoDevApp -c env=dev -c reservedConcurrency=off` shows "There were no differences", so there is no deploy.
-- [ ] `insureco env pull --env dev`, then `insureco reset --agent` (checkpoints and memory on Aurora), `insureco reset --confirm insureco --env dev` and `insureco seed --env dev`. `GET /api/queue` then shows set A's 50 claims, all waiting.
+- [x] `insureco env pull --env dev`, then `insureco reset --agent` (checkpoints and memory on Aurora), `insureco reset --confirm insureco --env dev` and `insureco seed --env dev`. `GET /api/queue` then shows set A's 50 claims, all waiting.
+  - Done. `env pull` needs `AWS_PROFILE=AIOps` and `AWS_REGION=us-east-1` in the shell: the default credentials are another account's, and it then reports "no AppUrl output". The seed inserted 101 claims. The queue's 50 were counted from the same seed in a throwaway SQLite file, before you signed in: the oldest is CLM-1001.
 - [ ] You run `insureco set-password HND-01 --env dev` (question 2) and sign in on the Function URL.
-- [ ] The worker starts under ADOT, so its traces reach Omni for checks 3 and 6 (`AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT=true uv run --env-file .env --env-file .env.omni opentelemetry-instrument insureco worker`), on the Gateway route: it lists the 14 tools, gets a token, and the queue page says "through the Gateway".
-- [ ] The OpenRouter key's usage is read and recorded here, as the baseline.
+- [x] The worker starts under ADOT, so its traces reach Omni for checks 3 and 6 (`AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT=true uv run --env-file .env --env-file .env.omni opentelemetry-instrument insureco worker`), on the Gateway route: it lists the 14 tools, gets a token, and the queue page says "through the Gateway".
+  - Done. It got a Cognito token and passed the Gateway's tool check, which fails unless every expected tool is listed. uv can't parse `.env.omni`'s last line (`PYTHONPATH=…:$PYTHONPATH`) and warns; the lines above it load, and `opentelemetry-instrument` doesn't need it. The queue page's route label waits for your sign-in.
+- [x] The OpenRouter key's usage is read and recorded here, as the baseline.
+  - $11.915977 at 13:48 UTC on 13 Dec.
 
 ### Phase 4: Checks 1, 2 and 5 (the queue, through the Gateway)
 
 Only with your go-ahead, after I show you the projected cost.
 
-- [ ] **Check 1:** `insureco work <the oldest waiting claim>` with `GATEWAY_URL` set records a complete Decision. Its steps show on the claim page, named `app___…`, `context___…` and `memory___…`. I record its cost and project the rest of the checks from it.
+- [x] **Check 1:** `insureco work <the oldest waiting claim>` with `GATEWAY_URL` set records a complete Decision. Its steps show on the claim page, named `app___…`, `context___…` and `memory___…`. I record its cost and project the rest of the checks from it.
+  - Passed. CLM-1001: approve, $420.00, section "Policy wording 3; Claims manual 5–6, 9", one attempt `decided` with its trace id, Payment `paid` (under $1,000). 17 steps, none in error: the security check, four `app___…` tools, ten `context___…` lookups, and the memory save. The model didn't call `memory___search_memory`: CUS-3001's memory was empty after the reset. Cost: the app records $0.001598 (33,377 input and 564 output tokens); OpenRouter's usage rose $0.00077. The other checks' ~95 claims project to about $0.15–0.50, far under the $10 line.
 - [ ] **Check 2:** you start a dispatch with 25 claim agents from the queue page (question 2). Every one of the 49 remaining claims ends decided, waiting for sign-off, or left for a handler with its reason. None is still in progress, and none was failed by a throttle.
-- [ ] **Check 2:** the dispatch's summary from `GET /api/dispatches/latest` matches its claims. I count approved, declined and referred, the payouts waiting for sign-off and the claims left for a handler from each claim's Decision and place, and each count equals the summary's.
-- [ ] **Check 5:** a claim from checks 1 or 2 approved over $1,000 shows as waiting for sign-off, with a "payment held" step. You sign it off from the claim page. Its Payment is then paid, with `signed_off_by` HND-01 and `signed_off_at` set, and the claim's place is decided. If no claim was held, I stop and ask.
+- [x] **Check 2:** the dispatch's summary from `GET /api/dispatches/latest` matches its claims. I count approved, declined and referred, the payouts waiting for sign-off and the claims left for a handler from each claim's Decision and place, and each count equals the summary's.
+  - Run 1, on the Gateway route, started by HND-01 at **2 claim agents, not 25**: the page sent 2. It ran 14:02–14:21 UTC and decided all 49 claims: 50 attempts, 49 decided and 1 failed. CLM-1317's first attempt ended after 13 tool calls with no `record_decision` ("The agent finished without recording a decision"); no step had an error, nothing was throttled, and attempt 2 referred it. The worker log shows no 429, no 5xx and no warning in 5,476 requests.
+  - The summary matches the records. Approved 26, declined 9, referred 14, from each claim's one Decision. The 9 payments waiting for sign-off are exactly the 9 `held` Payments (CLM-1003, 1008, 1105, 1202, 1207, 1217, 1302, 1307, 1311), and the other 17 approvals are `paid`. Left for a handler: none, and no claim is without a Decision.
+  - Cost: the app records $0.076564 (1,976,683 input and 31,081 output tokens); OpenRouter's usage rose $0.0784 since the baseline, check 1 included.
+  - Not shown: 25 claim agents at once against the account's 10 concurrent Lambdas. The set B evaluation in check 4 runs at 25 instead, so the throttle handling meets real load.
+- [x] **Check 5:** a claim from checks 1 or 2 approved over $1,000 shows as waiting for sign-off, with a "payment held" step. You sign it off from the claim page. Its Payment is then paid, with `signed_off_by` HND-01 and `signed_off_at` set, and the claim's place is decided. If no claim was held, I stop and ask.
+  - Passed. CLM-1003, approved for $3,750.00 in run 1, had step 22 "Held for sign-off: $3,750.00 is over the $1,000.00 approval limit." You signed it off from its claim page. Its Payment is `paid`, with `signed_off_by` HND-01 and `signed_off_at` 14:30:56 UTC (the same instant as `paid_at`), and its place is `decided`.
 
 ### Phase 5: Checks 3 and 4 (evaluations)
 
