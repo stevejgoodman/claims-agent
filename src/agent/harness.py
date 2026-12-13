@@ -10,7 +10,7 @@ from langchain_core.exceptions import ModelRateLimitError, ModelTimeoutError
 from langchain_core.language_models import BaseChatModel
 from langchain_core.runnables import RunnableConfig
 
-from agent.app import App, AppError
+from agent.app import App, AppError, AppRateLimited
 from agent.claim_graph import TOOLS, begin, claim_graph
 from agent.configuration import INSTRUCTIONS, agent_version, decided_by
 from agent.persistence import Persistence
@@ -24,6 +24,7 @@ log = logging.getLogger(__name__)
 # Errors that pass with time: the claim is left in progress, with its progress saved,
 # to carry on later.
 TRANSIENT = (
+    AppRateLimited,
     ModelRateLimitError,
     ModelTimeoutError,
     openai.RateLimitError,
@@ -45,9 +46,12 @@ class Outcome:
     failed: bool = False
 
 
-def thread_of(attempt_id: int, claim_id: str) -> str:
-    """The thread an attempt's graph checkpoints to."""
-    return f"{claim_id}/attempt-{attempt_id}"
+def thread_of(attempt: dict) -> str:
+    """The thread an attempt's graph checkpoints to. Its start time keeps it apart
+    from an attempt with the same id in a database dropped and seeded since."""
+    return (
+        f"{attempt['claim_id']}/attempt-{attempt['attempt_id']}-{attempt['started_at']}"
+    )
 
 
 def report(claim_id: str, decision: dict, payment: str) -> str:
@@ -93,8 +97,10 @@ class Harness:
         """Work the claim under its trace."""
         try:
             attempt = self.app.start_claim(claim_id, agent_version(), trace_id, run_id)
-            thread = thread_of(attempt["attempt_id"], claim_id)
+            thread = thread_of(attempt)
             context = self.context_for(claim_id, thread, evaluation)
+        except TRANSIENT:
+            raise
         except AppError as refused:
             if refused.run_stopped or refused.status >= SERVER_ERROR:
                 raise
@@ -162,6 +168,8 @@ class Harness:
         context.recorder.record(FAILED_KEY, failure)
         try:
             self.app.fail_claim(claim_id, reason)
+        except TRANSIENT:
+            raise
         except AppError as closed:
             return Outcome(f"{claim_id}  already closed: {closed.detail}")
         return Outcome(f"{claim_id}  failed: {reason}", failed=True)
@@ -171,6 +179,8 @@ class Harness:
         just recorded it, and say whether there was one."""
         try:
             claim = self.app.call("get_claim", {"claim_id": context.claim_id})
+        except TRANSIENT:
+            raise
         except AppError:
             return False
         if not claim["decision"]:

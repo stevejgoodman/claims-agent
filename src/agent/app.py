@@ -1,6 +1,8 @@
 """The one client to the app: every call the agent makes to it, with the agent key
 sent on each request."""
 
+import time
+from collections.abc import Callable
 from http import HTTPStatus
 from typing import Any
 
@@ -10,6 +12,8 @@ from agent import settings
 
 TIMEOUT = 60
 RUN_STOPPED = "isn't running"
+# How long to wait before each new try when the app is throttled (a 429), in seconds.
+THROTTLE_WAITS = (1, 2, 4, 8)
 
 # The app's operations the claim agent's tools use: method and path by operationId.
 OPERATIONS = {
@@ -36,6 +40,28 @@ class AppError(Exception):
         return self.status == HTTPStatus.CONFLICT and RUN_STOPPED in self.detail
 
 
+class AppRateLimited(AppError):
+    """The app was throttled, and still was after the waits: a transient error."""
+
+
+def app_error(status: int, detail: str) -> AppError:
+    """The error for an app's failed answer: a 429 is a rate limit."""
+    if status == HTTPStatus.TOO_MANY_REQUESTS:
+        return AppRateLimited(status, detail)
+    return AppError(status, detail)
+
+
+def waited_out[T](send: Callable[[], T]) -> T:
+    """Send a call to the app, on either route, and when the app is throttled wait
+    and send it again. A throttle that outlasts the waits is raised."""
+    for wait in THROTTLE_WAITS:
+        try:
+            return send()
+        except AppRateLimited:
+            time.sleep(wait)
+    return send()
+
+
 def detail_of(response: httpx.Response) -> str:
     """The sentence a failed response carries."""
     try:
@@ -55,12 +81,17 @@ class App:
 
     def request(self, method: str, path: str, body: dict[str, Any] | None = None):
         """Send one request with the agent key, and return its parsed answer, or
-        none for a 204. Any other failure is an AppError."""
+        none for a 204. A throttled request is waited out, and any other failure is
+        an AppError."""
+        return waited_out(lambda: self.send(method, path, body))
+
+    def send(self, method: str, path: str, body: dict[str, Any] | None) -> Any:
+        """Send one request, once."""
         response = self.client.request(
             method, path, json=body, headers={"X-API-Key": settings.api_key()}
         )
         if response.is_error:
-            raise AppError(response.status_code, detail_of(response))
+            raise app_error(response.status_code, detail_of(response))
         return (
             None if response.status_code == HTTPStatus.NO_CONTENT else response.json()
         )

@@ -1,5 +1,22 @@
 # Status
 
+## What runs where
+
+Phase 2 is built and deployed to `dev`, in the `AIOps` account in us-east-1. Brief 6's checks switch it over.
+
+| Part | Locally | Deployed (`dev`) |
+|---|---|---|
+| The app (`src/backend/`): `/agent`, `/api` and the handler pages | uvicorn on port 8000, on SQLite in `.local/` | Lambda behind a public Function URL, on Aurora as `insureco_app` (stack `insureco-dev-app`) |
+| The handler pages (`dashboard/`) | Vite on 5173, or the app serving `dashboard/dist` | served by the app's Lambda |
+| The agent worker (`src/agent/`) | on the laptop, against the local app | on the laptop, against the deployed app, with checkpoints and memory on Aurora as `insureco_agent` |
+| The context layer (`src/context_layer/`) | in-process in the worker | in-process on the direct route; the Gateway's `context` Lambda on the Gateway route |
+| Memory (`src/memory_store/`) | SQLite with `sqlite-vec` in `.local/` | Aurora schema `agent`; searched in-process on the direct route, or by the Gateway's `memory` Lambda as `insureco_memory` |
+| The Gateway, Cognito and the Policy engine | none: the worker works direct | `insureco-dev-gateway` in `insureco-dev-app` |
+| Aurora and its role secrets | none | `insureco-dev-data`, filled by `insureco db-init` |
+| Transaction Search and the budget | none | `insureco-account` |
+
+The worker takes the Gateway route when `GATEWAY_URL` is set, and the direct route otherwise. Each run records the route it took.
+
 ## Built
 
 **Phase 1** (retired by brief 2): a single claim agent that decided one claim in-process, with DeepEval experiments. Only `src/evals/scoring.py`, `checks.py` and `metrics.py` remain, for the app's scorer. The notebooks in `notebooks/` stay as history and aren't kept runnable.
@@ -18,9 +35,14 @@ Phase 1's three set B runs, the baseline Phase 2's switch-over gate is measured 
 
 **Phase 2, brief 5** (merged): `insureco-dev-app` gains the agent's Cognito client (in `infra/gateway.py`): a user pool on the Essentials plan with domain `insureco-dev-<first block of the stack's UUID>`, resource server `insureco` with scope `agent`, and one client with only client credentials and a 60-minute access token. Its V3_0 pre-token trigger (`infra/pre_token.py`, deployed inline) copies `claim_id` and `customer_id` from a token request's `aws_client_metadata` into the access token. The stack outputs `CognitoUserPoolId`, `CognitoClientId` and `CognitoTokenUrl`. It also holds the Gateway's two Lambda targets, each arm64 python3.12 with X-Ray tracing and reserved concurrency 5 (none with `-c reservedConcurrency=off`): `context_layer/lambda_handler.py` (512 MB, 30 s), whose zip carries the seven `context/` files, and `memory_store/lambda_handler.py` (1024 MB, 60 s), which serves `search_memory` over Aurora as `insureco_memory`, reading that role's URL and the OpenAI key from their secrets once per copy. The key's secret, `insureco-dev/openai-key`, is made empty, to be filled by hand. Both handlers take the tool's name from the Gateway's client context and check inputs against the function's signature (`insureco/lambda_target.py`). Their tool schemas are generated at synth from those signatures (`infra/tool_schemas.py`). `infra/bundle.py` (was `app_bundle.py`) builds all three zips. `pytest -m aurora`, with `MEMORY_DATABASE_URL` set, searches the deployed store. The stack also holds the Gateway, `insureco-dev-gateway`. It takes Cognito tokens from the agent's client only, runs MCP with DEBUG errors, and has a Policy engine in LOG_ONLY with one placeholder Cedar policy that lists the four intended rules. Its targets are `app` (the app's OpenAPI with the Function URL as its server, and the gateway key sent bare in `X-API-Key` through an AgentCore Identity API-key provider), `context` and `memory`, so tools are named `app___get_claim` and so on. The Gateway's role may invoke only the two functions and, of the secrets, read only AgentCore Identity's (`bedrock-agentcore-identity!*`), which hold the key's copy: CloudFormation gives no way to name that one secret, a deviation from the brief the user accepted. Its application logs go to `/aws/vendedlogs/bedrock-agentcore/gateway/insureco-dev-gateway`, kept 7 days, and its traces to X-Ray. The app function now traces to X-Ray too. The worker has the Gateway route (`agent/gateway.py`, `mcp_calls.py`, `tokens.py`). With `GATEWAY_URL` set, `insureco worker` and `insureco work` get a Cognito token and list the Gateway's 14 tools at start, exiting with the error if either fails (they need `COGNITO_TOKEN_URL`, `COGNITO_CLIENT_ID` and `COGNITO_CLIENT_SECRET`), and warn without `AGENT_DATABASE_URL`. Without it they work direct, as before. The poll for runs sends the route. Each attempt gets its own token, asked for with its claim and customer, renewed under 5 minutes before expiry, on resume and once after a 401 or 403, and never checkpointed. The model's tools and the payment go through the Gateway as `app___…`, `context___…` and `memory___…`, with the claim's `traceparent` on every request. An `isError` answer reaches the model word for word, except an app status the direct route wouldn't hand the model either, such as a 400 or 401, which fails the attempt on both routes. A Policy refusal (`-32002`) reaches it as "Refused by the Gateway: …" and is recorded as a refusal step labelled as the Gateway's. A refused payment leaves the Payment pending, and the claim keeps its Decision. A second 401 or 403, or a lost connection, fails the attempt. The worker and `insureco work` started together on an empty `agent` schema now set up one at a time, under a Postgres advisory lock. `insureco env pull --env dev` also writes `GATEWAY_URL` and the three `COGNITO_*` settings, reading the client's secret from Cognito, and `env clear` removes them. Brief 5 is deployed to `insureco-dev-app`, and its live check worked CLM-1008 through the Gateway. `infra/bundle.py` names each zip in its bundling environment, so CDK never reuses one function's zip for another, and the memory search never refreshes TTLs, so the read-only `insureco_memory` can run it.
 
+**Phase 2, brief 6** (in progress, on `phase2-6-finish-line`): the finish line. Before any check ran, three fixes came from reading the code:
+- A claim's checkpoint thread is now `CLM-xxxx/attempt-<id>-<started_at in UTC>`, so a claim worked after `reset --confirm` and `seed` (which start attempt ids again at 1) never resumes an older database's finished checkpoint. An attempt left unclosed under the old thread name starts again on a new thread; `reset --agent` clears the old ones.
+- When the app is throttled (a 429, as Lambda answers past its concurrency), a call to it waits and is sent again after 1, 2, 4 and 8 s, on both routes (`agent.app.waited_out`). A throttle that outlasts those waits is `AppRateLimited`, a transient error, so the claim carries on as the same attempt like a model's rate limit.
+- The Gateway route reads an app 5xx, like a 4xx, from the Gateway's text into the app's status, so an app 5xx fails the attempt on both routes.
+
 ## Next
 
-Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 are merged. Brief 4a (AWS data) is merged and deployed to the `AIOps` account (stacks `insureco-account` and `insureco-dev-data`, filled by `insureco db-init`). Brief 4b (AWS app) is merged and deployed as `insureco-dev-app`. Brief 5 (the Gateway route) is merged and deployed in `insureco-dev-app`. Brief 6 (the finish line) is next.
+Phase 2 is built from the eight briefs in `docs/briefs/`. Briefs 1a to 5 are merged, and deployed to the `AIOps` account. Brief 6 (the finish line) runs the switch-over checks on the deployed stack.
 
 | Brief | Slice | State |
 |---|---|---|
@@ -31,16 +53,41 @@ Phase 2 is being built from the eight briefs in `docs/briefs/`. Briefs 1a to 3 a
 | 4a | AWS data | merged |
 | 4b | AWS app | merged |
 | 5 | The Gateway route | merged |
-| 6 | The finish line | not started |
+| 6 | The finish line | in progress |
 
 ## How to run it
 
-`uv sync`, then `make hooks` once to turn on the pre-commit hook (ruff and ty).
+`uv sync`, then `make hooks` once to turn on the pre-commit hook (ruff and ty). `cd dashboard && npm ci` and `cd infra && npm ci` once.
 
-- `make check` runs every check: ruff, ruff format, ty, and pytest with at least 80% coverage. It needs no network and never reads `.env`.
-- `insureco seed` creates the app's tables and seeds them, insert-if-absent (SQLite in `.local/` unless `DATABASE_URL` is set). `insureco reset --confirm local` drops them. There are no migrations: a database seeded before brief 1b needs a reset and a reseed.
-- Seeded handlers can't sign in until they have a password: `insureco set-password HND-01`, or set `HANDLER_SEED_PASSWORD` (12 characters or more) before `insureco seed` on SQLite. While it is set, every `insureco seed` sets every handler's password to it again, over any set with `set-password`.
-- `insureco db-init [--rotate]` sets up the Aurora cluster's roles, schemas and secrets (`ADMIN_DATABASE_URL` in the shell, AWS credentials). Its Postgres test runs with `TEST_POSTGRES_URL` set to a throwaway pgvector server's superuser URL and is skipped otherwise.
-- `make check` synths the CDK app with `-c bundle=skip`, which builds no zip. A real `cdk synth`, `diff` or `deploy` builds the three functions' zips and needs `npm` and `uv`; see `infra/README.md` for deploying `InsurecoDevApp`.
-- To work against the deployed app: `insureco seed --env dev` and `insureco set-password HND-xx --env dev` on its database, then `insureco env pull --env dev` and `uv run --env-file .env insureco worker`. `env pull` writes `GATEWAY_URL` and the three `COGNITO_*` settings too, so the worker takes the Gateway route; without `GATEWAY_URL` it takes the direct route. `insureco env clear` goes back to all-local.
-- `make dev` starts the app on port 8000 and the agent worker. The worker needs `CLAIMS_AGENT_API_KEY` (the same value as the app's `AGENT_DIRECT_KEY`) and `OPENROUTER_API_KEY`, and `OPENAI_API_KEY` for memory embeddings, in `.env`. Set `AGENT_DIRECT_KEY` and `AGENT_GATEWAY_KEY` to call `/agent` with `X-API-Key`. Handler actions need an `Origin` listed in `APP_ORIGINS` (comma-separated), such as `http://localhost:5173`.
+- `make check` runs every check: ruff, ruff format, ty, pytest with at least 80% coverage, the dashboard's ESLint, Prettier, `tsc` and vitest, and `cdk synth --strict` with `-c bundle=skip`. It needs no network and never reads `.env`.
+- `make dev` starts the app on port 8000, Vite on 5173 and the agent worker, all local. It sets `APP_ORIGINS` to Vite's origin and the app's own.
+
+### Locally
+
+1. `.env` holds `AGENT_DIRECT_KEY` and `AGENT_GATEWAY_KEY` (the keys the app accepts), `CLAIMS_AGENT_API_KEY` (the same value as `AGENT_DIRECT_KEY`), `OPENROUTER_API_KEY`, and `OPENAI_API_KEY` for memory embeddings.
+2. `insureco seed` creates the app's tables and seeds them, insert-if-absent (SQLite in `.local/` unless `DATABASE_URL` is set). There are no migrations: a database seeded before a schema change needs `insureco reset --confirm local` and a reseed.
+3. Seeded handlers can't sign in until they have a password: `insureco set-password HND-01`, or set `HANDLER_SEED_PASSWORD` (12 characters or more) before `insureco seed`. While it is set, every `insureco seed` sets every handler's password to it again.
+4. `make dev`, then sign in at `http://localhost:5173`.
+
+### Deployed
+
+1. `aws sso login --profile AIOps`. Deploying is in `infra/README.md`.
+2. `insureco seed --env dev` and `insureco set-password HND-xx --env dev` work on the deployed database. `insureco reset --confirm insureco --env dev` drops its tables; `insureco` is the database's name.
+3. `insureco env pull --env dev` writes `CLAIMS_AGENT_API`, `CLAIMS_AGENT_API_KEY`, `AGENT_DATABASE_URL`, `GATEWAY_URL` and the three `COGNITO_*` settings into `.env`.
+4. `uv run --env-file .env insureco worker` starts the worker on the Gateway route. It lists the Gateway's 14 tools and gets a token as it starts, and exits if either fails. To work direct against the deployed app, start it with `GATEWAY_URL=` (empty).
+5. Sign in on the Function URL (the stack's `AppUrl` output) and start dispatches and evaluations from the pages.
+6. `insureco env clear` removes the pulled settings and sets `CLAIMS_AGENT_API_KEY` back to `AGENT_DIRECT_KEY`'s value, for the local app.
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `insureco seed [--env dev]` | Creates the app's tables and inserts the seed data, insert-if-absent |
+| `insureco reset --confirm <database> [--env dev]` | Drops the app's tables: `local` for SQLite, or the Postgres database's name. Never touches the agent's |
+| `insureco reset --agent` | Clears the worker's checkpoints and memory: in `.local/`, or on Aurora once `env pull` has set `AGENT_DATABASE_URL` |
+| `insureco set-password HND-xx [--env dev]` | Prompts for a handler's password, or reads it from stdin, and stores its hash |
+| `insureco worker` | Starts the agent worker, which polls the app for runs every 10 s |
+| `insureco work CLM-xxxx` | Works one named claim, with no run |
+| `insureco db-init [--rotate]` | Sets up Aurora's extension, schemas, roles and role secrets, as master (`ADMIN_DATABASE_URL` in the shell) |
+| `insureco env pull --env dev` / `insureco env clear` | Writes the deployed settings into `.env`, or removes them |
+| `pytest -m aurora` | With `MEMORY_DATABASE_URL` set, searches the deployed memory store |
