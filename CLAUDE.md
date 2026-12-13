@@ -1,6 +1,14 @@
 # InsureCo claims platform
 
-InsureCo Travel Insurance is a fictional insurer. This repo builds its claims platform: an app that is the system of record, handler pages, and a claim agent that decides claims. Phase 1 (a simple agent) is built; Phase 2, the agent's tools and data behind an AgentCore Gateway with the agent still running locally, is being built from the briefs in `docs/briefs/`.
+InsureCo Travel Insurance is a fictional insurer. This repo builds its claims platform: an app that is the system of record, handler pages, and a claim agent that decides claims. Phase 1 (a simple agent) is retired. Phase 2 is built from the briefs in `docs/briefs/` and deployed to `dev`: the app and the handler pages on a Lambda Function URL, the agent's tools behind an AgentCore Gateway, and the agent worker running on the laptop. Brief 6's checks switch it over. Phase 3 moves the agent to AgentCore Runtime.
+
+## Where things run
+
+- **The app** (`src/backend/`, FastAPI) serves `/agent`, `/api` and the handler pages (`dashboard/`). Locally it runs on uvicorn on port 8000 over SQLite. Deployed, it runs on Lambda behind a Function URL, on Aurora.
+- **The agent worker** (`src/agent/`, LangGraph) always runs on the laptop. It takes runs from the app. Its tool calls and Payments go through the Gateway when `GATEWAY_URL` is set, and direct otherwise.
+- **The infrastructure** (`infra/`, CDK in Python): the stacks `insureco-account`, `insureco-dev-data` and `insureco-dev-app`, with the `AIOps` SSO profile in us-east-1.
+
+`make check` runs every check, and `make dev` runs everything locally when `.env` holds no pulled settings. `insureco env pull --env dev` points the worker at the deployed stack, and `insureco env clear` points it back at the local app. `docs/STATUS.md` has every command.
 
 ## Start here
 

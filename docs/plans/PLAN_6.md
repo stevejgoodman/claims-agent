@@ -97,17 +97,21 @@ Describe Phase 2 as built, before the checks, so the checks follow the docs. Pha
 - **`data/README.md`:** it still describes Phase 1: a queue of 25 claims and `get_sample_data`. It changes to Phase 2's data: set A as the queue, set B held out, the security set, ten tiny claims per set (ADR 0004), and what `insureco seed` loads.
 - **`CLAUDE.md`:** Phase 2 is built and deployed, and how to run it.
 
-- [ ] A reviewer subagent reads the four docs against the code and the briefs' README and finds no command, setting, stack or file name that differs.
-- [ ] `make check` is green.
+- [x] A reviewer subagent reads the four docs against the code and the briefs' README and finds no command, setting, stack or file name that differs. Its first pass found two problems, both fixed:
+  - The worker command left out `opentelemetry-instrument`, without which it exports no traces.
+  - The steps for the deployed stack left out running `db-init` again after the worker's first start.
+
+  It also found 16 smaller points, all fixed but one: `docs/briefs/README.md` still says `reset --confirm <env>`, and the brief is left as written.
+- [x] `make check` is green.
 
 ### Phase 3: Ready the deployed stack
 
 Each step that changes AWS waits for your go-ahead.
 
-- [ ] `aws sso login --profile AIOps`. `cdk diff insureco-dev-app -c reservedConcurrency=off` is shown to you. Phase 1 changes only the worker, which runs on the laptop, so no deploy should be needed. If phase 1 ends up touching a Lambda, I deploy with your go-ahead.
+- [x] `aws sso login --profile AIOps`. `cdk diff InsurecoDevApp -c env=dev -c reservedConcurrency=off` shows "There were no differences", so there is no deploy.
 - [ ] `insureco env pull --env dev`, then `insureco reset --agent` (checkpoints and memory on Aurora), `insureco reset --confirm insureco --env dev` and `insureco seed --env dev`. `GET /api/queue` then shows set A's 50 claims, all waiting.
 - [ ] You run `insureco set-password HND-01 --env dev` (question 2) and sign in on the Function URL.
-- [ ] `uv run --env-file .env insureco worker` starts on the Gateway route: it lists the 14 tools, gets a token, and the queue page says "through the Gateway".
+- [ ] The worker starts under ADOT, so its traces reach Omni for checks 3 and 6 (`AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT=true uv run --env-file .env --env-file .env.omni opentelemetry-instrument insureco worker`), on the Gateway route: it lists the 14 tools, gets a token, and the queue page says "through the Gateway".
 - [ ] The OpenRouter key's usage is read and recorded here, as the baseline.
 
 ### Phase 4: Checks 1, 2 and 5 (the queue, through the Gateway)

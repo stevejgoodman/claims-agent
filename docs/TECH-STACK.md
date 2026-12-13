@@ -1,18 +1,60 @@
-**Development language 
-Python 3.12.12 with UV as package manager. 
-.env file for secrets 
+# Tech stack
 
+What Phase 2 is built with, and where each part runs. The app and the agent's tools run on AWS; the agent worker, which decides claims, runs on the laptop. Everything also runs on a laptop with no AWS at all, on SQLite.
 
-** src/backend/
-FastAPI with SQLAlchemy Core and psycopg. With DATABASE_URL in its environment it uses AWS Aurora Postgres as the `insureco_app` role, in schema `app`, otherwise SQLite, as in the tests. Running as a long-lived process, it keeps SQLAlchemy's own pool of at most 4 connections and waits up to two minutes for one. On Lambda it uses NullPool and has no pool. There is no RDS Proxy.
-Aurora must scale to zero when not in use: Serverless v2, 0–2 ACU, auto-pause after 5 minutes, public over TLS (ADR 0009). Use the AWS skills to configure.
+## Language and tooling
 
-** src/agent/
+- Python 3.12 with uv. One project with dependency groups, so each deployed zip carries only what it needs: `server` (the app), `context` (the context Lambda), `memory` (the memory Lambda), `infra` (CDK) and `dev` (the checks). The worker uses the project's own dependencies.
+- ruff for lint and format, ty for types, pytest with at least 80% coverage. `make check` runs them all, with no `.env` and no network calls beyond `npm ci`'s install.
+- Secrets for local work live in `.env`, never committed. Deployed, they live in Secrets Manager.
 
-Langchain 1.5.x use langchain langgraph skills to guide  best practices
-DeepEvals python package is for agent evaluations.
-one client to the backend, at CLAIMS_AGENT_API or localhost, and sends the agent's API key from CLAIMS_AGENT_API_KEY with every request, read as each request is sent. 
+## The app: `src/backend/`
 
-LangGraph checkpointing and long-term memory use AGENT_DATABASE_URL (role `insureco_agent`, schema `agent`) through `langgraph-checkpoint-postgres` (PostgresSaver and PostgresStore with pgvector) when it is set, and otherwise SQLite (`langgraph-checkpoint-sqlite` with `sqlite-vec`). langchain-aws has no Postgres saver or store. The worker's psycopg pool has `min_size=0` and `max_size=4`. Memory embeds with OpenAI `text-embedding-3-small`, at 1536 dimensions.
+- FastAPI, with SQLAlchemy Core and psycopg. It is the system of record: claims, policies, customers, Decisions, Payments, runs, attempts and steps.
+- **Locally:** uvicorn on port 8000, on a SQLite file in `.local/` unless `DATABASE_URL` is set. As a long-lived process it keeps SQLAlchemy's pool of at most 4 connections and waits up to two minutes for one.
+- **Deployed:** one arm64 Lambda (python3.12) wrapped by Mangum, behind a public Function URL that the app's own guards protect (ADR 0008). It uses `NullPool`, so there is no pool and no RDS Proxy. It reads its database URL and the two agent keys from Secrets Manager on a copy's first request.
+- **Database:** Aurora PostgreSQL Serverless v2 at 0–2 ACU, pausing after 5 minutes idle, public over TLS with `verify-full` (ADR 0009). The app connects as the `insureco_app` role, in schema `app`.
+- Handler sign-in with Argon2id passwords and a session cookie. The agent identifies itself with an agent key in `X-API-Key`.
 
-For debugging and observabiliy, AWS Omni available locally for Phase 2. when in Phase 3 will switch to AWS Cloudwatch and Omni remote.
+## The handler pages: `dashboard/`
+
+- React, Vite and TypeScript, checked by ESLint, Prettier, `tsc` and vitest with at least 80% coverage.
+- The app serves the build from `dashboard/dist` at `/`, on the same origin as `/api`. In development Vite serves them on port 5173 and proxies `/api` to the app.
+
+## The agent worker: `src/agent/`
+
+- LangChain 1.x and LangGraph. Each claim is a graph of its own: the security check, then the claim agent's model with its tools, then the Payment, then a save to memory. A dispatcher graph works a run's claims up to N at once.
+- The models come through OpenRouter (`OPENROUTER_API_KEY`). The security check's model is `SECURITY_CHECK_MODEL`, by default the claim agent's.
+- It reaches the app with one HTTP client at `CLAIMS_AGENT_API` (or `http://localhost:8000`), sending `CLAIMS_AGENT_API_KEY` on every request.
+- **Checkpoints and memory:** with `AGENT_DATABASE_URL` set, `PostgresSaver` and `PostgresStore` with pgvector on Aurora, as the `insureco_agent` role in schema `agent`, on a psycopg pool of 0–4 connections. Unset, `SqliteSaver` and `SqliteStore` with `sqlite-vec` in `.local/`. langchain-aws has no Postgres saver or store.
+- Memory embeds with OpenAI's `text-embedding-3-small` at 1536 dimensions (`OPENAI_API_KEY`).
+
+## The two routes
+
+The claim agent's tool calls, its Payments, the security check's read of the claim and a security referral's Decision reach the app, the context layer and memory on one of two routes, fixed for each worker when it starts:
+
+- **Direct**, with `GATEWAY_URL` unset: the app over HTTP with the direct agent key, and the context layer and memory in-process.
+- **Through the Gateway**, with `GATEWAY_URL` set: an Amazon Bedrock AgentCore Gateway, reached over MCP (streamable HTTP) with `langchain-mcp-adapters`. Each attempt gets its own Cognito client-credentials token carrying its claim and customer (ADR 0002). The Gateway's three targets are:
+  - `app`, the app's six operations from its OpenAPI file, called with the gateway agent key;
+  - `context`, a Lambda over the seven context-layer lookups;
+  - `memory`, a Lambda that searches memory on Aurora as the read-only `insureco_memory` role (ADR 0001).
+
+  Its Policy engine runs one placeholder policy in LOG_ONLY mode.
+
+The worker's own records stay direct on both routes: starting and failing attempts, steps, model calls, `runs/next`, `finish` and `stop`, the harness's own read of the claim, and the memory save.
+
+## Infrastructure: `infra/`
+
+- CDK in Python (ADR 0010), deployed from the laptop with the `AIOps` SSO profile in us-east-1. Its Lambda zips are built locally with npm and uv, with no Docker.
+- Three stacks: `insureco-account` (Transaction Search and a budget), `insureco-dev-data` (Aurora and the role secrets) and `insureco-dev-app` (the app, Cognito, the two Lambda targets and the Gateway).
+- Every stack, secret and output name is written once, in `src/insureco/names.py`.
+
+## Traces
+
+- The worker is instrumented with ADOT (`aws-opentelemetry-distro`), which traces LangChain and LangGraph. Our own spans cover the security check, lookups, memory, refusals and held Payments, and each model call's span carries its cost. The worker exports only when it runs under `opentelemetry-instrument`, as `make dev` starts it, to CloudWatch Omni running locally, with Omni's settings in `.env.omni`.
+- Each Gateway request carries the claim's `traceparent`, so the Gateway's spans, its Policy decisions and the app's X-Ray trace join the claim's trace in CloudWatch, with Transaction Search on.
+- The steps a handler sees, and each attempt's tokens and cost, are app records (ADR 0007), not traces.
+
+## Phase 3
+
+The agent orchestration moves to AgentCore Runtime, and traces move to CloudWatch and Omni in the cloud.
