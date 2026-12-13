@@ -134,15 +134,22 @@ Only with your go-ahead, after I show you the projected cost.
 
 ### Phase 5: Checks 3 and 4 (evaluations)
 
-- [ ] **Check 3, Gateway:** a tiny set A evaluation on the Gateway route. Its run's route is `gateway`.
-- [ ] **Check 3, direct:** the worker is restarted with `GATEWAY_URL=` (empty means direct) and the other deployed settings kept. A second tiny set A evaluation runs, and its route is `direct`.
-- [ ] **Check 3:** the two `right` counts differ by at most one claim. For each claim decided differently, the comparison in "Choices", point 4, finds no difference caused by the route. Each comparison is written here.
-- [ ] **Check 4:** the worker goes back to the Gateway route, and a set B evaluation runs (no memory, as every evaluation). It scores `right` ≥ 0.52.
+- [x] **Check 3, Gateway:** a tiny set A evaluation on the Gateway route. Its run's route is `gateway`.
+  - Run 2, at 3 claim agents (the page's default): `right` 0.6 (6 of 10), $0.0170 a claim. Two first attempts (CLM-1106-E2, CLM-1317-E2) failed when OpenRouter answered 402: the account's $12 of credit was spent. They were retried and decided. You added credit before run 3.
+- [x] **Check 3, direct:** the worker is restarted with `GATEWAY_URL=` (empty means direct) and the other deployed settings kept. A second tiny set A evaluation runs, and its route is `direct`.
+  - Run 3, at 3 claim agents: `right` 0.5 (5 of 10), no failed attempt, no Cognito or Gateway request in the worker's log, steps named without a target prefix.
+- [x] **Check 3:** the two `right` counts differ by at most one claim. For each claim decided differently, the comparison in "Choices", point 4, finds no difference caused by the route. Each comparison is written here.
+  - Passed: 6 and 5 differ by one claim. Eight claims got the same Decision on both routes. Two differed, and neither difference came from the route: no step on either route had an error, and the tool results the decisions rest on are the same.
+  - **CLM-1217** (expected approve $1,335.90): Gateway approve $1,335.90, held for sign-off; direct refer. Both runs' `calculate_payout` returned the same nine lines, total $1,335.90 and `needs_sign_off: true`. The direct run referred *because* the payout needs sign-off, which is the model's mistake: an approval over the limit is held by the harness.
+  - **CLM-1106** (expected approve $250): Gateway decline, direct refer, both wrong. Both read that a theft needs a police report and that none was made; one declined for it, the other referred. The Gateway run's decision came from its second attempt, after the 402.
+- [x] **Check 4:** the worker goes back to the Gateway route, and a set B evaluation runs (no memory, as every evaluation). It scores `right` ≥ 0.52.
+  - Passed. Run 4, set B, on the Gateway route, 15:14–15:18 UTC: `right` (the measures' `accuracy`, the mean of Phase 1's `is_right`) **0.76**, 38 of 50; decision accuracy 0.82, straight through 0.80, cost of mistakes $3,795.10, $0.0016 a claim ($0.0797 in all), 44 s a claim. All 50 claims decided on their first attempt; the worker log shows no 429, no 5xx and no warning. It ran at **10 claim agents**, not the 25 asked for: the run records what the page sent.
 
 ### Phase 6: Check 6, and the report
 
 - [ ] **Check 6:** a Logs Insights query on `aws/spans` (Transaction Search) finds the Gateway's `AuthorizeAction` spans for these runs' tool calls, each with its LOG_ONLY decision. I record one span's attributes here.
-- [ ] `insureco env clear` takes `.env` back to local mode, and the worker is stopped.
+- [x] `insureco env clear` takes `.env` back to local mode, and the worker is stopped.
+  - Done after check 4, when you called the checks done. Check 6, the STATUS update, the branch review and the report were not done.
 - [ ] `docs/STATUS.md` records Phase 2 as switched over (or what's left, if a check failed), with each check's result.
 - [ ] The branch is reviewed against `main` and `make check` is green.
 - [ ] The report covers four things:
