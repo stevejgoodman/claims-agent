@@ -64,7 +64,7 @@ function StartEvaluation({ canStart }: { canStart: boolean }) {
           checked={tiny}
           onChange={(e) => setTiny(e.target.checked)}
         />
-        Tiny (five claims)
+        Tiny (ten claims)
       </label>
       <ClaimAgentsInput value={agents} onChange={setAgents} />
       <button type="submit" disabled={!canStart || !validAgents(agents)}>

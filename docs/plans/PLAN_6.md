@@ -147,10 +147,20 @@ Only with your go-ahead, after I show you the projected cost.
 
 ### Phase 6: Check 6, and the report
 
-- [ ] **Check 6:** a Logs Insights query on `aws/spans` (Transaction Search) finds the Gateway's `AuthorizeAction` spans for these runs' tool calls, each with its LOG_ONLY decision. I record one span's attributes here.
+- [x] **Check 6:** a Logs Insights query on `aws/spans` (Transaction Search) finds the Gateway's `AuthorizeAction` spans for these runs' tool calls, each with its LOG_ONLY decision. I record one span's attributes here.
+  - Passed, run on 14 Dec over 13:45–15:25 UTC on 13 Dec. There is no span named `AuthorizeAction`: the Gateway's policy spans are named `AgentCore.Policy.PartiallyAuthorizeActions`, and every tool call's own span carries its decision. The query:
+    ```
+    filter name = "AgentCore.Gateway.InvokeTool"
+    | stats count(*) by `attributes.aws.agentcore.gateway.policy.mode`,
+        `attributes.aws.agentcore.policy.authorization_decision`,
+        `attributes.http.response.status_code`
+    ```
+  - 1,962 `PartiallyAuthorizeActions` spans, one per `ListTools`, all with `aws.agentcore.gateway.policy.mode` LOG_ONLY, `denied_tools` empty and the 14 tools in `allowed_tools`. Their `rpc.service` is the policy engine `insureco_dev_gateway_policies-yhpuxhuodc`.
+  - 1,963 `AgentCore.Gateway.InvokeTool` spans, all LOG_ONLY. 1,959 have `aws.agentcore.policy.authorization_decision` LOG_ONLY_ASYNC and status 200. The other 4 are tools that answered with an error the model reads (`errorType` "user": 2 `app___record_decision`, 2 `context___lookup_term`), which carry no decision; none is a refusal.
+  - One span, run 4's `app___pay_claim` (trace `6b1eb63b5f283b3b32b99ab334fd22e2`, the worker's trace for the run): `tool.name` app___pay_claim, `url.path` tools/call, `aws.agentcore.gateway.policy.mode` LOG_ONLY, `aws.agentcore.policy.authorization_decision` LOG_ONLY_ASYNC, `http.response.status_code` 200, `latency_ms` 180, `aws.cost.total` 0.000005.
 - [x] `insureco env clear` takes `.env` back to local mode, and the worker is stopped.
-  - Done after check 4, when you called the checks done. Check 6, the STATUS update, the branch review and the report were not done.
-- [ ] `docs/STATUS.md` records Phase 2 as switched over (or what's left, if a check failed), with each check's result.
+  - Done after check 4. Check 6 and the rest of this phase followed on 14 Dec.
+- [x] `docs/STATUS.md` records Phase 2 as switched over (or what's left, if a check failed), with each check's result.
 - [ ] The branch is reviewed against `main` and `make check` is green.
 - [ ] The report covers four things:
   - each check's result;

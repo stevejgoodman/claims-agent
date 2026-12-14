@@ -1,6 +1,6 @@
 # InsureCo claims platform
 
-InsureCo Travel Insurance is a fictional insurer. This repo builds its claims platform: an app that is the system of record, handler pages, and a claim agent that decides claims. Phase 1 (a simple agent) is retired. Phase 2 is built from the briefs in `docs/briefs/` and deployed to `dev`: the app and the handler pages on a Lambda Function URL, the agent's tools behind an AgentCore Gateway, and the agent worker running on the laptop. Brief 6's checks switch it over. Phase 3 moves the agent to AgentCore Runtime.
+InsureCo Travel Insurance is a fictional insurer. This repo builds its claims platform: an app that is the system of record, handler pages, and a claim agent that decides claims. Phase 1 (a simple agent) is retired. Phase 2 is built from the briefs in `docs/briefs/` and deployed to `dev`: the app and the handler pages on a Lambda Function URL, the agent's tools behind an AgentCore Gateway, and the agent worker running on the laptop. Brief 6's checks passed on it, so the agent works through the Gateway. Phase 3 moves the agent to AgentCore Runtime.
 
 ## Where things run
 
