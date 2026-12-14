@@ -12,8 +12,9 @@ from sqlalchemy import select
 from agent import app as app_client
 from agent.app import App, AppRateLimited
 from agent.gateway import GatewayRoute
-from agent.harness import Harness, Models
+from agent.harness import Harness, Models, thread_of
 from agent.persistence import Persistence
+from agent.steps import Step, StepRecorder
 from agent.tokens import AttemptToken
 from backend import main
 from backend.database import attempts
@@ -99,6 +100,20 @@ def test_a_throttle_that_passes_is_waited_out_and_the_step_recorded_once(
 
     assert throttling.turned_away == TRIES - 1
     assert [step["line"] for step in steps_of(seeded, queued)] == ["one"]
+
+
+def test_a_step_throttled_past_the_waits_is_logged_and_not_sent_again(
+    client, seeded, queued, caplog
+):
+    throttling = Throttling("/steps", times=TRIES)
+    app = throttling.agent_client()
+    app.start_claim(queued, "test@abc", "trace", None)
+    recorder = StepRecorder(app, queued, f"{queued}/test")
+    recorder.record("k1", Step(kind="tool_call", line="one"))
+
+    assert throttling.turned_away == TRIES
+    assert steps_of(seeded, queued) == []
+    assert "step not recorded" in caplog.text
 
 
 def test_a_throttle_that_outlasts_the_waits_is_a_rate_limit(client, queued):
@@ -215,3 +230,15 @@ def test_a_reseeded_claim_starts_afresh_beside_an_old_checkpoint(
 
     assert outcome.line == f"{queued}  decline  $0.00"
     assert decision_of(seeded, queued)["decision"] == "decline"
+
+
+def test_the_thread_names_the_start_in_utc_whatever_its_timezone():
+    utc = {
+        "claim_id": "CLM-1",
+        "attempt_id": 3,
+        "started_at": "2026-12-13T13:00:00+00:00",
+    }
+    paris = {**utc, "started_at": "2026-12-13T14:00:00+01:00"}
+
+    assert thread_of(paris) == thread_of(utc)
+    assert thread_of(utc) == "CLM-1/attempt-3-2026-12-13T13:00:00+00:00"
