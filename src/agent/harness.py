@@ -2,7 +2,10 @@
 thread, and settles how it ended."""
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any
 
 import httpx
 import openai
@@ -46,11 +49,14 @@ class Outcome:
     failed: bool = False
 
 
-def thread_of(attempt: dict) -> str:
+def thread_of(attempt: Mapping[str, Any]) -> str:
     """The thread an attempt's graph checkpoints to. Its start time keeps it apart
-    from an attempt with the same id in a database dropped and seeded since."""
+    from an attempt with the same id in a database dropped and seeded since. The time
+    is in UTC, so the database session's timezone can't move a resumed attempt onto
+    a new thread."""
+    started = datetime.fromisoformat(attempt["started_at"]).astimezone(UTC)
     return (
-        f"{attempt['claim_id']}/attempt-{attempt['attempt_id']}-{attempt['started_at']}"
+        f"{attempt['claim_id']}/attempt-{attempt['attempt_id']}-{started.isoformat()}"
     )
 
 

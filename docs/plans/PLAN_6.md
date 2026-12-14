@@ -115,7 +115,7 @@ Each step that changes AWS waits for your go-ahead.
 - [x] The worker starts under ADOT, so its traces reach Omni for checks 3 and 6 (`AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT=true uv run --env-file .env --env-file .env.omni opentelemetry-instrument insureco worker`), on the Gateway route: it lists the 14 tools, gets a token, and the queue page says "through the Gateway".
   - Done. It got a Cognito token and passed the Gateway's tool check, which fails unless every expected tool is listed. uv can't parse `.env.omni`'s last line (`PYTHONPATH=…:$PYTHONPATH`) and warns; the lines above it load, and `opentelemetry-instrument` doesn't need it. The queue page's route label waits for your sign-in.
 - [x] The OpenRouter key's usage is read and recorded here, as the baseline.
-  - $11.915977 at 13:48 UTC on 13 Dec.
+  - $11.915977 at 13:48 UTC on 13 Dec. Later readings: $11.916746 after check 1, $11.994118 after check 2, $12.011149 after run 2 (when the credit ran out), $12.107258 after run 4. In all $0.191281.
 
 ### Phase 4: Checks 1, 2 and 5 (the queue, through the Gateway)
 
@@ -123,7 +123,8 @@ Only with your go-ahead, after I show you the projected cost.
 
 - [x] **Check 1:** `insureco work <the oldest waiting claim>` with `GATEWAY_URL` set records a complete Decision. Its steps show on the claim page, named `app___…`, `context___…` and `memory___…`. I record its cost and project the rest of the checks from it.
   - Passed. CLM-1001: approve, $420.00, section "Policy wording 3; Claims manual 5–6, 9", one attempt `decided` with its trace id, Payment `paid` (under $1,000). 17 steps, none in error: the security check, four `app___…` tools, ten `context___…` lookups, and the memory save. The model didn't call `memory___search_memory`: CUS-3001's memory was empty after the reset. Cost: the app records $0.001598 (33,377 input and 564 output tokens); OpenRouter's usage rose $0.00077. The other checks' ~95 claims project to about $0.15–0.50, far under the $10 line.
-- [ ] **Check 2:** you start a dispatch with 25 claim agents from the queue page (question 2). Every one of the 49 remaining claims ends decided, waiting for sign-off, or left for a handler with its reason. None is still in progress, and none was failed by a throttle.
+- [ ] **Check 2 (in part):** you start a dispatch with 25 claim agents from the queue page (question 2). Every one of the 49 remaining claims ends decided, waiting for sign-off, or left for a handler with its reason. None is still in progress, and none was failed by a throttle.
+  - Not met as written: the dispatch ran at 2 claim agents, not 25. All 49 claims ended decided and none was failed by a throttle, but at 2 none could be. No later run reached 25 either (run 4 ran at 10).
 - [x] **Check 2:** the dispatch's summary from `GET /api/dispatches/latest` matches its claims. I count approved, declined and referred, the payouts waiting for sign-off and the claims left for a handler from each claim's Decision and place, and each count equals the summary's.
   - Run 1, on the Gateway route, started by HND-01 at **2 claim agents, not 25**: the page sent 2. It ran 14:02–14:21 UTC and decided all 49 claims: 50 attempts, 49 decided and 1 failed. CLM-1317's first attempt ended after 13 tool calls with no `record_decision` ("The agent finished without recording a decision"); no step had an error, nothing was throttled, and attempt 2 referred it. The worker log shows no 429, no 5xx and no warning in 5,476 requests.
   - The summary matches the records. Approved 26, declined 9, referred 14, from each claim's one Decision. The 9 payments waiting for sign-off are exactly the 9 `held` Payments (CLM-1003, 1008, 1105, 1202, 1207, 1217, 1302, 1307, 1311), and the other 17 approvals are `paid`. Left for a handler: none, and no claim is without a Decision.
@@ -135,7 +136,7 @@ Only with your go-ahead, after I show you the projected cost.
 ### Phase 5: Checks 3 and 4 (evaluations)
 
 - [x] **Check 3, Gateway:** a tiny set A evaluation on the Gateway route. Its run's route is `gateway`.
-  - Run 2, at 3 claim agents (the page's default): `right` 0.6 (6 of 10), $0.0170 a claim. Two first attempts (CLM-1106-E2, CLM-1317-E2) failed when OpenRouter answered 402: the account's $12 of credit was spent. They were retried and decided. You added credit before run 3.
+  - Run 2, at 3 claim agents (the page's default): `right` 0.6 (6 of 10), $0.0017 a claim ($0.0170 in all, failed attempts included). Two first attempts (CLM-1106-E2, CLM-1317-E2) failed when OpenRouter answered 402: the account's $12 of credit was spent. They were retried and decided. You added credit before run 3.
 - [x] **Check 3, direct:** the worker is restarted with `GATEWAY_URL=` (empty means direct) and the other deployed settings kept. A second tiny set A evaluation runs, and its route is `direct`.
   - Run 3, at 3 claim agents: `right` 0.5 (5 of 10), no failed attempt, no Cognito or Gateway request in the worker's log, steps named without a target prefix.
 - [x] **Check 3:** the two `right` counts differ by at most one claim. For each claim decided differently, the comparison in "Choices", point 4, finds no difference caused by the route. Each comparison is written here.
@@ -147,11 +148,30 @@ Only with your go-ahead, after I show you the projected cost.
 
 ### Phase 6: Check 6, and the report
 
-- [ ] **Check 6:** a Logs Insights query on `aws/spans` (Transaction Search) finds the Gateway's `AuthorizeAction` spans for these runs' tool calls, each with its LOG_ONLY decision. I record one span's attributes here.
+- [x] **Check 6:** a Logs Insights query on `aws/spans` (Transaction Search) finds the Gateway's `AuthorizeAction` spans for these runs' tool calls, each with its LOG_ONLY decision. I record one span's attributes here.
+  - Passed, run on 14 Dec over 13:45–15:25 UTC on 13 Dec. There is no span named `AuthorizeAction`: the Gateway's policy spans are named `AgentCore.Policy.PartiallyAuthorizeActions`, and every tool call's own span carries its decision. The query:
+    ```
+    filter name = "AgentCore.Gateway.InvokeTool"
+    | stats count(*) by `attributes.aws.agentcore.gateway.policy.mode`,
+        `attributes.aws.agentcore.policy.authorization_decision`,
+        `attributes.http.response.status_code`
+    ```
+  - 1,962 `PartiallyAuthorizeActions` spans, one per `ListTools`, all with `aws.agentcore.gateway.policy.mode` LOG_ONLY, `denied_tools` empty and the 14 tools in `allowed_tools`. Their `rpc.service` is the policy engine `insureco_dev_gateway_policies-yhpuxhuodc`.
+  - 1,963 `AgentCore.Gateway.InvokeTool` spans, all LOG_ONLY. 1,959 have `aws.agentcore.policy.authorization_decision` LOG_ONLY_ASYNC and status 200. The other 4 are tools that answered with an error the model reads (`errorType` "user": 2 `app___record_decision`, 2 `context___lookup_term`), which carry no decision; none is a refusal.
+  - In run 4's trace each `PartiallyAuthorizeActions` span is a child of a `ListTools` span. No policy span sits under `InvokeTool`: in LOG_ONLY a call's check runs asynchronously (`LOG_ONLY_ASYNC`), which names the mode, not an allow or a deny. So no span shows an allow or deny for a single call.
+  - One span, run 4's `app___pay_claim` (trace `6b1eb63b5f283b3b32b99ab334fd22e2`, the worker's trace for the run): `tool.name` app___pay_claim, `url.path` tools/call, `aws.agentcore.gateway.policy.mode` LOG_ONLY, `aws.agentcore.policy.authorization_decision` LOG_ONLY_ASYNC, `http.response.status_code` 200, `latency_ms` 180, `aws.cost.total` 0.000005.
 - [x] `insureco env clear` takes `.env` back to local mode, and the worker is stopped.
-  - Done after check 4, when you called the checks done. Check 6, the STATUS update, the branch review and the report were not done.
-- [ ] `docs/STATUS.md` records Phase 2 as switched over (or what's left, if a check failed), with each check's result.
-- [ ] The branch is reviewed against `main` and `make check` is green.
+  - Done after check 4. Check 6 and the rest of this phase followed on 14 Dec.
+- [x] `docs/STATUS.md` records Phase 2 as switched over (or what's left, if a check failed), with each check's result.
+- [x] The branch is reviewed against `main` and `make check` is green.
+  - A fresh review of all of brief 6 (`53b5f17..HEAD`) found one blocking issue and seven others, all acted on:
+    - Blocking: STATUS and CLAUDE.md called all six checks passed, but check 2 never ran at N=25. Both now say check 2 passed only in part.
+    - The thread key wasn't in UTC, though phase 1's notes and STATUS said it was: the review fix never landed. `thread_of` now turns `started_at` to UTC, with a test.
+    - `StepRecorder`'s throttled branch was never run by a test. A test now throttles a step past the waits.
+    - Check 6's row now says the spans are not `AuthorizeAction` and that `LOG_ONLY_ASYNC` is a mode, not a decision. The span tree confirms one policy span per `ListTools`.
+    - The $0.19 now has its OpenRouter readings here, and run 2's cost a claim was wrong by ten ($0.0170 for $0.0017).
+    - STATUS's stale branch and "waits to be merged" lines are fixed.
+    - Left as is: the Gateway's 429 and 5xx texts are still assumed (STATUS says so).
 - [ ] The report covers four things:
   - each check's result;
   - what the runs spent, by check, from the app's records and from the OpenRouter key's usage, and the AWS side;
