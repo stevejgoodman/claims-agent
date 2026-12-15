@@ -55,7 +55,7 @@ Checked against `docs/CODING-STANDARDS.md`:
 3. **The claim graph is named `claim_agent`.** OpenInference then marks its span as an `AGENT`, not a generic `CHAIN`, and Omni lists it by that name.
 4. **Left out of this slice.** Each is a separate change; ask if you want any of them here:
    - In a run, every attempt's spans sit under the dispatcher's span, so a run is one trace, and each attempt's stored `trace_id` is the run's.
-   - Nothing sets `session.id`, which session-level evaluators need.
+   - A session for a whole claim. OpenInference sets `session.id` to the attempt's checkpoint thread, so a session is one attempt, not one claim; session-level evaluators would score attempts.
    - Expected answers (the handlers' decisions) for the judges, so they score whether the Decision is right.
 
 ## Phases
@@ -87,11 +87,11 @@ Checked against `docs/CODING-STANDARDS.md`:
 
 ### Phase 3: the reply is the agent span's output
 
-- [ ] `tests/agent/test_traces.py` checks the claim agent's span as an evaluator reads it:
+- [x] `tests/agent/test_traces.py` checks the claim agent's span as an evaluator reads it:
   - `openinference.span.kind` is `AGENT`;
   - `input.value` holds "Claim CLM-…";
-  - the last AI message in `output.value` is the reply.
-- [ ] `make check` passes.
+  - the last message in `output.value` is an AI message holding the reply.
+- [x] `make check` passes.
 
 ### Phase 4: docs and the branch review
 
@@ -114,3 +114,5 @@ Locally, direct route, under Omni with `.env.omni`, `insureco work` for three se
   - AgentCore Evaluations' nine calls.
 
 A risk to watch here: the security check's model call runs inside the claim graph, so an evaluator could read its system prompt as the claim agent's. If Instruction-following is wanted later, this check shows whether that happens.
+
+A second risk: OpenInference also marks the graph's `agent` node and its `after_agent` router as `AGENT` spans, because their names hold "agent": three of each for an approval. Their outputs are a tool call and the string `tools`, with no reply. This check shows whether the scores come from the `claim_agent` span. If they don't, a separate change renames the node and the router, for example to `model` and `after_model`.
