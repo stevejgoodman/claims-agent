@@ -103,16 +103,40 @@ Checked against `docs/CODING-STANDARDS.md`:
 
 Locally, direct route, under Omni with `.env.omni`, `insureco work` for three set A claims: CLM-1001 (an approval), CLM-1012 (a decline) and CLM-1002 (a referral).
 
-- [ ] Each claim is its own trace in `.omni/traces.jsonl`, with no span under the scope `amazon.opentelemetry.distro.instrumentation.langchain`.
-- [ ] Omni's evaluators run on the three trace ids, from `.omni/` with the AIOps profile, and return scores, not parse errors:
+- [x] Each claim is its own trace in `.omni/traces.jsonl`, with no span under the scope `amazon.opentelemetry.distro.instrumentation.langchain`. Run on 15 Dec 2026 after `reset --confirm local`, `reset --agent` and `seed`:
+
+  | Claim | Outcome | Trace | Spans (OpenInference) |
+  |---|---|---|---|
+  | CLM-1001 | approve $420.00 | `6b2174dbbc4c1e97c4e43ee03a48597f` | 180 (64) |
+  | CLM-1012 | decline | `6b2174f0323fb4cccc2938685b6991f5` | 157 (58) |
+  | CLM-1002 | refer | `6b2174fadc7ce84715df4c62e49a920f` | 161 (59) |
+
+  Each trace's one root is `insureco.claim`. Its `claim_agent` span is an `AGENT` span, its `session.id` is the attempt's thread, and the last message of its output is the reply.
+- [x] Omni's evaluators run on the three trace ids, from `.omni/` with the AIOps profile, and return scores, not parse errors:
   - `Builtin.Correctness`
   - `Builtin.Faithfulness`
   - `ThirdParty.DeepEval.TaskCompletion`
-- [ ] Each trace in Omni's trace view shows the claim agent's reply as its output.
-- [ ] Spend reported:
+
+  | Claim | Correctness | Faithfulness | TaskCompletion |
+  |---|---|---|---|
+  | CLM-1001 | 1.0 | 1.0 | 0.95 |
+  | CLM-1012 | 1.0 | 1.0 | 1.0 |
+  | CLM-1002 | 1.0 | 1.0 | 0.85 |
+
+  Every explanation reads the claim agent's reply and the tool results before it.
+- [ ] Each trace in Omni's trace view shows the claim agent's reply as its output. Not checked in the view: the session has no access to Omni's UI. In the trace file, the reply is the output of the `claim_agent` span. The trace's root, `insureco.claim`, has no output of its own.
+- [x] Spend reported:
   - the models, by the OpenRouter key's usage before and after (expected under $0.05, from brief 6's $0.191 for about 120 claims);
   - AgentCore Evaluations' nine calls.
+
+  The models cost $0.0045 by the OpenRouter key's usage ($12.107258 before, $12.111736 after), the same as the app's records ($0.0018, $0.0014 and $0.0013). The nine evaluator calls used 68,415 input and 1,993 output tokens: Correctness 32,751 and 676, Faithfulness 32,607 and 581, TaskCompletion 3,057 and 736. AgentCore Evaluations' charge for them shows only in Cost Explorer, a day later.
 
 A risk to watch here: the security check's model call runs inside the claim graph, so an evaluator could read its system prompt as the claim agent's. If Instruction-following is wanted later, this check shows whether that happens.
 
 A second risk: OpenInference also marks the graph's `agent` node and its `after_agent` router as `AGENT` spans, because their names hold "agent": three of each for an approval. Their outputs are a tool call and the string `tools`, with no reply. This check shows whether the scores come from the `claim_agent` span. If they don't, a separate change renames the node and the router, for example to `model` and `after_model`.
+
+What the live check found:
+- **The security check.** No explanation mentions the check's prompt. Instruction-following wasn't run, so the risk above is still open for it.
+- **The other `AGENT` spans.** The scores read the reply, so the evaluators took the `claim_agent` span, not the `agent` or `after_agent` spans.
+- **Full model-call spans.** The late model calls on a claim reach OpenTelemetry's limit of 128 attributes per span: 3 spans for CLM-1001, 1 for CLM-1012 and 2 for CLM-1002. Such a span loses its oldest attributes, which are `input.value`, `output.value` and its first input messages, including the system prompt. The `claim_agent` span has 9 attributes and keeps them all. An evaluator that reads the model-call spans, such as Instruction-following, would see less. A separate change could raise `OTEL_SPAN_ATTRIBUTE_COUNT_LIMIT` in the worker's start command.
+- **The judges score reasoning, not correctness.** Correctness scored all three at 1.0 without the handlers' decisions. Expected answers are still left out (Choice 4).
