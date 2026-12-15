@@ -1,7 +1,7 @@
 """The per-claim graph: the security check first, then the claim agent working with
 its tools until it records a Decision, then the Payment for an approval, then a save
 to the customer's memory, then the claim agent's reply. It checkpoints after every
-step."""
+node."""
 
 import logging
 from typing import Any
@@ -190,7 +190,7 @@ def remember(state: ClaimState, runtime: Runtime[ClaimContext]) -> None:
     context.recorder.record(REMEMBER, Step("memory_save", line))
 
 
-def report(claim_id: str, decision: dict, payment: str) -> str:
+def report_line(claim_id: str, decision: dict, payment: str) -> str:
     """Say in one line how a decided claim ended: its Decision and payout."""
     line = f"{claim_id}  {decision['decision']}  ${decision['payout']:,.2f}"
     if payment == HELD:
@@ -200,11 +200,11 @@ def report(claim_id: str, decision: dict, payment: str) -> str:
     return line
 
 
-def report_back(state: ClaimState, runtime: Runtime[ClaimContext]) -> dict[str, Any]:
+def report(state: ClaimState, runtime: Runtime[ClaimContext]) -> dict[str, Any]:
     """End the claim's work with the claim agent's reply, built from its Decision:
     the report line, then the Decision's section and its reason."""
     decision = state["decision"]
-    line = report(runtime.context.claim_id, decision, state.get("payment", ""))
+    line = report_line(runtime.context.claim_id, decision, state.get("payment", ""))
     text = f"{line}. {decision['section']}. {decision['reason']}"
     return {"messages": [AIMessage(text)]}
 
@@ -243,7 +243,7 @@ def claim_graph(
     )
     builder.add_node(TOOLS, ToolNode(tools, handle_tool_errors=tool_error))
     builder.add_node(PAY, pay)
-    builder.add_node(REPORT, report_back)
+    builder.add_node(REPORT, report)
     builder.add_edge(START, SCREEN)
     builder.add_conditional_edges(SCREEN, after_check, [REFER, AGENT])
     builder.add_edge(REFER, REPORT)

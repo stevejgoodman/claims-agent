@@ -4,7 +4,6 @@ OpenInference, beside our own spans, on the tests' one tracer provider."""
 import json
 
 import pytest
-from langgraph.checkpoint.memory import InMemorySaver
 from openinference.instrumentation.langchain import LangChainInstrumentor
 
 from agent.claim_graph import CLAIM_AGENT
@@ -24,11 +23,6 @@ def traced(spans):
     instrumentor.instrument()
     yield spans
     instrumentor.uninstrument()
-
-
-@pytest.fixture
-def saver():
-    return InMemorySaver()
 
 
 @pytest.fixture
@@ -63,3 +57,26 @@ def test_the_claim_agents_span_holds_the_claim_and_the_reply(worked, saver, queu
     assert last["type"] == "ai"
     assert not last["data"]["tool_calls"]
     assert last["data"]["content"] == the_reply(saver)
+    assert agent.attributes["session.id"].startswith(f"{queued}/attempt-")
+
+
+def ancestors(span, by_id) -> list:
+    """The spans a span sits inside, nearest first."""
+    found = []
+    while span.parent and span.parent.span_id in by_id:
+        span = by_id[span.parent.span_id]
+        found.append(span)
+    return found
+
+
+def test_every_other_agent_span_is_inside_the_claim_agents(worked):
+    by_id = {s.context.span_id: s for s in worked}
+    (agent,) = [s for s in worked if s.name == CLAIM_AGENT]
+    others = [
+        s
+        for s in worked
+        if s.attributes.get("openinference.span.kind") == "AGENT" and s is not agent
+    ]
+    assert {s.name for s in others} == {"agent", "after_agent"}
+    for span in others:
+        assert agent in ancestors(span, by_id)

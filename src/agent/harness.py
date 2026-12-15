@@ -14,7 +14,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.runnables import RunnableConfig
 
 from agent.app import App, AppError, AppRateLimited
-from agent.claim_graph import TOOLS, begin, claim_graph, report
+from agent.claim_graph import TOOLS, begin, claim_graph, report_line
 from agent.configuration import INSTRUCTIONS, agent_version, decided_by
 from agent.persistence import Persistence
 from agent.routes import Direct, Route
@@ -158,7 +158,7 @@ class Harness:
         if decision:
             if error:
                 log.warning("%s  %s", claim_id, error)
-            return Outcome(report(claim_id, decision, values.get("payment", "")))
+            return Outcome(report_line(claim_id, decision, values.get("payment", "")))
         reason = error or NO_DECISION
         failure = Step("attempt_failed", reason, error=reason)
         context.recorder.record(FAILED_KEY, failure)

@@ -17,8 +17,8 @@ This slice switches the worker's LangChain tracing to OpenInference and gives th
 |---|---|
 | `pyproject.toml` | Adds `openinference-instrumentation-langchain` to the project's dependencies, which the worker uses. ADOT's loader finds its entry point at startup, so no code registers it. |
 | `Makefile` | The worker's line sets `OTEL_PYTHON_DISABLED_INSTRUMENTATIONS=aws_langchain`, so only OpenInference traces LangChain. |
-| `src/agent/claim_graph.py` | A new last node, `report`, adds one `AIMessage` to the state: the claim agent's reply. The graph is compiled with the name `claim_agent`. `report()`, the one-line report, moves here from `harness.py`, and the node builds the reply on it. |
-| `src/agent/harness.py` | `settle` keeps building its `Outcome` with `report()`, now imported from `claim_graph`. |
+| `src/agent/claim_graph.py` | A new last node, `report`, adds one `AIMessage` to the state: the claim agent's reply. The graph is compiled with the name `claim_agent`. `report()`, the one-line report, moves here from `harness.py` as `report_line()`, and the `report` node builds the reply on it. |
+| `src/agent/harness.py` | `settle` keeps building its `Outcome` with `report_line()`, now imported from `claim_graph`. |
 | `src/agent/tracing.py` | The module docstring says OpenInference traces LangChain and LangGraph, on ADOT's provider (done in Phase 1). |
 | `docs/TECH-STACK.md`, `docs/STATUS.md` | The Traces section and the worker's start command. |
 
@@ -39,7 +39,7 @@ What the reply says, for example:
 CLM-1001  approve  $420.00. Policy wording 3; Claims manual 5–6, 9. The carrier confirms a crew-related cancellation …
 ```
 
-- It is `report()`'s line (Decision, payout, and "waiting for sign-off" or "its payment refused by the Gateway"), then the Decision's section and its reason.
+- It is `report_line()`'s line (Decision, payout, and "waiting for sign-off" or "its payment refused by the Gateway"), then the Decision's section and its reason.
 - The reply isn't a step (the glossary lists what steps are), so it records no step and makes no app call.
 
 Checked against `docs/CODING-STANDARDS.md`:
@@ -50,7 +50,7 @@ Checked against `docs/CODING-STANDARDS.md`:
 
 ## Choices this slice makes
 
-1. **The reply is built by code from the Decision, not written by the model.** It costs nothing, can't disagree with the Decision record, and matches INTENT: the claim agent "reports back in a line", and summaries are "built from our records, with no model writing it". The cost: judges then score the Decision and the reason the model wrote in `record_decision`, not a separate summary. That's the thing worth scoring.
+1. **The reply is built by code from the Decision, not written by the model.** It costs nothing, can't disagree with the Decision record, and matches INTENT: the claim agent "reports back in a line", and summaries are "built from our records, with no model writing it". The reply extends that line with the section and the reason; the harness's `Outcome.line` stays INTENT's line, and a failed attempt has no reply. The cost: judges then score the Decision and the reason the model wrote in `record_decision`, not a separate summary. That's the thing worth scoring.
 2. **ADOT's `aws_langchain` is turned off by name** with `OTEL_PYTHON_DISABLED_INSTRUMENTATIONS`, the way its README documents. ADOT's default "auto" mode also skips it when another LangChain instrumentor is installed, but only a code comment says so. Phase 1 checks that only one of the two runs.
 3. **The claim graph is named `claim_agent`.** OpenInference then marks its span as an `AGENT`, not a generic `CHAIN`, and Omni lists it by that name.
 4. **Left out of this slice.** Each is a separate change; ask if you want any of them here:
@@ -72,7 +72,7 @@ Checked against `docs/CODING-STANDARDS.md`:
 
 ### Phase 2: the claim agent replies
 
-- [x] `report` node in `claim_graph.py`, building the reply on `report()`; `report()` moved there from `harness.py`; the graph compiled with the name `claim_agent`.
+- [x] `report` node in `claim_graph.py`, building the reply on `report_line()`; the one-line report moved there from `harness.py`; the graph compiled with the name `claim_agent`.
 - [x] Tests in `tests/agent/test_claim_graph.py`. The last message in the claim's checkpointed state is an `AIMessage` holding the reply, for:
   - an approval paid;
   - an approval held, which says "waiting for sign-off";
@@ -95,9 +95,9 @@ Checked against `docs/CODING-STANDARDS.md`:
 
 ### Phase 4: docs and the branch review
 
-- [ ] TECH-STACK's Traces section and STATUS (what's built, the start command) updated.
-- [ ] A fresh subagent reviews the whole branch against `main`, as PROCESS says; its findings are fixed or answered.
-- [ ] `make check` passes.
+- [x] TECH-STACK's Traces section and STATUS (what's built, the start command) updated.
+- [x] A fresh subagent reviews the whole branch against `main`, as PROCESS says; its findings are fixed or answered.
+- [x] `make check` passes.
 
 ### Phase 5: live check (spends money; I ask first)
 

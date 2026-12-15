@@ -221,10 +221,9 @@ def test_a_policy_refusal_is_recorded_as_the_gateways(context, gateway, seeded, 
 
 
 def test_a_refused_payment_is_left_pending_with_the_decision_kept(
-    harness, gateway, seeded, queued
+    harness, gateway, seeded, queued, saver
 ):
     gateway.refuse["app___pay_claim"] = "Over the amount the Policy allows"
-    saver = InMemorySaver()
     outcome = harness(approval(), saver).work(queued, None, evaluation=False)
 
     assert not outcome.failed

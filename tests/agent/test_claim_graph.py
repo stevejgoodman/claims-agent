@@ -21,11 +21,6 @@ from tests.backend.builders import run_of
 
 
 @pytest.fixture
-def saver():
-    return InMemorySaver()
-
-
-@pytest.fixture
 def harness(app, store, saver):
     def make(steps, screener=None) -> Harness:
         kept = Persistence(saver, store)
