@@ -22,7 +22,7 @@ dev:
 	trap 'kill 0' EXIT; \
 	APP_ORIGINS=$(ORIGINS) uv run $(ENV_FILES) uvicorn backend.main:app --port 8000 --reload & \
 	(cd dashboard && npm run dev) & \
-	AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT=true \
+	AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT=true OTEL_PYTHON_DISABLED_INSTRUMENTATIONS=aws_langchain \
 	uv run $(ENV_FILES) opentelemetry-instrument insureco worker & \
 	wait
 

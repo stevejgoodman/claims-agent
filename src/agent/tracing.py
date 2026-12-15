@@ -1,6 +1,6 @@
 """Our own spans and attributes, on whatever tracer provider is registered: ADOT's
-when the worker runs under `opentelemetry-instrument`, which instruments LangChain
-and LangGraph itself. Without a provider they do nothing."""
+when the worker runs under `opentelemetry-instrument`, where OpenInference traces
+LangChain and LangGraph on the same provider. Without a provider they do nothing."""
 
 import uuid
 from collections.abc import Generator
