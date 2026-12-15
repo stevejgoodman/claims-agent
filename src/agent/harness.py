@@ -14,10 +14,10 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.runnables import RunnableConfig
 
 from agent.app import App, AppError, AppRateLimited
-from agent.claim_graph import TOOLS, begin, claim_graph
+from agent.claim_graph import TOOLS, begin, claim_graph, report_line
 from agent.configuration import INSTRUCTIONS, agent_version, decided_by
 from agent.persistence import Persistence
-from agent.routes import HELD, PENDING, Direct, Route
+from agent.routes import Direct, Route
 from agent.steps import Step, StepRecorder
 from agent.tools import ClaimContext
 from agent.tracing import claim_span
@@ -58,16 +58,6 @@ def thread_of(attempt: Mapping[str, Any]) -> str:
     return (
         f"{attempt['claim_id']}/attempt-{attempt['attempt_id']}-{started.isoformat()}"
     )
-
-
-def report(claim_id: str, decision: dict, payment: str) -> str:
-    """Say in one line how a decided claim ended: its Decision and payout."""
-    line = f"{claim_id}  {decision['decision']}  ${decision['payout']:,.2f}"
-    if payment == HELD:
-        return f"{line}, waiting for sign-off"
-    if payment == PENDING:
-        return f"{line}, its payment refused by the Gateway"
-    return line
 
 
 @dataclass
@@ -168,7 +158,7 @@ class Harness:
         if decision:
             if error:
                 log.warning("%s  %s", claim_id, error)
-            return Outcome(report(claim_id, decision, values.get("payment", "")))
+            return Outcome(report_line(claim_id, decision, values.get("payment", "")))
         reason = error or NO_DECISION
         failure = Step("attempt_failed", reason, error=reason)
         context.recorder.record(FAILED_KEY, failure)

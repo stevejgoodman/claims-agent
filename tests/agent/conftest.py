@@ -2,6 +2,7 @@
 
 import pytest
 from langchain_core.embeddings import DeterministicFakeEmbedding
+from langgraph.checkpoint.memory import InMemorySaver
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
@@ -36,6 +37,12 @@ def agent_key(monkeypatch) -> None:
 def app(client) -> App:  # noqa: F811
     """The agent's one client to the app, over the app in-process."""
     return App(client)
+
+
+@pytest.fixture
+def saver() -> InMemorySaver:
+    """Where a claim's graph checkpoints, in memory."""
+    return InMemorySaver()
 
 
 @pytest.fixture

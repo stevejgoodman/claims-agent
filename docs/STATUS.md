@@ -55,6 +55,8 @@ The six checks ran on `dev` after one reset and seed, with the real models, on 1
 
 The model calls cost $0.191 by the OpenRouter key's usage ($11.916 before, $12.107 after) and $0.191 by the app's records. AWS cost $1.11 on 13 Dec against $0.57 the day before (Cost Explorer, estimated): Aurora, Cognito (one token request an attempt) and the Gateway account for most of the rise. Not shown by the checks: no run reached 25 claim agents, and nothing was throttled, so the Gateway's texts for an app 429 or 5xx and for a throttled Lambda target are still the assumed ones. OpenRouter answers 402 when the account's credit can't cover the in-flight calls; the attempt fails and the run retries it.
 
+**Phase 2, traces Omni can evaluate** (on `phase2-omni-evals`, from `docs/plans/PLAN_omni-evals.md`, no brief; its live check ran on 15 Dec 2026): OpenInference (`openinference-instrumentation-langchain`) traces the worker's LangChain and LangGraph, on ADOT's tracer provider, loaded by its entry point. The worker's start command sets `OTEL_PYTHON_DISABLED_INSTRUMENTATIONS=aws_langchain`, so ADOT's own LangChain instrumentor doesn't run beside it. The claim graph, compiled with the name `claim_agent`, now ends on a `report` node that adds the claim agent's reply, built from the Decision with no model call and no step: the report line, then the Decision's section and reason. Every path that ends with a Decision and no error reaches it, so the reply is the graph's last message. OpenInference marks the `claim_agent` span as `AGENT`, with the claim's first message as its input and the reply as the last message of its output. It sets `session.id` to the attempt's checkpoint thread. In the live check, three set A claims (CLM-1001, CLM-1012, CLM-1002) worked locally under Omni each gave a trace of their own, and `Builtin.Correctness`, `Builtin.Faithfulness` and `ThirdParty.DeepEval.TaskCompletion` scored all three, from 0.85 to 1.0, with no parse errors. The models cost $0.0045. The late model-call spans on a claim reach OpenTelemetry's limit of 128 attributes and lose their oldest, including `input.value`; the plan has the details.
+
 ## Next
 
 Phase 2 is built from the eight briefs in `docs/briefs/`. Briefs 1a to 5 are merged, and deployed to the `AIOps` account. Brief 6 (the finish line) is merged; its checks ran on the deployed stack, with check 2 passed only in part. Phase 3 moves the agent to AgentCore Runtime.
@@ -79,7 +81,7 @@ Phase 2 is built from the eight briefs in `docs/briefs/`. Briefs 1a to 5 are mer
 - **Traces:** the worker exports its traces only under ADOT's `opentelemetry-instrument`, to CloudWatch Omni running locally, whose settings are in `.env.omni`. `make dev` starts it that way. Started on its own, it is:
 
   ```
-  AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT=true uv run --env-file .env --env-file .env.omni opentelemetry-instrument insureco worker
+  AWS_GENAI_CONTENT_EXTRACTION_OPT_OUT=true OTEL_PYTHON_DISABLED_INSTRUMENTATIONS=aws_langchain uv run --env-file .env --env-file .env.omni opentelemetry-instrument insureco worker
   ```
 
 ### Locally

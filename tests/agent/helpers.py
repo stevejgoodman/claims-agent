@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from langchain_core.messages import AIMessage, ToolMessage
+from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langgraph.graph import START
 from langgraph.prebuilt import ToolNode
 from sqlalchemy import select
@@ -72,3 +72,20 @@ def steps_of(seeded, claim_id: str) -> list[dict]:
     )
     with seeded.connect() as db:
         return [dict(row) for row in db.execute(query).mappings()]
+
+
+def last_message(saver) -> BaseMessage:
+    """The last message in the checkpointed state of the one claim worked, read
+    from the saver itself, since a test that works a claim through the harness
+    has no graph of its own to ask."""
+    (thread,) = {c.config["configurable"]["thread_id"] for c in saver.list(None)}
+    latest = saver.get_tuple({"configurable": {"thread_id": thread}})
+    return latest.checkpoint["channel_values"]["messages"][-1]
+
+
+def the_reply(saver) -> str:
+    """The claim agent's reply, which must be the last message."""
+    message = last_message(saver)
+    assert isinstance(message, AIMessage)
+    assert not message.tool_calls
+    return str(message.content)
