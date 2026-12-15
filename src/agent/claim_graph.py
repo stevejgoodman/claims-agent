@@ -1,6 +1,7 @@
 """The per-claim graph: the security check first, then the claim agent working with
 its tools until it records a Decision, then the Payment for an approval, then a save
-to the customer's memory. It checkpoints after every step."""
+to the customer's memory, then the claim agent's reply. It checkpoints after every
+step."""
 
 import logging
 from typing import Any
@@ -35,14 +36,16 @@ log = logging.getLogger(__name__)
 ClaimGraph = CompiledStateGraph[Any, ClaimContext, Any, Any]
 
 CLAIM_MODEL_CALLS = 30
-SCREEN, REFER, AGENT, TOOLS, PAY, REMEMBER = (
+SCREEN, REFER, AGENT, TOOLS, PAY, REMEMBER, REPORT = (
     "screen",
     "refer",
     "agent",
     "tools",
     "pay",
     "remember",
+    "report",
 )
+CLAIM_AGENT = "claim_agent"
 FOUND = "Instructions found. {reason}"
 NONE_FOUND = "No instructions found. {reason}"
 CHECK_SECTION = "Security check: no section of the wording or the manual applies"
@@ -187,6 +190,25 @@ def remember(state: ClaimState, runtime: Runtime[ClaimContext]) -> None:
     context.recorder.record(REMEMBER, Step("memory_save", line))
 
 
+def report(claim_id: str, decision: dict, payment: str) -> str:
+    """Say in one line how a decided claim ended: its Decision and payout."""
+    line = f"{claim_id}  {decision['decision']}  ${decision['payout']:,.2f}"
+    if payment == HELD:
+        return f"{line}, waiting for sign-off"
+    if payment == PENDING:
+        return f"{line}, its payment refused by the Gateway"
+    return line
+
+
+def report_back(state: ClaimState, runtime: Runtime[ClaimContext]) -> dict[str, Any]:
+    """End the claim's work with the claim agent's reply, built from its Decision:
+    the report line, then the Decision's section and its reason."""
+    decision = state["decision"]
+    line = report(runtime.context.claim_id, decision, state.get("payment", ""))
+    text = f"{line}. {decision['section']}. {decision['reason']}"
+    return {"messages": [AIMessage(text)]}
+
+
 def after_tools(state: ClaimState) -> str:
     """Go back to the model until a Decision is recorded, then pay an approval."""
     decision = state["decision"]
@@ -207,7 +229,7 @@ def claim_graph(
     tools = claim_tools(evaluation)
     model = llm.bind_tools(tools)
     system = SystemMessage(instructions)
-    after = END if evaluation else REMEMBER
+    after = REPORT if evaluation else REMEMBER
     builder = claim_state_graph()
     builder.add_node(
         SCREEN,
@@ -221,9 +243,10 @@ def claim_graph(
     )
     builder.add_node(TOOLS, ToolNode(tools, handle_tool_errors=tool_error))
     builder.add_node(PAY, pay)
+    builder.add_node(REPORT, report_back)
     builder.add_edge(START, SCREEN)
     builder.add_conditional_edges(SCREEN, after_check, [REFER, AGENT])
-    builder.add_edge(REFER, END)
+    builder.add_edge(REFER, REPORT)
     builder.add_conditional_edges(AGENT, after_agent, [TOOLS, END])
     builder.add_conditional_edges(
         TOOLS, after_tools, {AGENT: AGENT, PAY: PAY, REMEMBER: after}
@@ -231,8 +254,9 @@ def claim_graph(
     builder.add_edge(PAY, after)
     if not evaluation:
         builder.add_node(REMEMBER, remember)
-        builder.add_edge(REMEMBER, END)
-    return builder.compile(checkpointer=saver)
+        builder.add_edge(REMEMBER, REPORT)
+    builder.add_edge(REPORT, END)
+    return builder.compile(checkpointer=saver, name=CLAIM_AGENT)
 
 
 def begin(claim_id: str) -> dict[str, list[HumanMessage]]:

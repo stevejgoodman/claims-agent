@@ -18,7 +18,7 @@ from agent.routes import Direct, GatewayFailed, Target
 from agent.tokens import AttemptToken
 from backend.database import attempts, now, setting_changes
 from backend.places import queue
-from tests.agent.helpers import call, context_for, run_tools, steps_of
+from tests.agent.helpers import call, context_for, run_tools, steps_of, the_reply
 from tests.agent.stand_in_gateway import APP_ERROR, StandInCognito, StandInGateway
 from tests.agent.stubs import Screener, Script, approval, decline
 from tests.agent.test_claim_graph import customer_of, decision_of, payment_of
@@ -224,10 +224,14 @@ def test_a_refused_payment_is_left_pending_with_the_decision_kept(
     harness, gateway, seeded, queued
 ):
     gateway.refuse["app___pay_claim"] = "Over the amount the Policy allows"
-    outcome = harness(approval()).work(queued, None, evaluation=False)
+    saver = InMemorySaver()
+    outcome = harness(approval(), saver).work(queued, None, evaluation=False)
 
     assert not outcome.failed
     assert outcome.line.endswith("its payment refused by the Gateway")
+    assert the_reply(saver) == (
+        f"{outcome.line}. Policy wording 3. Covered delay with receipts."
+    )
     assert decision_of(seeded, queued)["decision"] == "approve"
     assert payment_of(seeded, queued)["state"] == "pending"
     last = steps_of(seeded, queued)[-2]  # the memory save comes after it

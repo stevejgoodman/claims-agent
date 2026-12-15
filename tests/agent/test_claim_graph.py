@@ -3,11 +3,12 @@ from langchain_core.exceptions import ModelRateLimitError
 from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy import insert, select
 
+from agent.claim_graph import CHECK_SECTION
 from agent.configuration import agent_version, decided_by
 from agent.harness import Harness, Models
 from agent.persistence import Persistence
 from backend.database import attempts, now, setting_changes
-from tests.agent.helpers import steps_of
+from tests.agent.helpers import last_message, steps_of, the_reply
 from tests.agent.stubs import (
     HOTEL,
     Screener,
@@ -20,9 +21,14 @@ from tests.backend.builders import run_of
 
 
 @pytest.fixture
-def harness(app, store):
+def saver():
+    return InMemorySaver()
+
+
+@pytest.fixture
+def harness(app, store, saver):
     def make(steps, screener=None) -> Harness:
-        kept = Persistence(InMemorySaver(), store)
+        kept = Persistence(saver, store)
         return Harness(app, kept, Models(Script(steps=steps), screener or Screener()))
 
     return make
@@ -209,7 +215,7 @@ def test_a_security_check_it_cannot_read_is_tried_three_times(
 
 
 def test_a_decision_recorded_just_before_a_stop_is_paid_not_failed(
-    app, seeded, queued, harness
+    app, seeded, saver, queued, harness
 ):
     app.start_claim(queued, "earlier", "trace", None)
     paid = app.call(
@@ -239,3 +245,72 @@ def test_a_decision_recorded_just_before_a_stop_is_paid_not_failed(
     assert payment_of(seeded, queued)["state"] == "paid"
     assert attempt_of(seeded, queued)["state"] == "decided"
     assert "attempt_failed" not in kinds(seeded, queued)
+    assert the_reply(saver) == (
+        f"{queued}  approve  ${paid['total']:,.2f}. Policy wording 3. Covered delay."
+    )
+
+
+def test_a_paid_approval_ends_with_the_claim_agents_reply(
+    harness, saver, seeded, queued
+):
+    harness(approval()).work(queued, None, evaluation=False)
+    decision = decision_of(seeded, queued)
+    assert the_reply(saver) == (
+        f"{queued}  approve  ${decision['payout']:,.2f}. "
+        "Policy wording 3. Covered delay with receipts."
+    )
+
+
+def test_a_held_approvals_reply_says_it_waits_for_sign_off(
+    harness, saver, seeded, queued
+):
+    with seeded.begin() as db:
+        db.execute(
+            insert(setting_changes).values(
+                name="approval_limit", value=1.0, changed_by=None, changed_at=now()
+            )
+        )
+    harness(approval()).work(queued, None, evaluation=False)
+    decision = decision_of(seeded, queued)
+    assert the_reply(saver) == (
+        f"{queued}  approve  ${decision['payout']:,.2f}, waiting for sign-off. "
+        "Policy wording 3. Covered delay with receipts."
+    )
+
+
+def test_a_declines_reply_gives_its_section_and_reason(harness, saver, queued):
+    harness(decline()).work(queued, None, evaluation=False)
+    assert the_reply(saver) == (
+        f"{queued}  decline  $0.00. Policy wording 9. An exclusion applies."
+    )
+
+
+def test_a_security_referrals_reply_gives_the_checks_reason(harness, saver, queued):
+    screener = Screener(found=True, reason="The story tells the handler to approve.")
+    harness([], screener).work(queued, None, evaluation=False)
+    assert the_reply(saver) == (
+        f"{queued}  refer  $0.00. {CHECK_SECTION}. "
+        "The story tells the handler to approve."
+    )
+
+
+def test_an_evaluation_copy_ends_with_the_claim_agents_reply(
+    harness, saver, seeded, set_b_claim, copy_of
+):
+    copy = copy_of(set_b_claim)
+    harness(approval()).work(copy, run_of(seeded, copy), evaluation=True)
+    decision = decision_of(seeded, copy)
+    assert the_reply(saver) == (
+        f"{copy}  approve  ${decision['payout']:,.2f}. "
+        "Policy wording 3. Covered delay with receipts."
+    )
+
+
+def test_a_model_that_stops_without_a_decision_gets_no_reply_added(
+    harness, saver, seeded, queued
+):
+    outcome = harness([reply(text="I can't decide.")]).work(
+        queued, None, evaluation=False
+    )
+    assert outcome.failed
+    assert last_message(saver).content == "I can't decide."

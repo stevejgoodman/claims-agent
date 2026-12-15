@@ -17,18 +17,19 @@ This slice switches the worker's LangChain tracing to OpenInference and gives th
 |---|---|
 | `pyproject.toml` | Adds `openinference-instrumentation-langchain` to the project's dependencies, which the worker uses. ADOT's loader finds its entry point at startup, so no code registers it. |
 | `Makefile` | The worker's line sets `OTEL_PYTHON_DISABLED_INSTRUMENTATIONS=aws_langchain`, so only OpenInference traces LangChain. |
-| `src/agent/claim_graph.py` | A new last node, `report`, adds one `AIMessage` to the state: the claim agent's reply. The graph is compiled with the name `claim_agent`. `report()`, the one-line report, moves here from `harness.py`, and a new `reply()` builds on it. |
+| `src/agent/claim_graph.py` | A new last node, `report`, adds one `AIMessage` to the state: the claim agent's reply. The graph is compiled with the name `claim_agent`. `report()`, the one-line report, moves here from `harness.py`, and the node builds the reply on it. |
 | `src/agent/harness.py` | `settle` keeps building its `Outcome` with `report()`, now imported from `claim_graph`. |
 | `src/agent/tracing.py` | The module docstring says OpenInference traces LangChain and LangGraph, on ADOT's provider (done in Phase 1). |
 | `docs/TECH-STACK.md`, `docs/STATUS.md` | The Traces section and the worker's start command. |
 
-The graph's paths after the change. REPORT runs on every path that ends with a Decision:
+The graph's paths after the change. REPORT runs on every path that ends with a Decision and no error:
 
 - SCREEN → REFER → REPORT → END (a security referral)
 - … TOOLS → PAY → REMEMBER → REPORT → END (an approval)
 - … TOOLS → REMEMBER → REPORT → END (a decline or referral)
 - In an evaluation, REMEMBER is skipped: PAY or TOOLS go straight to REPORT.
 - AGENT → END is unchanged. The model stopped without a Decision, its own last message is already text, and `settle` fails the attempt.
+- An error after the Decision, such as an app error from the Payment, ends the graph before REPORT. `settle` logs it and the claim keeps its Decision, but that trace has no reply.
 
 `settle`'s pick-up of a Decision recorded just before a stop goes through `after_tools`, so it reaches REPORT too. An unclosed attempt checkpointed by the old graph resumes at its next node and then reaches REPORT.
 
@@ -71,17 +72,18 @@ Checked against `docs/CODING-STANDARDS.md`:
 
 ### Phase 2: the claim agent replies
 
-- [ ] `report` node and `reply()` in `claim_graph.py`; `report()` moved there from `harness.py`; the graph compiled with the name `claim_agent`.
-- [ ] Tests in `tests/agent/test_claim_graph.py`. The last message in the claim's checkpointed state is an `AIMessage` holding the reply, for:
+- [x] `report` node in `claim_graph.py`, building the reply on `report()`; `report()` moved there from `harness.py`; the graph compiled with the name `claim_agent`.
+- [x] Tests in `tests/agent/test_claim_graph.py`. The last message in the claim's checkpointed state is an `AIMessage` holding the reply, for:
   - an approval paid;
   - an approval held, which says "waiting for sign-off";
   - a decline;
   - a security referral;
   - an evaluation copy;
-  - a Decision picked up after a stop.
-- [ ] A model that stops without a Decision still fails the attempt, with no reply added.
-- [ ] The existing step-kind tests pass unchanged: the reply adds no step.
-- [ ] `make check` passes.
+  - a Decision picked up after a stop (checked in the existing pick-up test: only an approval not yet paid can be picked up, since a decline closes the attempt);
+  - and, in `tests/agent/test_gateway_route.py`, a payment the Gateway refused.
+- [x] A model that stops without a Decision still fails the attempt, with no reply added.
+- [x] The existing step-kind tests pass unchanged: the reply adds no step.
+- [x] `make check` passes.
 
 ### Phase 3: the reply is the agent span's output
 
