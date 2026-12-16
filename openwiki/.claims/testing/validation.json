@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e687e61991511beae9fca29daa2e6d6919c88e43616b65fd3a414828d97c5504",
+  "claims": [
+    {
+      "id": "claim_825b12f2a5c54cb5ad3293074a92eb49",
+      "statement": "The repository's default validation gate is `make check`: it runs Ruff lint and format checks, `ty`, pytest with coverage, dashboard lint/format/type checks and Vitest, and strict CDK synthesis with bundling skipped; it disables dotenv loading for DeepEval, avoids `.env`, and requires at least 80% coverage.",
+      "evidence": [
+        {
+          "resource": "repo://Makefile#L1-L15",
+          "version": "repo-lines-v1:sha256:16136cf02ce9c0a615d0f477f7f59712bfbe9f9b24f2bddd6ab59b08aa2d0d62:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkMjg1ZjNlYzNkYWRkYTA5OTU3MDUzN2RmNGU4N2U3MTFiODE4NGVkYmI1YjI2NTE4ZWYyNDFmZWQ4OWY1MGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkMGUzNWRhODc3ZjQ0OTA1M2YxODczZWQyMjIxZGYxZjAxZGViYTA5OTY0ZjFjN2UxYTljZTM5NGU5NmVlNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkZTFlNDVjMzllYWI2NTEyYWMyN2IzOGJkNzNlNjQxNGY5ZjNmYTZjODQ4NDY4NzVlMjdiZGJiY2VlMzExYjYifQ"
+        },
+        {
+          "resource": "repo://pyproject.toml#L76-L108",
+          "version": "repo-lines-v1:sha256:b8d76e3fe7efc13cef7da7915dd9153b36f96b9a4adc41a94ceed661de42999a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViZTY4MmJmNDkxNzNjMTEwOWVmMmU3NTQ1ODc3MWIyZTkwMzUwYzJkNWFlMDc5Mjg0NjEzNzM2NzQ5MTYyN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0ZDBlNzAxNTFiMGNjYWMwZDg0ZDc3YTliNTdiZTExNTFkYmFhYTQzMGI2ZTJlZjA4NWY4ZTIxZmYyYjk3NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e78f262d87b347a38eaabf8a78580e44",
+      "statement": "Default pytest execution excludes both `eval` and `aurora` markers, reserving live LLM evaluations and deployed Aurora reads for intentional marked runs.",
+      "evidence": [
+        {
+          "resource": "repo://pyproject.toml#L76-L84",
+          "version": "repo-lines-v1:sha256:0c8981cba100a7287fc72fae82017b4f8fe266908d29c981b058f1ab360b1743:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTRkMGU3MDE1MWIwY2NhYzBkODRkNzdhOWI1N2JlMTE1MWRiYWFhNDMwYjZlMmVmMDg1ZjhlMjFmZjJiOTc1OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmQwYjc2MWI4NzNjYmYzN2U1MWYwNmU2ODhkOTYxMmM0ZTdiZDM0MWI1MTVkNTllMTJlYzEyODBiOWQ1OTIwYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_15a5dbc6941e41b2bcfda4f3285c3814",
+      "statement": "Claim-agent tests establish lifecycle invariants including security referrals bypassing the model and memory, payment versus hold behavior, evaluation copies not writing memory, cost/token recording, failure without a decision, and checkpoint resumption without repeating steps.",
+      "evidence": [
+        {
+          "resource": "repo://tests/agent/test_claim_graph.py#L55-L193",
+          "version": "repo-lines-v1:sha256:8768fe40889e2a9c474f1b504c7ccaba65832da5bc54bac01003989123ba72be:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjYmUzNDkwYmFlNDliMTA3YmFlNmMxYWZiZmU5NzMzNTBjODc1ODA2M2VjN2U5YjY4YzczMzU4OWM1YzEzMThkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4NDBhZTdkZThiNGQ1MzQwYWVhMzk4MTlkOTI4NjYyNDljZDcyNjdiNDNmODJlODk1YmUyODZjZjM1YzU1M2Y0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmNDAzZTJhNzIwODI1NDMyOWNjMDIzYmI1ZTMwMGUyZWU4ZjY1OWY3NjcxMzVkZjVmMmE4NDZmOTUwODQxYzQ1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhODFhZWUzZDc3OTQxZTI5Mzc1MzEwY2EzNWNiNDA1MWNiMzIxZjhjMzdhNGYzYjQzMWFhMWIzNTY2MzdmYzM0In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_357d29b44a62471fadb18c7ec9757abe",
+      "statement": "Run tests establish deterministic dispatch selection and exclusion of completed or evaluation-copy claims, ordered evaluation copies, a 1–25 claim-agent limit, one active run enforced in application and database logic, worker heartbeat requirements, stale-run stopping, and route recording.",
+      "evidence": [
+        {
+          "resource": "repo://tests/backend/test_runs.py#L163-L280",
+          "version": "repo-lines-v1:sha256:6ea8c3e35c557a19038127df8b3c592a5c28b2229227781454762b4ee1f51d5c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2NmI5MDM0MTRhZTY4YjcyNGE2YjUwMjk1MTgyMzBlN2ZlYjVhNGU1OWI4OGNiODUyZTYzYjdlNzU2NmUwNGFmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwZjhkMTZmOTAxMjRkZGNhZGI5MmMxMWM5NzgyM2ZjMzFlZWM4MTUzMmYxMDIxYzQ0YmQ5OWI1ZmU1MDZjZTI1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1NWQzNzA5N2E2OGQzMTUyYzNkNjIyNDMwNmY1YjU3ZDAxOTQ3OGI5NzNiMzdkMTU4Y2E2NGMxNzQzMzRkYTFmIn0"
+        },
+        {
+          "resource": "repo://tests/backend/test_runs.py#L281-L352",
+          "version": "repo-lines-v1:sha256:e4b352ef6b0027330f5af48a8cc3a0ab400b68cdfea09533ce2d8943c24377c0:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlZGExOWZkNjc4OWEzMGUxNTU1Mjc2NjEyMjQ0ZThlNDFiNWM5ZTE0YTY5MDZmZGQ3OTg0ODAxYjg5ZmIyZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkNDc3NDE3Njc2OTcxNWRhNjMyODYwNTZiZDNlNTc4ODI1Y2FhY2E4ODdjZTMxNGM1NTFmYjc0ZmM1YTBmNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMGM5MTM4NDA5YWU3OTA4MGI1NjZlYzQwZjE5OTZhMjZhZDMwYjcwMGNjYmQxZDE3NGI5MjczNGJhNzVkMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_runs.py#L73-L145",
+          "version": "repo-lines-v1:sha256:0d728ff294524c5e70a579607b6ce35926c374581cbf15de3a2ba80caadfa7a1:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwNDE2NTJlOGM4YjdlMzliM2I4Yjg1ZjE0NDYwZTgxMzlmNGQ2NDIwZGQyNzFiNzk1MTU0YjM3NTU2MDljZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5NjkyYjNiNjczN2U3YWM1NDQxNGMyMGNkMGNiNjM5OTQ2OTliNjAzZjczYTViNDllZjIxOWI4OGNjNDk1M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjNWI1Yjc0NjQzMDI5YTAyZmQ5NTMzMjA2ZWU5YzgzZjQwODE5MmIxMjQ0ZDMxMTBlZjIzYWI4NzBkMTVlYzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_875c81c7d9b74997bbd3ef18625c8edb",
+      "statement": "Lambda, context-layer, and memory-store tests verify one-time deployed-secret loading and TLS setup, deployed documentation exposure boundaries, source-aware context lookups and refusals, customer-scoped memory with current-claim exclusion, duplicate replacement, Postgres index configuration, and read-only memory searches that disable TTL refresh.",
+      "evidence": [
+        {
+          "resource": "repo://tests/backend/test_lambda_handler.py#L48-L132",
+          "version": "repo-lines-v1:sha256:e39c7fd89970de6be0f48c9d311d656b84d908e91783a80360a2e4c57041e3ee:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiZTdhODEwMTRlMmFhODdkMjdiY2MzY2I1MGRlZmViNWY3MjAxN2Q1ZjZkZTA3OGUwZjViMzE4ZjUzMTQ4MjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzMWYwN2JhODFiODQyNDMwOTQ5OGQ2YTdlODA2MGU1NDk1MjU1YzVmODdjNGY5MzViYmZhY2Y3NGNkYzM3NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/context_layer/test_files.py#L10-L112",
+          "version": "repo-lines-v1:sha256:568c11944f2b85019872ac12bddb00100c555558f2be115b665a3dc7a37db509:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhZGQyNDQ1ODJiNmZiMDNkMjNiODQxNWFiZWNkMzQ2YjBjOWY0NjZiNmY3NTJiMDY4MTg5Y2U3ZTlhMmRjMzUwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyNWQyNzM4YWEyNTQyNGU5ZDJmNjcyZmNiNmQ2OWZhMzlhMWMyZGJhNThlYjhiNDNjNTJiZTAzNGU3N2NmMDdjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzMGFmMDNiYmU5ZjYwOGQ2YmVkMTE1Y2FmZTM1MzFlMjIzZGFlNDFjZTYyODgzOTY5ZTRmNDVjNTFkYmY5Mzk0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://tests/memory_store/test_store.py#L22-L97",
+          "version": "repo-lines-v1:sha256:275bb8d12c30ba2c7d3a8d1d14bed747f83e11c18bdeefea08af4b94d209dde5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjMDNlZTZiZmMzYTBmMmVhNjE3MjQ3ZTNlN2UxMGRlNTFmNWVkM2RlOGY2MzY5NDZhMzcxMjhlNjVjN2RkZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2M2FkYTE4ZWQ2ZTU3OTAyYWUxMTk5YjM1MmM5ZWQyYWJmNDU1ZGVhODc5ZGUyNjA4YjEwMzM2YzQ5NGQ3YzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_914e79cb22314d1c90545e2aef15cfc1",
+      "statement": "Dashboard tests cover handler-visible loading, API errors and authentication, queue and run states, worker liveness and route display, sign-off authorization, attempt/context rendering, evaluation-copy navigation, and polling that stops when work finishes.",
+      "evidence": [
+        {
+          "resource": "repo://dashboard/src/pages/Claim.test.tsx#L16-L229",
+          "version": "repo-lines-v1:sha256:aeceff640512f802334117e461dfb5e5a078eff4862f3946020210b1d7c306a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYmRiODBmMzcyMDlkNzcxZWRhNDNmNDJmNGYzNjA1MWQ1YjY1OWJjNmNhZGI3ODMzMzY0YjMyZWU0M2M0YWRmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkYmJjZjY2MTBjNDUzOGNjMzE5ZmRjZjgzOTk3NTgyMGMwYzNhMTcxYmUwNWNmZDE3ZTk5OTJjNDJiYThkYTMyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4NTRhZmE0ZjU1YjUxMmJkNTZjZGUzOWI0NDE1YWY1YTJkMzIxYjJmYjdmODU5ZTMyZjI5OGQ4MmM4NjExNTdkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNGI3N2YyMjcxOWI1OWIzOWViYWRjZjU4YTExNTg3NTU4NjA5NTk0OWUwMjU5NGE4ZGU4YTExMzI0Y2YxOGVmIn0"
+        },
+        {
+          "resource": "repo://dashboard/src/pages/Queue.test.tsx#L12-L229",
+          "version": "repo-lines-v1:sha256:3c62acd2733221f66c92afa76e92ae89db35156c7d268f10f30464702a5b79cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1NTJhZmI3NTEzOWQ3NGU0MWJmMjgyZDUyYmIwZWIxZjQzMjIyYmIzNDhjMjIwZWQwMjljYTcyMjU2ZTNkNjgwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_f9992786523644ea8052bc40bae4dfc2",
+      "statement": "Offline evaluation tests validate business-rule violations, tool sequencing, payout agreement, unwanted calls, stability, retrieval precision, memory-search applicability, citation grounding, DeepEval metric reasons, faithfulness/consistency case construction, dollar-tolerant correctness, mistake costs, and kappa scoring.",
+      "evidence": [
+        {
+          "resource": "repo://tests/evals/test_checks.py#L29-L260",
+          "version": "repo-lines-v1:sha256:65bfd2189dbd2d83a1ab7cd377220bfc4709be3cef095e3371152673eb32dd5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMjk5NGE4ZWI0NTcwZWQ3NzUwYTRmZjY0Zjc0M2JjYjM3ZjI1MzBmMzhlZGJkYzBhNTRkOTJlZThiMmUwNzEzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4OTRkZWJhMGIwZjRkOGU5MDFmYmJjODdmMTIzNGFkOTAwZmEwMTYwYWM3ZDY0ODA4NzlmMDE3MDU0MjQ2YmUwIn0"
+        },
+        {
+          "resource": "repo://tests/evals/test_metrics.py#L19-L91",
+          "version": "repo-lines-v1:sha256:9e5bbfe59c9a08bc66c10d27ea493a07b25e866b1632bb3b83822ab3e4b6e51a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNDNlYjRhY2MxNmZiOTQ0NWMwMjhjNzk2NzBiYTMwMDIyN2YxMzUyNjVhYzBiZTU1NTQzMjU4MGY3YWI5ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NjdiMDhlMWE3Njk5YjI0ODVjZDkwOGRhMzY2NzY2YThmNDUzMjQ2ZGRlZDEyMzRlMGI2ZDQ3ZTc4M2ZkMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiYTc5ODkzYzllZjE1YWY2NmFlNjIwM2NkMjIwMWFhZTZkNTJkYThjYTNmMmMyOTU4ZWU0ZWYxNDA3MzU0Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/evals/test_scoring.py#L14-L53",
+          "version": "repo-lines-v1:sha256:b96892652dab27ab485e533ac826d5f5720b4d0fd440133c125426564e022211:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmYzVlOWU1MzIwNDQyNDIwZWY3NjAzZTM1OGIyY2NiMjg5NzA4YzQwMDkyOTU3OTliNjBlNWJmYjg2NTllZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5N2Y1YzQ1MzMxY2E5NDY3ZGE4NzVkYjE1MmUxY2QwYWFlYzQ3NDY5MTVmZGQ3MDU3ZmNjODhmYzMwODRiZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f6ba31d1611474cb74b7f76880742c7",
+      "statement": "CDK Gateway assertions verify Cognito-client authorization, MCP and LOG_ONLY policy configuration, app/context/memory targets and credentials, least-privilege role access, seven-day logs, X-Ray tracing, placeholder Cedar rules, and the Gateway URL output, but do not prove deployed AWS behavior.",
+      "evidence": [
+        {
+          "resource": "repo://tests/infra/test_gateway.py#L29-L224",
+          "version": "repo-lines-v1:sha256:5569a0b9fd800d0ad96035e710eedd51c16a45cf21095cbecdb7f2fcb205a0ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzY2M4Yzk3N2U1MTZhMzJkMjI0MTIxMjFlMjc5ZTlkZDE2YTk2ZDUwNTg3MjI1ZmI5ZGM4YzM2ODFjZDRlN2EwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkMDZiMGM1YWI1NWEzNGVkYTVhZGU5YWZjZGQ2ODkzMzJlMTM3NTI4MjkzNmJiODMwMWE1ZTMzNTExNDY1OWE5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_66e47112a22845019074492f8641f9f3",
+      "statement": "The documented deployed Phase 2 checks provide evidence for Gateway work, dispatch summaries, direct-versus-Gateway comparison, the switch-over score, sign-off, and observed policy spans, while explicitly leaving 25-agent load, throttling, and assumed 429/5xx behavior unproved; live model and AWS checks incur cost.",
+      "evidence": [
+        {
+          "resource": "repo://docs/STATUS.md#L1-L27",
+          "version": "repo-lines-v1:sha256:3f543d65d91ba8658c2e0c0bbd96dff979d87bd5da512edbc37cc04a974ef8eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZmI3OTI1YWVlNTg1MWEyN2YxNzc2YmE3Y2FjYmM0NWMzNjQ3YjBhOGU2ZGRiNDg3ZWQ5ODFhZTgzYzRmYmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjNzdmZDg4NDJiZGVlNzk4MzM0MDJmYzc5NTM5YTI5MjBiZjhiMjc3N2M4ZjgxNDlkNDEzNjBjMzg3MjQxNTkifQ"
+        },
+        {
+          "resource": "repo://docs/STATUS.md#L75-L118",
+          "version": "repo-lines-v1:sha256:18be14233d91bf318e49f4d6d351c8d917b31e5330da2f7176aadf576f943b7e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0N2MzZWYwMGFmNTdiOGIwMzYxZjMxMDI2YjE1ODZhYWM5NDcxMGJiY2Y5NzYzNGNmMzI0ZmVlZDIzNTgwNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1YWQ5OThjNzEyZjg0YTQyZGE2M2JjYTMxNDNhNmMyNmQ5ZjAzYjM5OTk3ZGVjYjI0ZTBkZjIyY2MxZGY3MTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5ZWYzMGQwYjlhMWJjNDc5Njc4MDFmMTRiMzJlOGNmNWI0Y2Y2NWMzMjJkOWIyYWQ5MmI5NjNhNzhhNGI3NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-16T13:02:04.825Z"
+  }
+}

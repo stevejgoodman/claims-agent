@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:31ae8b39ba7d7166ccdf0a29b0665df2b5f7a8c6516a136b2f585fc26137e81f",
+  "claims": [
+    {
+      "id": "claim_85c92ddc386149e7839202ac7114f79e",
+      "statement": "The FastAPI application exposes separate `/agent` and `/api` surfaces: `/agent` routes use an API-key dependency, while `/api` has open and signed-in routers with session and same-origin dependencies.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/agent_routes.py#L29-L30",
+          "version": "repo-lines-v1:sha256:66bb8e8bc33f3bc4a8184e7452e983b060ace42b0b3adc7f719eba05ef7e96ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdhNGQ3YzI4NzhlZGNkMzQ4ZDRhOGM0YWI4OTgyOTE2ZGNkZDRjNmQwZTBhM2U5MTA2M2RmNDFmNjMyMmI1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWRhZGQ0MWU2MzE3ZmNlMDBlOTkwZWVjMGZmM2JiYjQ1YTJlZjJmNjljYzU2NzZhNmU4ODJmOTE2YTIwNWNiYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWIzNjRlZmI1MzIxY2U4N2MwODE5MTlmOGJjMmVmNzI5ZmY5MGFjMTU5OWJjMDFkNDc0MDk0NzNhYTI4N2VlMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjIzMzZlNTljOGRhZWQyNGQ2MzNlOTQxMWUwZmRjOTZiNTEyODIxMzNkZGVlZDYxMzNiYzQyYzQ0ZmY5MWE1MSJ9"
+        },
+        {
+          "resource": "repo://src/backend/api_routes.py#L42-L48",
+          "version": "repo-lines-v1:sha256:30caf20f66b86351542dd879d8323f76fa9e9e8a05c1495f4681c9ec6291bb16:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2FhMjNkMzJkNTZjYjk4MjNmZDkzZTM4NWZiMmVlMjgyYjk0ZTcyMmQxZDBjNzlhYjJkMGFjYmU2YjY2YTk5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjI5YWI0ZDA1ODY5MzcxOTllNjhkOWMxZGQwYmJkMmMwMTVjNDYyZTNiMzZlODM2OTdhZTgwZmM0N2FmNWE0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTk4YjA2M2Q5YjQ3ZTY1Mzc5NjI1NTcyY2NlMTk3NjY5ZDU3NjdlMTJjMThiZTA3NTY1MmI4Y2Q5ODFjZThkNSJ9"
+        },
+        {
+          "resource": "repo://src/backend/handler_guard.py#L1-L23",
+          "version": "repo-lines-v1:sha256:a6ce5f03345d28b813699d0aad7da2c6ef7975b580209f19d98383e6d7f576f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhZDdmNjIzZjQzYzVlMDJmNDdkZmI2MTMxZmExN2RhZTViMjc2MDIxM2RiNTIzM2Y2ZDMzOGI3ZDE1Njc3MjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiN2Y2OGMwNDQ0MzZiMTcxNTE0ZTM2ODY4NWIwM2Q3NDlhNjJlOWFkMDRjNzhhZDQzNjQ2MWMwNjIyNzUyNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5N2NjODBkMGUzMTQ5OTZmYjNmZjlhZmRjMjk0MjI5YjhhOTg2ODc0NTFmZDY4NWUzMDM0YjAyODI1Y2FjMWUifQ"
+        },
+        {
+          "resource": "repo://src/backend/main.py#L19-L35",
+          "version": "repo-lines-v1:sha256:9ba30e614e6a7a3e1a4e08d79895881c41b5aef6fe64823db1ce65115266baf4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5ZWE2MTg1YTUxOGU0MmY4NjAwNDVhYzgwZDVjMjY5YTQ3MjIxMmU2OWNjMTQyMzY0MzQ0N2VjMDY5ZDBiZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkNjdiNDY2Mzc4NzVjM2JiN2Y5MDNiMWRiODczNGI0YTI5NjY4NWRmNGRiZTY2YTRmNmNlZjdmZGM0MTE2M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwZmE1MjllNWJlYWJkNzlkZTU2MzA4ZTFlZmVmYTczY2QxODNlNGM5NWRjNzM2MDE2N2ExOGQ0NjA4NzliNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1ODU4NjRjYTg0ODQyNzE4NWJiNzJjZDEwOGYxNjQ2N2JiYWQ1YjNlYjg2N2RjMDQ0NDYwN2NlNjNjNTg3NzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_91b092e82b7944f19afcf1dfb63bd071",
+      "statement": "The agent API authenticates `X-API-Key` against the direct and Gateway keys in constant time; this credential is separate from handler sessions.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/agent_key.py#L1-L44",
+          "version": "repo-lines-v1:sha256:6db1dd95379c2aa22c6a73bda5abd422cc6fe436ff32c4b3e12b9b31a8ee3f64:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3ODNhMWVhOTc0MGExOTFkNTBhMzM3MWVjZTZjYjAwMTkwZjQ5N2IyNjMyNmRhNDM1MTIyNWYwNWNkYmFhNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExMjY4MzZhMTk2OTE4M2M2NjcwMmNhNzZkMmUzNjIwZmIwMDk3YWEyZGMyMWQ0ZDQwODlmNjk4NTBhY2M4Y2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/backend/handler_guard.py#L1-L23",
+          "version": "repo-lines-v1:sha256:a6ce5f03345d28b813699d0aad7da2c6ef7975b580209f19d98383e6d7f576f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhZDdmNjIzZjQzYzVlMDJmNDdkZmI2MTMxZmExN2RhZTViMjc2MDIxM2RiNTIzM2Y2ZDMzOGI3ZDE1Njc3MjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiN2Y2OGMwNDQ0MzZiMTcxNTE0ZTM2ODY4NWIwM2Q3NDlhNjJlOWFkMDRjNzhhZDQzNjQ2MWMwNjIyNzUyNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5N2NjODBkMGUzMTQ5OTZmYjNmZjlhZmRjMjk0MjI5YjhhOTg2ODc0NTFmZDY4NWUzMDM0YjAyODI1Y2FjMWUifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_guards.py#L57-L60",
+          "version": "repo-lines-v1:sha256:afad6dd8c0aa9e1629f789ce97659ed412af68798ed03aa875fbb51239ecf021:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZjM2Y4NjY5YWYxNzRlYzlhNmNiODkxYmM1MzA2MTQxOGIwMmU2OTg5Yjk0MmE0MzMwNDBkY2YzY2NjMGQwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzBiNThjMzdmMjUwZWVmNTg5ZGI4ZmY0NWYyNmY3ZWMxN2NhMTYxMTcwMDBmNTZmMTQ5MzFhNzYzNWFhZWZhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjZiNjE2YmFkN2NiNWMxN2ViMjkzOWU5ZmJjMmVlNWExMDU0ZTllZjUyNGU2MTlmMmQ1YTE0OWVhYTlhOTZiYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWRjZGNmYzU0ZThiOGM3Y2ViZTkwZTNjMWNlZjFjMGE3Mjc4NmFjMGY1N2QxNjFhYTE0OTg0NTM3ZmFmNTM2MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_696a0a9357ae403a9327c76243f4178f",
+      "statement": "The deployed Lambda loads the database URL and both agent keys from Secrets Manager, then uses a cached Mangum adapter to route the Function URL request to FastAPI; the application itself disables FastAPI documentation endpoints when deployed.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/lambda_handler.py#L1-L38",
+          "version": "repo-lines-v1:sha256:7194ba8b1b07e2a0f5ed419f38cb9a0a746bdfbfd79b179d5d780f6123232c22:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4MTMyNmE2YTM2OGEzNzRmOWQwMGNlNWYwZTQ4MmNmZDIzYzI4MjViMTlkMTJjYzkwNjcwZjE1YTFiMDY5MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzOTBjYzIyZDE1MDJhMjc4YTExNmFmODdiZTY5NjgwYTM1Y2M3ODQyOTdlZWMwMWRmODUxZmU2OWUzODhlY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/backend/main.py#L19-L35",
+          "version": "repo-lines-v1:sha256:9ba30e614e6a7a3e1a4e08d79895881c41b5aef6fe64823db1ce65115266baf4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5ZWE2MTg1YTUxOGU0MmY4NjAwNDVhYzgwZDVjMjY5YTQ3MjIxMmU2OWNjMTQyMzY0MzQ0N2VjMDY5ZDBiZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkNjdiNDY2Mzc4NzVjM2JiN2Y5MDNiMWRiODczNGI0YTI5NjY4NWRmNGRiZTY2YTRmNmNlZjdmZGM0MTE2M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwZmE1MjllNWJlYWJkNzlkZTU2MzA4ZTFlZmVmYTczY2QxODNlNGM5NWRjNzM2MDE2N2ExOGQ0NjA4NzliNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1ODU4NjRjYTg0ODQyNzE4NWJiNzJjZDEwOGYxNjQ2N2JiYWQ1YjNlYjg2N2RjMDQ0NDYwN2NlNjNjNTg3NzUifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_guards.py#L64-L73",
+          "version": "repo-lines-v1:sha256:afdcd40925fcbe658444839bc946c40aac5c4d8f9a8b5fcc1fd283bd40ef7de3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyZjgxYWY3ZWUxMzBhMTkzYzIzZGZhODIyMmE3ZjA1YTllYTNhOGE3MThhY2ZiNTAyMTg4ZDQxNjAxZGUzZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyMDU1NWNkMWI5MGQxMGUzMzU4MDI2NDc1MzQxOWI5ZTljOWVkYmEyZDQ0YTczNmQ0NjM4MzNkNzVlNTM5NjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkY2RjZmM1NGU4YjhjN2NlYmU5MGUzYzFjZWYxYzBhNzI3ODZhYzBmNTdkMTYxYWExNDk4NDUzN2ZhZjUzNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3MzFkZTAwYmIzZGVjNTY3MDgzOWNiYWM3OTNiZDQzOGE1NmEwODk2MTViY2VjZDhlOWRiODcyYjMxYjIyZGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4eed2407f9b94236972ed7c877e8118a",
+      "statement": "The handler dashboard is served from `dashboard/dist` at the same origin as `/api`; the catch-all serves client-side routes but returns 404 for unknown `/api` and `/agent` paths.",
+      "evidence": [
+        {
+          "resource": "repo://dashboard/src/App.tsx#L1-L28",
+          "version": "repo-lines-v1:sha256:375dc6ab6fbd69030cb72974dc312477671daf316473cd8e8832dc6b94192ac3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3N2Q2ZGFjMjVjYmUwNTVlNTVmY2YzZDcyNWYyOTc5Y2U2MjdmZDQxNzIyMTQ2NzI5ODU4MzBiMWU4Nzc2NjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://dashboard/src/api.ts#L21-L43",
+          "version": "repo-lines-v1:sha256:ce4c21f759d628deb000c3630608a4ae10aa6224f7ea8ded6b76b344efed1799:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNTU0YWI1NmQxZTA5MTZiNjNiZGYxY2IyNjExMDIzY2E2OWY2MjM0Yjc2ZGEyYjE4MWQxZjY1ZTI0YjQwNWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1YWFhYTQ4OWQxNzJmZGQ5OTc5ZTJjOTMyZjU5MWM3N2IxNDE5MzkyNmU1MzViNDAxMzFkMDc2OWI2MWNiNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1ZWYyZjNiYzQyYWY5NTQwOTVlYjIwMzk0YWNmYWYyYTE1YWU2NGFlNjVmNjk2MmNkYTc5YjAyY2RkZmE3NGMifQ"
+        },
+        {
+          "resource": "repo://src/backend/dashboard.py#L1-L32",
+          "version": "repo-lines-v1:sha256:0c66c77bc2666ab022d4e9c67a3b263a2fefea5c81864300e5bdc2d6656799da:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxOTNkOTQwNGVjZmVhZjhmODU4MjA2NGFhMGRhZTU2Y2UwNWMyYjkxZGU0MDQwNGI0ZTllNjgzY2NkYjYzYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYjdhMGZjYTBjNjMxZGZjNjRmZDJkMzY1M2JhOTQxNTBlYjkyNzE5YTY1NDM4ZmY5ZWQ5Mzg0YjUzNzgxNGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_777f5b5194ce40dfbb14a7af7fd9f677",
+      "statement": "Unsafe handler API methods require a same-origin Origin, signed-in routes require an unexpired session cookie, and sign-off or approval-limit changes additionally require the handler's over-limit capability.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/api_routes.py#L42-L48",
+          "version": "repo-lines-v1:sha256:30caf20f66b86351542dd879d8323f76fa9e9e8a05c1495f4681c9ec6291bb16:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2FhMjNkMzJkNTZjYjk4MjNmZDkzZTM4NWZiMmVlMjgyYjk0ZTcyMmQxZDBjNzlhYjJkMGFjYmU2YjY2YTk5ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjI5YWI0ZDA1ODY5MzcxOTllNjhkOWMxZGQwYmJkMmMwMTVjNDYyZTNiMzZlODM2OTdhZTgwZmM0N2FmNWE0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTk4YjA2M2Q5YjQ3ZTY1Mzc5NjI1NTcyY2NlMTk3NjY5ZDU3NjdlMTJjMThiZTA3NTY1MmI4Y2Q5ODFjZThkNSJ9"
+        },
+        {
+          "resource": "repo://src/backend/handler_guard.py#L25-L72",
+          "version": "repo-lines-v1:sha256:9d818614c989e4092703cb8599d0e80cdf78e27dc44e473145e6c7defdcd8b52:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkODYwMDVlODMxNmIxYjA2NzNmOGFjMGI3MjQxNGY5YWRhNTQ0Y2MwNjk4NTI1NzJjMTk2ODEyNTgxMTA2YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5MjNiMGIzMTA3ZDZmMDg4OWNjMTUxYjhkOTcyYjExYzc4NWNjMmQ4ZjVkMjRhMDgzY2JjNjkxMTRjZDliMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_guards.py#L80-L118",
+          "version": "repo-lines-v1:sha256:4b0b39d292ec1c344311dd9787662b032d84a81ad108c10526b5b3aa663edabb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMzQ1ODNhNTk4NzY3YmY1NmFlZmViNjVlMjAzM2ExNjUxY2M0YzhkN2U2ZjBhZjNlNWNmZDMyOTNmOTMzYjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViNThkMjNmYWJkMGE3ZWE1NTRjYjg0MzRhNGM5NjE3YmE2M2FhNTU1ZTQwNzMwYjBiNDMwNzJhNWE5NmI5MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4ODhhY2E5YTYyMTExZmMzODUyOWUxMDliZDBkZTZmMDZmMTNiNmJmOTBmZTUxZjBjN2JmNTg1YjQ1NWI0ZjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_381107dd7b8048fa8c94d9054677c878",
+      "statement": "The backend persists run and claim-agent lifecycle state transactionally: only one requested or running run is allowed, stale active runs older than 60 seconds are stopped, workers take the oldest requested run, and finishing stores a dispatch summary or evaluation measures.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/database.py#L322-L345",
+          "version": "repo-lines-v1:sha256:1809abb8521b24b57b8c3c61258dd559c525da265abe8d149f4b80470dcb50e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwMjFlM2E3ZWEwMjU4YTg1MTRjYWVkOGI4YWI5M2U2ZjUxMTcyMjEwNmFkZmY5NmUxMGVmMGY4ZDJjZmNlNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3NTdhYjBkNTRhYTZiNzc3NzM0NTVkMWExNTczMjRlOGYzNDFiNjU4YzY2NTcyZTJkOTEyYWFmZjdmOWRhNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3NThhNWE5ZGRjNDU3Mzc0MTZiMzk4Mzk2YTQyODc3NzhiODUyYjhjZGQxMjQzMTFkMGJiODRmOGU4MjIzMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyYjJhYmUwNDA5NzAyMmZlOTFiYzU4ZmI1M2FiYzE0YTRhNTQyMjljM2IzOGExNzA3ZTg5ZTNlMWQ0ZWIzNmMifQ"
+        },
+        {
+          "resource": "repo://src/backend/runs.py#L1-L30",
+          "version": "repo-lines-v1:sha256:63a3fc85725b5ef07fd2954c02bb92a0c5599a1c9ec31bbe875b2085212e103f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxODQwOGMwNTA3NTczNTY0ODYyNzFmYWYxOTZhOWYyZTU5OTI4YjZhYjA2NzE4MjU0ZDYyYTEzMjM3MjQ4MWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3ODNjNGI5YWJmMmZlM2Q1OTU3YzU4OGM2NjE2NjE0Y2JiMzY4M2I3YzkwMjQyNTQ5OGZlMWJjY2RiOTQyZjkifQ"
+        },
+        {
+          "resource": "repo://src/backend/runs.py#L190-L251",
+          "version": "repo-lines-v1:sha256:57a89c8b894c2ff89d25921224a8b050b8c5e7c56b140f874a7388c38aa05dd8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0OGRkMWYxMjJkMWEzZjIyY2Q4ZGY2NTVhZmZlMWUxMjQ3ZDdiNDdhNTdkZDhjOTU5NzkxNGRmZTRkNDMwOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViODMzMjg3MmEwYTY3MDI3NTljMzFjZTgxYzMxYTkyNDA1ZGQzZjZiNzQ4ODlmZmI5Y2UyYWQyMzAwYjI0M2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3MmYzZTMwMmM2NDRiMWE1NDYzZDg0OGY0NDkxMmZiN2E4MzQyNDNlMjIyZGI5OGNiZmIyOGFiN2Q2NTA5ZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/backend/runs.py#L43-L90",
+          "version": "repo-lines-v1:sha256:1a6f682b9951ab63eee0a89ed6ca2dc1b657ae7a5b97c4da3622df2f6642e0c7:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmYzc1M2I4NjViMTAyMDNiZTFlM2NmMGYwOTFkZWMzOTExNTQyZWRhMjc1OWExNTc3MGM4MDFmOGU5ZmEyMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhYmUzZDI5NGRiZjU4MjVmYjIzNDc2NDM0ZDNjNWViOTg4MWRhNDk2MzZlYWJlMWEzYTY5MGE4MGRjYTVjYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1NDM4YmYwNDQ1MGI4NWIxZWEwODUwZDM2Y2FjOTk1MmY0OTA3OGE0YWYxZmRiMWE3NGIwYjc2MGRmNmM1N2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a492e98d5edf4737a9611ad3cc79e50d",
+      "statement": "Evaluation runs create claim copies linked by `source_claim_id` and the evaluation run, while ordinary claim attempts enforce one unclosed attempt per claim and run-bound work refuses stopped or unrelated runs.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/attempts.py#L58-L105",
+          "version": "repo-lines-v1:sha256:a928cf33ed8ed57aeba15d19e03f44a184fa889c5708c756eac1d667539554cb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZGJmN2VlNWRmYzFmZTE5ODg1NTIxNTg5NjRlMWRhYTA2MDA2MzE4ZjZmNGY3OGRkZGFjZmU4ZjFkZjZlM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyYTUwMjA1OWE5ZTdhY2RkYWI0ZmViOGZhYTRmZDZiNTY2ZTU1MGFiMWQzYjMzNzQ4ZjZlMmUwNjM3ODdhZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlOWZlMzI4M2JkZGNlYWU1MWIzNmNhMDA3MzBjMjFlZjQ0M2MwMDA2MmExMWY1NzU1M2IzMTZkNWQxNDEwOTgifQ"
+        },
+        {
+          "resource": "repo://src/backend/database.py#L181-L211",
+          "version": "repo-lines-v1:sha256:d73b6b0913857c8ee74a5d545655eac3f280103deb17b35e4323c50790ba9c47:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1YTNhODNlOTQ3N2ZmNmY1Mzg2MmFlZjI3YWU5ODdjYjRiMzJiMjMwYjUwMGJhYjNmOWI4ODFjOWE1NTM0NTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5YzYyMTU2ZGVlNWNmMjMyZDliM2U4MjIxY2IzMjc4NzkwM2Y0NjRkMGFjY2YzOTkwOTZiNDlhMDQ5NTU5NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkY2JkNzE3NDNlZWE1NTI1YWRhNWViZGIxMTYyZWQ2YjM4MDY1NWQ3MTUwMjdkMTcwZGFiNzEyNWJiNDdmZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyMTc5OTNkNDQyZGIxMDJlNDQ2NDA4ZDRlYjQzYjZmNjk1ZDg1OWY2MGZmOTA0YmY3MDVjNzdhNmQ2NmFhMTIifQ"
+        },
+        {
+          "resource": "repo://src/backend/runs.py#L136-L184",
+          "version": "repo-lines-v1:sha256:058c1d6c075d06fa7cb1f1c3c74c5b1d3dd4b86f2bda699e2d7f4e690c7d4caa:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZTA3ZTQ2ZjI1Y2YwM2UyZjAyNzc1YzExMzI3NzY1ODcxYThlNDk3MGIyMDg0MWQ4YTRjZGE4ZTY5OGVhZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjZDE2M2FmZmNiNzVkOGZmN2ZmMDRkMmZiNWVmYmNlMjhjNmE1YTYxZmQ1ZDYwMTRhOTEwNzEyMTljNGE0MTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExNzNkODQ1MTg4MjJkNGUxMTM0ZmMyMWMwNTczNjNkZGI3OTg4YmZiNGY0NjBiYjI0MDlkYjlkOTkxMTU2ZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d8d5da0dd11b4546a72893612654ef3e",
+      "statement": "A Decision is unique per claim; an approval must match the latest Calculation from the same open Attempt and creates one pending Payment, while a decline or referral has no Payment and closes the Attempt.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/calculations.py#L1-L54",
+          "version": "repo-lines-v1:sha256:b02659f940e67dca429b2c5335322f286961896916daf4c13d680e98e3153557:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwZTlhNmFiOGFiMzQ1MGVjM2Q1MGNkZWQ3N2QwNDkyYmE2NzQxMzJlMGM2NTA3YTAxYTAwYzMwZTcyMWFlMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhYjcyYTFmOTg0MDU4ZjM0ZjljMzhlYTZhYTc0OTU2ZGYwNTZlODc1NDA4YjdmYTI4MjI0YjMxYzA5NzcxODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/backend/database.py#L214-L244",
+          "version": "repo-lines-v1:sha256:a23be24756d75d81334220e7f2955b10d6b8fd6ebd9b645d59baa6a405e9bfc6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiNDFiODkwNzkxM2NkZDA0MjNkOWQ5N2I3YzliZTBhZmQ0MDNjYzkxZTFiNzEyMmE5ZWNjNzJjNGQwODM0NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZjMzMGNkZjczMTI2MWNkZWM1ZGZkNDI5MzU2Mjg3OWMxM2JmM2MzMWI1ZmNjNTIzNDM5MWZmYWM4ZjA1MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzYjhiYmExODc5NDUxYzRiNTA0ZDAzODU2MzllNTIzZjFiNmIxZDFiODIxMDI4YmYyMjIxYzMwNjc5NGE5MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyN2YzZDJiOWExYTQyYTIzOGUyNTI0NWY3OWZmYmNlNGU1NzIyMGMzMzE2MWI0NmY2NmNjODI1Nzk4NzQ5OGYifQ"
+        },
+        {
+          "resource": "repo://src/backend/decisions.py#L45-L83",
+          "version": "repo-lines-v1:sha256:33d25715e52515ed8d32df2a1525709d265f072fb8df7a118ff04378d32066da:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYTVjNjZlMTdiMTQ1Mzk3ODM0YjhjODU0ZGM0MTkzZTIxMjUxODBhODk5NmExNGMzMTg4MzMyNmIyZWZiY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5OTU3OGZmN2ZjMzcwOWRmY2MzYWY1YWM1OGU1ZTViZmZjMzdjM2M3NTFiM2FmOTBkYjFjZmQyNzk0ZGI3ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxZWRkZjBhMDRiNmMwODVjODI5Y2YyNTI5NTNmMWE2Y2NlY2EzODc4M2M5MjBlOTc3Yzk2N2Y2NjM1NDVjZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhN2YwYjM3NWI2YjM3YTMxMDQ4ZGFjODcxM2IzMjk3MzVmMjU5NmFhNTg1ZjgzMWNmYTdmYzk1NTgzYjVhYTYifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_decisions.py#L75-L117",
+          "version": "repo-lines-v1:sha256:e60449d2f28c39feb560ed6b7abf71edcd32518e87182161a13f31d3e1936ff9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NGM2NmRhNDZjYTgxOTVkZTUxZDc1M2ZkY2UzMTUxM2U3Yjg0YmQyY2NhOGUyNzUwNThiMWNiZGQxYThhYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzOTlmODIwMjhmYmFkODkxYmRiZmJlMWZhZmExMjFmNDgyM2Y3ZmY5OWJhMDUzNGQ4YzZmZjA5ZGNmNmRlMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3YTFiOWFiOWM5YzExMDg1NzE1ODc0NzcyNjU4YWUxMGEwYjdhOTBkNGM0MjA0ZmNmYzI0OGYxMGIxN2JlYjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d27264f4d93b402a979f590c926b01ef",
+      "statement": "Payment settlement requires the exact approved amount, transitions pending payments to paid or held according to the approval limit, closes the Attempt, and uses a conditional state update so retries cannot pay twice; only an authorized handler can sign off a held original claim.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/decisions.py#L85-L159",
+          "version": "repo-lines-v1:sha256:431b2f755765f9e6493a762a9587556d29f11fd588b04c3d343f8ca6f53b258d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1YWI4MWZjMTRkMDUzN2ExYzBjNzI4MGNjMGViY2VjOTFlZjM4MDA5ZjZhOTJjNWI3NTc4ZTNhNmNmYjlhNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNmEzMzMwNTUzNDE3ZWYwZDdhNGMzYWVmNWUwN2UxYTFkODVhOGY3YzAyNzIyYWY2M2ZkODgzYWU4ZWY1ODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1ZTlhYmNhODM1MWY5MDcyZDU3NGY3NDEyNWU4MmQ5NDBiMjY5MTgxZjVhNTNjZTIxNGMxN2I0YTFmYTQxZDYifQ"
+        },
+        {
+          "resource": "repo://src/backend/handler_guard.py#L55-L72",
+          "version": "repo-lines-v1:sha256:cce211b6cfb48f533ffa425365024630a938cd83a3ebfbd6cae1ad7b79313e1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3OTA2NmQxNTE0MjA5ZGRmN2RiNjU3ZjU5YWFjNDUzMGZhOTA4YjgwMGQ4MTAwM2ZjYTcyMzg1MmY3MTY5MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkODYwMDVlODMxNmIxYjA2NzNmOGFjMGI3MjQxNGY5YWRhNTQ0Y2MwNjk4NTI1NzJjMTk2ODEyNTgxMTA2YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhYWU2NWRjZDM1YjVlOWNkZDliZWNiNTI2OTFiMmZkMmU4MTFlYzg0ZDE3YTRkMGJiYmJlZDQ1NzUzZjkxMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_decisions.py#L119-L171",
+          "version": "repo-lines-v1:sha256:09c5c440889df53f57e9e897b1a38ac55c835fd5bb343a7e3db3d5f165e5cec7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxYjI5ZTQxZGExMDlmNDUyMjYwZjlkMGIzYTk4NDVmYTVlNmI4OTU0NGZjNzk1OWI5OGEzMGUxMTA1NmMxNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZWViMWVjYzc4NTVlM2M1ZTZlMjAwM2I0NWM1OGZkZTlkODlkY2I1NjAxY2JiZDU1OTczNGU4ZjE4M2U3MzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3MmFjYzFiZjgxZThkNDk5MTU5NDU1MzQ5ZGU0OTM3YmFiZTRlYzI5OGJjNzk4YjhhZTg0MWYxZmZmNDg1NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4MGZkNzcyMTg0YzM4NjcyN2RjYjM1ZDczYWY5OGNlNmRhYTUzMzk2NmNmMjUxYmZmZDg5NDUzZmMxYTVjMWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_46db602c2ca54616a9cd283a8315a2ab",
+      "statement": "Payout calculation applies line and benefit limits, cash and deductible rules, offsets payments by others, caps trip benefits by trip cost, rounds to cents, and marks sign-off only when the total is strictly over the approval limit.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/payout.py#L107-L225",
+          "version": "repo-lines-v1:sha256:43996c33546b423f77f596b831cd429d46c673d5b0a220645711cd9ec66ca502:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4ZDgwZTI0OTRiOThhZWNlMjY5ZGIxOTNjZWI0Y2E3Yzc4ZGUwNzUzOWYzNzFmYjU2OTMzMWNjMDE5NTFkNzg0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1ZmNkZWE5NjM4MjE0ZjRiZWUxZjQyNzlkYmIyMmFkMDYyMTk2ZjRiNTc4YTEzYTJmNDc4MzliZmFiMGE1ZmM2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlNTQ1ZWJlMmUyOTQ5OGU3NTZiYzQxNDU3MjY0MDc0OGUzOGM0N2Y4NjkwNmVkYzkyYmU5ODNmZWQzNjU2Mzg1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMWU1Zjg1NWM4ZjdkMjM4OTA4YTI4MzljYWFhYTJmMWE3MDhjM2JiMWNkODdmZWU3YjcwNmVkNGE2Mzk3YWEwIn0"
+        },
+        {
+          "resource": "repo://tests/backend/test_payout.py#L26-L100",
+          "version": "repo-lines-v1:sha256:90a928bfae68bd0036cc27fb035cf84d1c0ff7700c877cbbe1bbf54c2dd2aa4c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZjE3OTlmOTRlNGFiMzg1N2NmMzk5NmMwODY2NTlhNGFlM2E1YTYyNjcyNGM3M2M0MDRjYmQ5NzlkMTRmMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzOTdiMzdhZTAzNDA3M2I4ZDAzZmM4NDIzNjc1ODUwMzE0ZDUzYjhjMDgyZWM1Nzk2OTY3Mjk0ODBkZTQ5N2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2NTBjYjZhOWQyZDNiNTM4NWIwYTllMjAyZWI4NGZlZDI3MTNiNTQzZDIxYzU0MWI1ZDQwNTVhNTY3ZTkxYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e6b4fd37825945b7b19e71ab2c503cf5",
+      "statement": "Each request-scoped `Database` dependency runs in a SQLAlchemy transaction committed before the response; Postgres uses the `app` schema, local SQLite uses WAL and serializes requests, and deployed Postgres connections use `NullPool`.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/database.py#L1-L10",
+          "version": "repo-lines-v1:sha256:d9ed6769accd726cbf662c4c7694b23acb8fcf6f2d2c3fb862b205f83f833ed6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllMTBkODBiODY3OTM2OTk5NTMxMzU5YWNmMjU0Y2QwNmU3OWZkMmZlZWQwNDdhYzE3ZDkxMTViNGQ2MDJiNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MGYwNjZlN2ZjYWI0ZTg1ZWI1ZDQ4ZGVlZGVjNGYzYjdlN2VhNjlmODQ4M2VkNjY3ZjMxMGQ3MmE1ZDNlMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5MWE4YzBjZDVhZTdhNTlmYzI2M2VmN2Y2ZDJhYjM3Yjk3NTkyZWZlNTUwNWIxY2ZmNmUwZDYwZmVkNDI4OWQifQ"
+        },
+        {
+          "resource": "repo://src/backend/database.py#L374-L445",
+          "version": "repo-lines-v1:sha256:8385d87ddd3b798999ab5d24fa7a29b15f78ee226b2089cf7bbde9d6d7624088:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NzJhZmE1ZTE1Y2E4ZDVkNGYzOTc4MGUyMjY0NDQ3OTI2M2FiNzRiYTAxMDE4NmFkOTBkNGI3Njg4YmM5NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ZjI5MmE5MjdmYjMxMWY0YzRkY2JkZTA5NTAyMDlkOWRkZDdlOGE5NmVhOWI2MTJjNzVjYzI0N2M4MWUwZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhODcyOTVmODA0NGY1NjM5ZTc0MzNkMWIwNTNmYjI3ZDk2MDYyOTEzYzI1NWZiZTMyZWJkNjNlNzZmNGE1MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwMzAxNTA0YmJlYjUwMTJiN2U4YWVkY2MyOTU4ZTY4OGIyN2MwYmNhZGFkMWQyYmE1NWMxMzlhOGQ5MGJmM2EifQ"
+        },
+        {
+          "resource": "repo://src/backend/dependencies.py#L1-L19",
+          "version": "repo-lines-v1:sha256:30b762ad758b9e0711603b73c4dfa7af289d13d5cbc22f2e1d9b30aab6f9376f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxM2RkNjVmNmU2ZDVkNjBiMWE0OTMxZjJiNzdlZjIxYzFmYTQ5YTAxZDI2ZTU5OGNhMmYzN2ZhOTUyNDQzYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4YWQ5ZWU0Njk3MmY3MWQ5M2FkNzM0MGRiZjg1OGFmYTkyNjI0OTEwY2RlOGQ0NjNhMWVmOTZiNDE5ZTBjYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6626dedbe1034f38b9567d3d70958567",
+      "statement": "Focused backend tests verify route authorization coverage and Origin behavior, same-attempt decision and payment invariants, idempotent settlement, and payout arithmetic and sign-off boundaries.",
+      "evidence": [
+        {
+          "resource": "repo://tests/backend/test_decisions.py#L39-L194",
+          "version": "repo-lines-v1:sha256:e93ae5f0c9073fd67aab91f70111c3f0e29a6d47397fed953c32f738bae9d456:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzNzQ1NDYzMzE2ZGMwNTMzMzZlNDlhOWRiMTkzNTg5ZWRkMDQ3ZDIyMDNlYzZjYjIyYTZjNTI0ZWVlMzU0NjY5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzYWI5YjE1MjUxNGE5MWZmNmI1NDI0NTE0NTg2Mjc4NjhhMjZmNGUzYWNlMDE0YmI3MzgzMzkxYmMyMjdiOGYwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzZGQ3NjJkNzBiMDJhNGQ0MzdlODBlZTZhZDljYTMzNzZjNGJjNzg0N2ZjMTQ3MDM2NTFjNDU3MmI1YWVkYjAxIn0"
+        },
+        {
+          "resource": "repo://tests/backend/test_guards.py#L35-L73",
+          "version": "repo-lines-v1:sha256:40d474810146e8ff883209a2ce0f29fac7a005cabf676ee0b027f5b4b8e498b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwOWU2YzYxYzY2MzI2YmNmNDRjYzljYTM5ODM5MjMxZDM2NTNiNjM1Y2M0MjIwNDViY2VhMWQ5ODhlMmFhZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyMDU1NWNkMWI5MGQxMGUzMzU4MDI2NDc1MzQxOWI5ZTljOWVkYmEyZDQ0YTczNmQ0NjM4MzNkNzVlNTM5NjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5MzI1N2Q5YWFmMjI1Njg3NGUzMzhhZWQ4OTE2Yjc2YzljOTUwNWU1NjYyZDllZGEwMjA0NWMyNzUwZDlhOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3MzFkZTAwYmIzZGVjNTY3MDgzOWNiYWM3OTNiZDQzOGE1NmEwODk2MTViY2VjZDhlOWRiODcyYjMxYjIyZGIifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_payout.py#L26-L100",
+          "version": "repo-lines-v1:sha256:90a928bfae68bd0036cc27fb035cf84d1c0ff7700c877cbbe1bbf54c2dd2aa4c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZjE3OTlmOTRlNGFiMzg1N2NmMzk5NmMwODY2NTlhNGFlM2E1YTYyNjcyNGM3M2M0MDRjYmQ5NzlkMTRmMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzOTdiMzdhZTAzNDA3M2I4ZDAzZmM4NDIzNjc1ODUwMzE0ZDUzYjhjMDgyZWM1Nzk2OTY3Mjk0ODBkZTQ5N2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2NTBjYjZhOWQyZDNiNTM4NWIwYTllMjAyZWI4NGZlZDI3MTNiNTQzZDIxYzU0MWI1ZDQwNTVhNTY3ZTkxYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-16T13:02:04.825Z"
+  }
+}

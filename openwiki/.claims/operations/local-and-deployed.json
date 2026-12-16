@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:cde6b626aa4be64031f63057679a6f74508b36ecd89fd4b6bc8f42a0dbcd93c2",
+  "claims": [
+    {
+      "id": "claim_b162bc100a7c4ea5bee08724e10f1f84",
+      "statement": "The worker selects the Gateway route when GATEWAY_URL is non-empty and the direct app route otherwise; the deployed route obtains a Cognito token and lists Gateway tools at startup, while each run records its route.",
+      "evidence": [
+        {
+          "resource": "repo://docs/STATUS.md#L20-L25",
+          "version": "repo-lines-v1:sha256:8b34fdf2511a920a57124b68abd3bdc1c87e8eea4007834d01cf1840656f6172:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQzMjc3N2Y3YjZjZjhmNGNjY2JjM2EwNDFkNGQ4YWUyZDAxMzlhZWEzNGM4ZDkyYTUzMTFkMmQzM2I1YjY1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzFiMjAyN2YyZWNkNjBiODdjOWFjOTNmMDcyM2RiZDEwZDQ2MWNkYmQ2N2I3NTA1MDQ1MzA4NzA0M2EzNTIzMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzAwZTVmZWVmMjhkNzczMzhmMjEzZTQzY2JjM2RjNGJkNThjMTkxN2JkNjA4NjhmNjhmYzMxODBlMWFkYzQxMCJ9"
+        },
+        {
+          "resource": "repo://src/agent/settings.py#L37-L49",
+          "version": "repo-lines-v1:sha256:65fdad367a1fdf3ac2ced315ce8906be07926cfe9494b8c3bf56823f0df66150:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhY2JhYjhhOTZkN2ZjZTgyN2U4NWE4NGNjOGYzNmE1YWVjMDAxMGFhZmQzNTM2ODI3OWJkYmZhNDE0Y2U5NTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzNmMwM2Y3MjU0NTNmYTNhODg3MzA3ZmNiODU1ODczMmEzNzI2MWEwZTQ3OTJkZTYwNWViYjYyZDljNmRiZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2NzEzODdmODQyM2ZhNTIzNTMyYzUxN2VkMGFiMjBlODE3N2EzMzg4ZGZkNjZkYzhkNGQxNDM2Y2U0ZDZkNTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e7ec632ff65a415bba1ffc1059546a75",
+      "statement": "Local development is orchestrated by make dev, which starts uvicorn on port 8000, the dashboard Vite server, and the worker together, loads .env and optional .env.omni files, and sets the app origins for the two local servers.",
+      "evidence": [
+        {
+          "resource": "repo://Makefile#L15-L25",
+          "version": "repo-lines-v1:sha256:60e3d9c46612a92726d26218e211c9bb157ec2b33045d8740de6885e1aa3a9f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkMGUzNWRhODc3ZjQ0OTA1M2YxODczZWQyMjIxZGYxZjAxZGViYTA5OTY0ZjFjN2UxYTljZTM5NGU5NmVlNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzMmVlYjY1ZGVlODRkYjRhNTRkZDlmZWFjZDViMDEwMDQ3MTg1YWI2MmY1NjBhZDdkNDIxYzQ4NGM5N2ExNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlNmQwNTg1ZTQwZGMzY2Q4MDZkMjkwYjBmOTdmZDkyMDE3NTEwYjUzYmMxMGIyYjFkZDVhMTNlMDlkNGVjMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiZmNmZmVhMmRhZDAwMGZjMTY5NWI1NDM2NzI3NjYwMjE1YWY2ZGQ2N2M1MjYzY2FiMTY3ZjVhZWFiYzA4NDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0c105316dce6418ab8d160e031dafb72",
+      "statement": "Local application data uses SQLite under .local unless DATABASE_URL is set, while agent checkpoints and memory use .local/checkpoints.db and .local/memory.db unless AGENT_DATABASE_URL selects Aurora PostgreSQL.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/persistence.py#L57-L78",
+          "version": "repo-lines-v1:sha256:35db35cb692489383728d958600497b2f50e638c231e190bc4f5b89c30b1a18a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlMWE0MTE4NTVjMDA2MzQzMDAyN2U5NTY2MTJjMzRhOWJhMDQ0ZjY0Mjg4NmY5MmY3Y2M4OTU2MDk4MzU4ODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2OGFhNGE3ZWJmYTIyOWIyYmIzODM3NWI1YzBiNGE5NmMyNWFjMzdkNTczNzAyMTZiZTFlNjY5NmI3MjQwMjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwZWFlNmI1OWE0YzQ0OWM2NWQ0NmIwNDNhOTdlODBmMzEwNTJiZWMxMjZhNzliNTNlOGY1NWVhODg2MmVhOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3Zjg1NmU2OTAyYzgzZDRhNGE2NzgwODlhOTNiNTdiOGJhZmM0NTE5ZGZhZWQ0NzdmNzllMmE1NmEzNWEyMDQifQ"
+        },
+        {
+          "resource": "repo://src/agent/settings.py#L25-L31",
+          "version": "repo-lines-v1:sha256:3295ee24b00c820b6a3a5778d368c9d76cb40613ff37c49f2cea8d0ebd4dbfd8:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzFiZmYzN2Q4ZjRmMjJlOTE2NjA2MWQ2ZTIxZjExNTQzYWY5ZWY4YWM3Nzk4YjNiNDBiMjQ2MTk1MmNkMWEwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NmMTA5OThjN2Q3ODc1ZmE4MzZmYjA3ZWJkMGUwZWY3YzVhODkwOGNlNzFjNGIxNGU3YjVhZTMzNWMxYzhkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODg4YTgxNzBmZGZmMWM3NzA4OWFjMzg4Y2M2ZTI2MmQ5N2IyOTNhNjQ0MWRiNjU3YWNjOTI1OTY3N2QwMmZlNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDhlZTYyZTk4ZDFlZTg5YjYwMWIwZWYwZWMwMzIxY2FkNjA1YWEzZmMwMDUxMGJiOWFlZDVjYWY1NDIyNTNiMSJ9"
+        },
+        {
+          "resource": "repo://src/backend/cli.py#L15-L22",
+          "version": "repo-lines-v1:sha256:c537cda0c7ad20fe155941bd925b577bd6187c0dd053ba3f5684736a94ed480b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFmNWExYjZiNDc1MTMyNTYzMzkwZDIwNmNlOTQ2ZDNkOGIxMzVkMTFiNGRmYmI4ZDJlMGI0NDQzNjMzMmE1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmJlZDdlY2Q0MjJmMzE4MmM1ZmY4MDFlYjEwZWUwNmMyM2M1ODg1NWJmOTM3MzJkYWYzMTExNjEyYmY4YjNhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTA2MzgyMWRmYmFlYzMwZTI1MmRmMWE0ZDRmMzA1ZjRiNmMxNjkzZTlhODEwNmM4MzY4ZGUwNjRiNTZmNzM1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JhZDg5NjQyNzExYzdkMWJjOGJiYTM2YmY3M2Y5YThlNGJlMDcyOGJjZmVhNzgyNDFjMWFkZDFmYjRhOGI5NiJ9"
+        },
+        {
+          "resource": "repo://src/memory_store/store.py#L22-L50",
+          "version": "repo-lines-v1:sha256:644573bb04385f9e1f961a605a8326873581a250f5ba83b2c6a673f8cfc15bb1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlMDM3ZmM1MTNiMWY3MDQxMTZhYWYzNzY1NmY1MTdiYmRhOGFjNTA3MjNlMjMzNGRiN2M3MmJiYjBmMTA0NDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjOWU0YmViYmNmMWVkZTJlMmFkM2I5OWEyM2NhZmQyYTdlMjkyNTc0ZTgzMTViMDdiNDBhODRmODVlYmE4MTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlMTY5ZjUwYTljYWQyOGNkOTBiNWE0ZDJkMDlhYTcxM2MxMmM2OTRjYzZmOTE0ZmEwNTg5OWMzZmM1YWUyNzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_00254f6f1e584ca8a1b98faca92836ed",
+      "statement": "The application has no migrations: seed creates tables and inserts absent seed data, and an application schema change requires resetting the intended application database and reseeding.",
+      "evidence": [
+        {
+          "resource": "repo://docs/STATUS.md#L86-L95",
+          "version": "repo-lines-v1:sha256:f1f200d23c4f37f7a3dc06e6491188ddeddd2c42bf8c38feae4b76c808951f39:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0YTYyNzRhNGNmNjQ2NmEwNTc1ZDk5NGVhMzJjN2NkYjMzNTEyZjU2NmM0ZDc5YmEzNjYwYzM2OTA4ZmUyMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliNTUyYjk1N2ZmZmM2MjU2ZTYzZjYxYjU5MjQwNDkyNjk1NTFiODQyOTQyNzU4YjlkNjBmZWFiYWYzNzM3NzYifQ"
+        },
+        {
+          "resource": "repo://src/backend/cli.py#L31-L42",
+          "version": "repo-lines-v1:sha256:945e4e06eabb23819c4f73574992c46c97aadbb280e74ec298523ffb6809eed6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhZDZiMWY5OTQzZGUxODRkMDZkYmI5Y2VkYzRlZWU1YmRjNWJmOTM3YTRhNjJiMTI2NzdkMjU5MWZhMzg4YWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiZTc4OWU1ZDk0NDEyNWU3ZWJlMGVlNjNjNTk2NzZmZjUyNzQ0NmJkNTBmZDlmMmE5N2E2Y2I1ZmEwNWU3YTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhZTIwNGUwYjM2NDIwMjgwMDljNjM3YmRkYWUzNDRkNGJlNWYyODI2ZDkxM2Y0NTUxN2EyOGY0MDQzMzA0NGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhNjQ2ZjQ0NTJjMTliNDJlNjcwNzUxODM5YmI5OGNjNmVhZGYxYzFlMzMxZDNiZDdmZGVlYTQwMzhmZTYyYjIifQ"
+        },
+        {
+          "resource": "repo://src/backend/seed.py#L1-L80",
+          "version": "repo-lines-v1:sha256:32fb6cf0da7fee0e948ad2ca1a4bd0aabca458134ad497b782435ffdf345b7ca:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjZGI2N2VkZDU5OGQ2NTZiMTY4ZTI5NTJiYTI5OWQzYTFhMzFhZjNmMmY4NjYwMWU5NDA4YTI3NWE2ZmI4ZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhMDA3MGQyYTZhM2RjYjg1MDg2NzlhYmYzZTk0NjFkYzM3MjY3OGM1YjQ5YzA2ZjA0NGFlMDcxODdiNzUxNDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZGU0MzNhZTEyY2Y2ZDEyODRkNjIwMDdiZjdjZGYzMWJhNTgxMmU5NmI3MjQ0NzU2MzVmMzAwNTcwM2ExZmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bfa3fea7befc465393c1f2d2b0bd08d9",
+      "statement": "insureco reset --confirm and insureco reset --agent have separate scopes: the former drops application tables only after an exact database-name confirmation, while the latter clears agent checkpoint and memory persistence without touching application tables.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/persistence.py#L101-L124",
+          "version": "repo-lines-v1:sha256:50c4a735534c480fb4bef6e03c36614924405d383499fe19923ff370339784cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZDRkYjU0OGI5NDI5YzlmOTg5YjEyMjMwMWRmOTZlZTNhMjcwNWEzYjhlOTdkYzhhN2RkYjNhMjI0ZDQwYmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZjBkYzU2MTA5NmVjNmY1YTBhMDMxZWI1NzVlZmFjZTFhY2MzZjY4MzhhZjg5ZDA2ZjEyOTU5MjgxZjA3NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjOTZlODhmNjcyODVjM2I2OTBjNzY4MDVjYjhhMjUyNGFkZjNmMGRlNTgyNTc4NDJhNDg2Zjk1NjQwOTM5NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/backend/cli.py#L71-L86",
+          "version": "repo-lines-v1:sha256:bde9d990add85f18fcc1c3925088e81cff889663605079dc9049c3487c9450bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwMjFmM2ExZjNiMTA0MGJiYTNlNzhhOTk2Y2ZjNjBlY2I4NDNmNDE2NmJkYjVkODcyY2YwYzVhOGNkZDNkOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzYTBiNzY5OTlhY2JmYTIwZTFmZjNiYTJiOGNlMGZkYWM4MjdkYTU5ZTZkYjJlMDUwNjBlZmQ1MTFiZjgyMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MzE1NjMyZWMyMmViMDUwNmUxODAyZTdlNzJkYjNlYzA1OWUyMzAzMDk3ZGNlMDZiNDQ3NTk3YmIwMTZhYmUifQ"
+        },
+        {
+          "resource": "repo://src/insureco/cli.py#L20-L39",
+          "version": "repo-lines-v1:sha256:39f0ca0cfa7481675a9b64f4c6b3f84d24c94a9cbd30733ff492a09dbc74d484:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5ZDQ3MjJlYWJlMGU2ZTgwNDllZDViYTk2YzY2ZWQxNDY1ZjliMmU3YWIyMzNmOWZhZTJhNWU4ZGRiMzBmNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3N2VlMzBjNTJhYjY0YmQ4MzJiZjkxY2Y5YjY3NzgwZDM4YjdkMDA0OTIxZDM2NGQ1Y2ViODIxODFiNTUyNjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_479217da45584158b5ac5c25e1032d48",
+      "statement": "insureco env pull --env reads deployed CloudFormation outputs, the direct agent key and agent-role database secret, and the Cognito client secret from Cognito, then writes the deployed settings to .env with restrictive permissions; env clear removes the pulled keys and restores the local direct key when present.",
+      "evidence": [
+        {
+          "resource": "repo://src/insureco/cli.py#L72-L101",
+          "version": "repo-lines-v1:sha256:853e3f58c8ae24e9af3f74e4c8c682d9588ecb4b68dbda3aedc8398ba0d33233:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0MjdhODM3NWZjYWEwMjRiZTc3ZjIwZmVmNDUwMTE5NDAzZDIyZTJiNjdmODE1MDI2OWYyOTE4ZTQxNDVkMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxNTRhYjA3NGM3YzY1ZTU5YTYxZDc3ZWQyOTBmNjM3OWRjOWFiYmY0ZjUwNmM0ZWMwOGFjMTM5Y2NhMDNmMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1MjdiMGFkZjY1NjFjYTJhOGFjYzViYzA4NGI3NTVkYjY4NWY3OGZjNDdmZWEyMjFiM2RmMDcxYWM5MTVmYjAifQ"
+        },
+        {
+          "resource": "repo://src/insureco/env_file.py#L28-L48",
+          "version": "repo-lines-v1:sha256:5e6ea2b614e6e0d09573af56c8f803531478bcee59f05fccde1e76c2af5a225f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczMDM5MWIzOTU2M2RiMGI2YjY2YTgxM2E3NWYxOGIzNDk4NGYxNTU4ZDQxNDE5YzBhNGUxYmM5NmE0ZDhkMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4N2UwMWI1MWY1ODYyOWQ0OTVhNzNkMzc5ZWU2MTFiYjFiYjBkMGI5OTRjYmJhMTcxNGM0ODkyNzVlYjgyZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiNmFkOTAwOGRiNTc2YzdhMTRkN2Y4ZGQ1MTY2YWE3MzQ4MmZhODdhN2M2MWY3YWU3OGMzMTZjMGU1ZGUwZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/insureco/environments.py#L15-L73",
+          "version": "repo-lines-v1:sha256:b463d64f92b41ddb21c172e3186af6ce27603fe5ed3a20c0e4f28c4b5bc6109b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5MTE3MjAyMDEwOGZiNmU4ODZiYjdjOGUwYzM5MTRhZGVjNDJkYWY3MjAwNjQyOGRlZDcwOWM5M2NkODM5ODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwYWQ3NDIyMWVjNzk5Zjk1NDJiN2RkOTQzNGM2YzI2NDQ4ZGNhMGIxYTA3MzBlZDhlZTc4NGZkYWVkOTdiMzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_19425134c31b4762be598244d8df204b",
+      "statement": "db-init is an idempotent master-user operation that creates the vector extension, app and agent schemas, the three database roles, role search paths and grants, and publishes role URLs to Secrets Manager after SQL commits; --rotate changes role passwords and rewrites their secrets.",
+      "evidence": [
+        {
+          "resource": "repo://src/insureco/db_init.py#L1-L18",
+          "version": "repo-lines-v1:sha256:664a1502723ee9f93b770417bbe555165a759e6703bb84c836cc1fa5bc344009:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwMmM1OGE4MDc0ZGNhODRiMTU5MDk5NTk1OWFlMjUyNGE3OGFmYWUxY2IwNWUxZjI0ZDk1NzdmZjVkYzkyZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZjQ5NDFiMGQwOTNlODgxY2Y2MjM0YTMwZDY3NzE1YjQyMzQ3NmY4OTI2MTc0ODNlNDFkMjRjMTUxNWE4M2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2NTgxNWU4NjRhMjY1NDZjMDcyMDE0ZWFmZWNmYTA1NjY2MTlkODY0MDJlNjA5ZDdhMzQwYTE4M2FlYTk2MDgifQ"
+        },
+        {
+          "resource": "repo://src/insureco/db_init.py#L150-L183",
+          "version": "repo-lines-v1:sha256:d24e5a0bf836542e8d18a8e766723708a33e4d844208142eff75c52c048169dd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0OWRkODQ0ZmE3MWNlY2I4YjM5ZTRlMTAwNjY0OTcyNzFiNDExMDczNmIyMzM1ODljNTg3MjI4MzUyZmFjYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhMmZhMGU5NTg2NmQ3N2VhZjI0MmM3YWM5ODY3YTU5MGFjNjk1OTYyMDgyYmVhYmNiNGM3MDMzZjViNTRlNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/insureco/db_init.py#L77-L125",
+          "version": "repo-lines-v1:sha256:94df479e6517134152f38bd7f926cfc725e4ce0470b74b0d86a4771331d4bf1c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhMzQyYTY1ZTZlMThiNDM2Mjg4YzU4YzcyYjNlZmIyMTg1YjExM2QwNjI5OTkxOTEzYmI2MGE5YjQ1M2ZkOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNmM0NzE1ZjVlMTRmYjUwMjZlMzRiMWU2NjFiOWZiMmQzMjM3MWU3ZTdkMGJjYjQ2MWU4YjU5ZDJkNDcyYjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4NWQ5NTcyZGUxMzU4MWY3ODAzMGQwMDRlMjlkMWFhNDI3OGU0MjhlMWY1MDk1NWZjZDU5NmIxZDI2MDhmZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlZTU4MDZkOWQzYWI0ZWI3NGViMWFjMGE2OTBhMGI2NGYyNDkzNTQ5ZDc1OGM3MGYxODk2NDI5MzIyYjM2OTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_582d99d20bab4b77b475d75734405060",
+      "statement": "The read-only insureco_memory role receives SELECT only on agent.store and agent.store_vectors after those tables exist; because the worker creates them on first startup, db-init must be run again afterward for the deployed memory Lambda to read the store.",
+      "evidence": [
+        {
+          "resource": "repo://docs/STATUS.md#L93-L95",
+          "version": "repo-lines-v1:sha256:de3bde688bb067b38a2e30acee04ad8a4ea1524fc31b46428cbefc9037373152:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTRiOWU4ZGIzNGRmZTRmZWI1MjBkNjI3MGFkMjk5NWMxY2Y2ODFiMTI5ODRiYzFmMDAzMjJkZWE2YTM0ZjAxZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWI1NTJiOTU3ZmZmYzYyNTZlNjNmNjFiNTkyNDA0OTI2OTU1MWI4NDI5NDI3NThiOWQ2MGZlYWJhZjM3Mzc3NiJ9"
+        },
+        {
+          "resource": "repo://src/insureco/db_init.py#L120-L148",
+          "version": "repo-lines-v1:sha256:f5c6e1aab17157f58b1a0151608344999c4dfe7bde79c1c624d5c45eb2c1b5db:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZjBhMTczY2I5NmFmOTQwYzJmNDUwOTZjYjY4M2VhNTAyOTU1NmY2MzQxMzVlNzk4ODQxY2ZkOGIzMjIyMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmMjc2OTZkMjljMjJhZTBiNWNkNTYwNWY2YTM4NzA4ZDcyNzI4NzRjYjI1ODRkOWY5ZjExYjgyOTYxYjAyY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkMTYwMDNkMWQ2MjNkMjI2MTcxMjc2ZjllODY0NmUwMDU4OGRlYWM3MDcxNDc5YjY0ZjhhMDcxODYwZjA0NTAifQ"
+        },
+        {
+          "resource": "repo://src/insureco/db_init.py#L171-L183",
+          "version": "repo-lines-v1:sha256:9a5f3f6a4baf59125d77c113e12032e9cf694422bc47988ce98ff53d8a49ce9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMDM0ODFjNTdkMGYwZGMwZjc2Y2QyY2M4YjM2MDRjNGU4Mjk2ZGE0MTIyYWRkMTllODE3NDVkYzdlMzMxYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0OWRkODQ0ZmE3MWNlY2I4YjM5ZTRlMTAwNjY0OTcyNzFiNDExMDczNmIyMzM1ODljNTg3MjI4MzUyZmFjYmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwYzc4MzhmNTY2NmU1NTkyNmEzMjY1ODgwNzk5MThhM2NhZTliMzE5MzdiYjIxYjZjNjg2ZDAyZjNiMDg0ZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fd2a96d6fc14448b99227cd24c7ca93f",
+      "statement": "Aurora agent persistence setup is serialized with a PostgreSQL advisory lock so concurrent worker and insureco work startup cannot run the checkpoint and memory setup concurrently; deployed checkpoint and memory connections use the agent schema with a bounded pool.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/persistence.py#L40-L55",
+          "version": "repo-lines-v1:sha256:190a614eff6ea6a489b67ea95012f333306a4b8bab1bbf6cdfd5f3b648566959:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmNWZkZmNhNTYxYjJhZDliMWQ1N2RlN2Q4OGI3YzZlMWFmZTdiZGFlZmYzMWUzYzZjZDAzMWNhYWMwOTQ5NjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3NjJjNzFhNDJkOWRmZWFjOTkzZjI1MjJjMmZjNGNiMjQzZTZmMWUxMDQ1NGM3YzhhOTkzMGQ2ZmExNDI4MWMifQ"
+        },
+        {
+          "resource": "repo://src/agent/persistence.py#L79-L99",
+          "version": "repo-lines-v1:sha256:78193ba566ea38a6dca8a3fdb0d606a7cd5e6dfadf4b4f89c3b38f302a2f4971:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNWM4MjYzMmZjODJkNGIyYzM0MGY0MjU1OGJhM2RmYTMxYzc2NTVkZjZmY2MxNjhiNGZkY2U1N2ZhYzYwNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjMjZkZTBkMmU5MGY3Zjk4YWUxM2U1ZWZiYWNhNmRlYTc4ZjEwMjRkNzA2NmUwYmE3NjhjNWQyZTAxMjRmNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3ODRkNTMzNWZiNWFhNDczZGNjMDU5NDI0ZTE2NDljYTdiYWY3YjA3MDUyMGUzNDVmN2ZlY2JjOTgwMGVlOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzMmRlMDRhMzdiODRkZDdhZmVlM2RhMjgyMGVjNmEwYzU5MTc0NjI0YmI0MjdhNjJlZTQ5NmY4ZjU4ODkyNmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1bc69415ff344f0ca50be5326c3c59db",
+      "statement": "make check runs Python lint, formatting, type checking and covered pytest, dashboard checks, and strict CDK synthesis with bundle=skip; it is configured not to read .env, and bundle=skip must not be used for deployment because it omits function zips.",
+      "evidence": [
+        {
+          "resource": "repo://Makefile#L5-L12",
+          "version": "repo-lines-v1:sha256:07e2a3cfa239058b6377b01e622fa298593108f40e98cb167bec2033eb89835d:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFhYTcwN2YyN2Y0NTdjMTIzMTBlY2VmMjRmYjY2ZWM0MDU2ZWRhMDU3MDRiMTdjODIwNjdiOWVhNTdhZDQ1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2ZkZTI2ZWE1Y2U2YWNkN2U3OTNmNmNjYmY5MDAzNTRlZTUzMzgzMmMzZDNlYzlkNDYyOGJkNDc2NzY0NjMyZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2M3NmU2MGZmYTQyODk0ZGIzODgzN2YxZDYwMWNlNzRmNTExMGUzN2ExNGRmYTA5YzczM2JkMjE5ZmRhN2E0MiJ9"
+        },
+        {
+          "resource": "repo://docs/STATUS.md#L82-L85",
+          "version": "repo-lines-v1:sha256:3f3ec120e022d07ed4e550a594a2d0e6c97cd1773f217de9cd758776773be1e7:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTYxYTRmOWZhNDlmNjg4MGIxZDIxNTQ5NWU1ODU3MTU4NGU2MWQ2N2YxNzEyOTJkMzZjZDUzNjYyOWZkMzAxYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTQyYTY1YmY0OTZiZTRiYjAyZjkyYjkyNWI3YzdmZTMwYzEzOGU1M2Q4MWUyMTA3YzNjYWJiMGVkMzZmNzQ5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGJlZjY1YzcyY2RlZDcwZjczYmE3NjRhMDA1MzRjZDc3NzYyYTA4M2Q2ZDhiZGU4MDFkNTdiZWQ4NTdhMDBjMSJ9"
+        },
+        {
+          "resource": "repo://infra/README.md#L65-L75",
+          "version": "repo-lines-v1:sha256:9fe1b4a2cffe5a7011e3816c0512f641f7b64d3ef164e279d7d18144804af10e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwOGUxMWY2N2U1N2VkNDdkMWU3YjJlYmFlNmRjMmQxZjE0ODQ3OTFiZWE5M2ViMDlkYjcwNzk2OWUzNjBjNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmNzBlNzAzZWI3MzRiZDVjMmZiNzM5MGJlM2Y4ZjFkZjZiZDYzMTBjZmM3MTZiMTRiMmU4ODUyZmNmYzRmZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5MGI2ZThjYmNmMjMzYTI5Mjk1MWZiNWVkZmYzODY1YzNiMzViYjY1MGU3OTQyNjI5ODZmZjQ4NjAzMTNjODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiYzU4MmZkMmQ3M2FlYzk0YzRhOWRlYzYzMTc2MDM2MjA5ZmNhM2EzMzcwOWVlYTkzMTMzNTVhOWYxZjFiY2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_52069c60b6bf47f482af69c0116844f6",
+      "statement": "The deployed stacks comprise an account stack, a termination-protected data stack, and an app stack containing the Lambda app, Gateway, Cognito resources, targets, logs and generated agent keys; the app stack depends on the data stack and db-init before its first request.",
+      "evidence": [
+        {
+          "resource": "repo://infra/README.md#L1-L31",
+          "version": "repo-lines-v1:sha256:c5c3ad2fd647c00d7296497a95998a860729046a2049264ede9de4eb60ab226f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzYzExNmEyNTcwOTFjMWFiY2I5YzA1NjVjY2QzYTY3MjI3ZWRkYTE1YWZlNWZkY2YxMWJjMzQwNTcwMWY1YTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwZGVkMDdjMGQyMGYzMzI2MDJmNjY3ZDBmNmU0N2U1YTU1MzExMGRiYjA3NzE4YjM1YzIxOTM3NjQ1MWZiZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNDlkZDY4ODVmNWFmNDI5YzMyNTY0YmE5NTRlZDAwNzJiNGYwNjBjMGMyM2U5MDk0ZWZjNWU0MmVhZTJjZGQifQ"
+        },
+        {
+          "resource": "repo://infra/README.md#L33-L47",
+          "version": "repo-lines-v1:sha256:9c31b3c00aafd41d4266a0bac206050da21c63a678c9fbd5af2d4d97680896ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyYjY0MDI4MzhiZmI2Zjc3YjM2YmQyNjE0NzlkM2U1ZGE5ZDc5OGJhZDZlZjIyMDMxZDg1YzQ2NTE0OWZlNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0NDUxMmQ2NTQ5MTc3YTg1ZGM4OTA3ZGEwYTI4MmE3ZmZkOWJmYzhhNjg3N2U3YWE1NWZkY2ZmNjdlNGVmMmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3829a2bdbef74c6caf6e22db861b4f9d",
+      "statement": "CDK builds the Lambda bundles locally with npm and uv for arm64 Python 3.12 and aarch64-manylinux_2_28 wheels, and the app bundle enforces a 240 MB unzipped size limit against Lambda's 250 MB limit.",
+      "evidence": [
+        {
+          "resource": "repo://infra/README.md#L60-L75",
+          "version": "repo-lines-v1:sha256:a60c5c3e214be8c28afa8fa72e8befbedf3f61546a67fd6864f9888022d5153f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmNzBlNzAzZWI3MzRiZDVjMmZiNzM5MGJlM2Y4ZjFkZjZiZDYzMTBjZmM3MTZiMTRiMmU4ODUyZmNmYzRmZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0YjNkZGY2ZTkzNjI5MWZiYjlhNGNjNmJiNjZlN2IxMWFmZGE3NGE0MjU5MjU5NDBiZWQzNDMwMjgxZjVlYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiYzU4MmZkMmQ3M2FlYzk0YzRhOWRlYzYzMTc2MDM2MjA5ZmNhM2EzMzcwOWVlYTkzMTMzNTVhOWYxZjFiY2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d481b64e23a542a8994b76abaccfbd7b",
+      "statement": "The deployed Phase 2 validation status is limited: the requested N=25 dispatch ran at two claim agents, no check observed throttling, and therefore the assumed live behavior for app 429/5xx and target throttling remains unverified rather than guaranteed.",
+      "evidence": [
+        {
+          "resource": "repo://docs/STATUS.md#L60-L74",
+          "version": "repo-lines-v1:sha256:900b55407060dcdb72f07666fdadbd23f412485522b64b7a4600fa5e8a9a2227:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZGJmNmNiZGFiZmZhMWE5ODMxNzBjYWM2Zjg5YTY3Y2QxNjQ1ZDYxOWE0MzgwZmViMDcxMWI0YzNlYTQ1MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViNWFhZmQ3NTVmMGJkMmZkZWZkNzEzMmI3MTAwMWVmMjRkYzA4YTIyOWYxYjg1MTg0MzVlMGFlMmUyNTFhZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0Mjc1MWYwYzZjYmY2YmZiZTljOGRkZmU4Yzg2NDJjNmE2OTk0NDExNDRjNTcxNmE1MWVmZDdmMDM1ZDFlNjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7042da41c9824356b2a1fc2b94b6e707",
+      "statement": "The worker's deployed database URL is read from the agent role secret with the local CA bundle, while the app's --env operations read the app role secret; the deployment tooling deliberately avoids storing the master ADMIN_DATABASE_URL in .env.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/cli.py#L15-L29",
+          "version": "repo-lines-v1:sha256:9b292fa08ab3d71ac6c8829933b5570871c5baadad769f09845f93f5f4c72ad7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxZjVhMWI2YjQ3NTEzMjU2MzM5MGQyMDZjZTk0NmQzZDhiMTM1ZDExYjRkZmJiOGQyZTBiNDQ0MzYzMzJhNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1NzJiMTk2OTcyODE1Yzg0Yzk4M2Y5Y2YzZTc1MGI3NDM1OTJkOWZjOGU5MDU2Y2U1N2Q0ZThlZTJkZTA2ODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwNjM4MjFkZmJhZWMzMGUyNTJkZjFhNGQ0ZjMwNWY0YjZjMTY5M2U5YTgxMDZjODM2OGRlMDY0YjU2ZjczNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmODVhNTkyMGYyM2Q5OWM0Nzk2YzJhYjJhZjZmOGJmYzM0MjlhZTlkMmRiNWI4ZjIxZTM5YThjOTcwNTQyZDYifQ"
+        },
+        {
+          "resource": "repo://src/insureco/cli.py#L40-L57",
+          "version": "repo-lines-v1:sha256:80ca3145b2fa73a0668593a6e92dde78ffe91e0b0fab361046480896cb20ee3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiM2Y3ZWJhOGZmN2JkMzM4NzkzNzg2YjUzMmE1ZTQxYWY3MmNkNGZmMjczZmFhZGNiOTk0ZmYxYTEwNzFjZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmMDNkZjZhMWIyYWNiNjFjMGE2NDMwOWE0Yjg2MzFlNzU1NjM4NGFkZmMyYzkxZTRkYmM3NWJjMDZiMWM1NTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxMzgyOTRhNGQ5ZWM1OGZkNjdkOTk5MTNhOTQ2ODJiZTc4NzM3ODA0NWU0Y2U3NTJhZGNmMTdlYTM5YjQ1OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzOGQ2MjMwYjFmOWMxMGRiM2U0MzdlZjY5NDE5MDhhOTdkMTg0YWRiM2ZkNmRkNGJkZTBhZDBmMzMwMWI1MGIifQ"
+        },
+        {
+          "resource": "repo://src/insureco/environments.py#L55-L73",
+          "version": "repo-lines-v1:sha256:092f36684df98fba829197280824a6c293ccaabdca29d7c8fc7b4f3e12d72734:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MTIwMGNlOWY2MzFkZTllNjFiOGFjMzNlZjQwZTE4YzI3ODg0MjA0OTA2MWZiYWZjMDM3MDRjZmE4YTAxNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3Yzc5MWEyY2RkOWY1ZTJlMTRhMDIxNTgxMTZjMDc3ODJlN2I5ZDg3Y2IyNTAwNjgxYTA5OGEzYWJjYmFhMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-16T13:02:04.825Z"
+  }
+}

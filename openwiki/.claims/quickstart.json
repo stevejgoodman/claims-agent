@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:af2a90093667d0e46bc7f1ce12bb526331de1251d72dc775ae2d7518bf3bb905",
+  "claims": [
+    {
+      "id": "claim_7b3d37f9f679426aba497fb81217caa1",
+      "statement": "The claims platform is split across a FastAPI system-of-record app, a LangGraph agent worker, and an optional AgentCore Gateway route: the app owns claims and run records, the worker orchestrates claim decisions, and local versus deployed operation changes SQLite/laptop placement to Lambda/Aurora/Gateway placement.",
+      "evidence": [
+        {
+          "resource": "repo://docs/TECH-STACK.md#L1-L8",
+          "version": "repo-lines-v1:sha256:2fcca7e392a247529d29881724e6392f373fdee98b118716ba93d32c5637e197:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWRhMTYyN2ZiMmVhNmZlMzA2YmE0ZDIyNGE2ZDUzNDVhODgwMDBiYzVmMzVmYzIyNDllYzhlYzlhZmYwMDYwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTVjMjJmZGI4ZmUzMDE2YmNiNTA4MjM3YTEyZjE2YzFlZDVmOGU1MzljZDY3MjljYmQ2MmJkZmRhNjdmNDE0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTc0ZDIzZmI1ZmYyNzU5Mzk1MzFlMTJlYjE1NmNmMTJkOGQyNWM2NzBhNWFjNjFmYTY5Yjk5ODQ1NTEzNDZhMiJ9"
+        },
+        {
+          "resource": "repo://docs/TECH-STACK.md#L17-L31",
+          "version": "repo-lines-v1:sha256:dc87ddb235d12d5a2f29d8d62450ca944a4615126f72cde4ee0a68649c6d1128:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2OGI2NGE0YTZlYzU4N2M3MzQyM2ZmM2YyOGZjNWZkOTY2YTcyNjI0NzQzN2NlNGZhZDVmMzU2ODBlY2NlNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDUxZDhkYTAxZjhjYTk3Y2JhYzQzMjE0NmY0YTc3ZGY4ODk3YjVmMDUzMGY0NDIyMDc1NGY5NjFiZWJiZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMmE4NTc0MGFiMmYxNmIzYzdiOTFiM2JmMzVlZGEyMjdiYmRjYTc1NDc1YjI0MTZhMzUwMDM1NGI4ZWRlYzYifQ"
+        },
+        {
+          "resource": "repo://src/backend/main.py#L8-L36",
+          "version": "repo-lines-v1:sha256:bcb8aae1ef1d82fb6390a8d04da9a460085b66aec3c1401a5123b3c5f41e04be:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2MTgwOGYzN2JjMDdhMDdhYjVhNGUzN2E1MTI2ZTc1YWIyMzg2NDIxZTcxNTgxNzNlYjMyZWM1MDNjYmJkMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5NDY5ODM1NThlYWJiMTBlMGIzOTFkYzQwOGE2MzdjN2JiZmZmNTk2ZDQ1Mzc2ZjZmNjg0OGVkMDkzYTlkYjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_221df53dac1e44d282483f764e5accba",
+      "statement": "The repository's supported validation entrypoint is `make check`, which runs Python lint, formatting, type checks, pytest with coverage, dashboard checks, and strict CDK synthesis without reading `.env`; the focused test suites live under `tests/` and are selected further by pytest markers for live evaluation or Aurora access.",
+      "evidence": [
+        {
+          "resource": "repo://Makefile#L5-L13",
+          "version": "repo-lines-v1:sha256:6a7fcbeff4ab315480f8b2ef29210aa6a0ff3e860bbf5d86e0c64254768c2e65:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTY0MWZiODhhYTMwOWQ2ZTA0NjdjZDdjYmU0YjNkMzFhM2NlMTFmODA1NTE1MTE1ZDdmNDViYWZjODE3MzA5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2ZkZTI2ZWE1Y2U2YWNkN2U3OTNmNmNjYmY5MDAzNTRlZTUzMzgzMmMzZDNlYzlkNDYyOGJkNDc2NzY0NjMyZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODRjYTY4MTM3MjliMzA5Mzc4NzYyY2IzNGRlMGI0YjY2Mzg1YjE1YzNjM2MzMGJkY2FjYzgwNjFhMjBmZTA3YiJ9"
+        },
+        {
+          "resource": "repo://docs/PROCESS.md#L5-L15",
+          "version": "repo-lines-v1:sha256:d65e16af58fcbf07c7c06fd47f65d3ed5a0267bcc52b63ba259026ccb591f0c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjNDdmMmExZTVkMDM2M2UxMWI4YzBkOGUyMWM0MTQ3MDdlYTFkMzM4ODQxNDEwMWI5YzQxYmJlYjdiOGM4YjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4OTBlM2FlMWE0MGE5MzFlNjgwZjlhMGJhMjM5YjA5YzQ2ZDMxNGFlY2UzMDlmNWE5YmNhODQyNzQwYmE0MzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkNzI4Y2YyOTBlZjA0OTg3MjU3MWFjNzVkYTZiYzEzNzBhZjgxOTFjZTJiMTZkMTViMWM1YTI0Y2U5OWQ3OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OGExNjI4YTdmMDVmZjdhNGEwMDBhMGRiMmI4MjBhZjUyYWEyMjMwNmZlZWMyOTRmOWViOTllZjljZTJmZDkifQ"
+        },
+        {
+          "resource": "repo://pyproject.toml#L75-L90",
+          "version": "repo-lines-v1:sha256:02d957c47cbc14b680b5a1b06fea0ccba7c290f5f8f02c3687bc4b92895ad851:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4Njg0M2QzOTBiYmUzY2MyYTkxMWNlN2U0Y2E1ZjA5NjhmMDg4ZjliOTc5MDljODBkNGIxNGNkYmU4ZDY0ODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyNWRhMjA2ZjE1YWYxNmVjZjQ2YjkzMGYwMGU0NmQ5ZWQ2OTQzMjQ1YTgxNGIwNmRhOTlhNzQ3NmE2MjMxOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmODhlMWJmMTFlYjFlYzkwZTJiOGJkNThhZWU4ZTgyNjI4MmY2MGUyZjRkYTJiYmNjMDA0YzI5ZTU0OGU3YjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkNDM0ODI4YTAxZjUyNWMwN2U5NGU0M2E5YjEyYTZkM2JjN2Y3ZGU3NzI3Y2ZlMTRlNTFlMDQ0ZjEwYTk3NDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bf2d32c69cbb4082b09d8ef55a70661c",
+      "statement": "The `insureco` CLI separates app-database reset from agent-state reset, and its environment commands switch `.env` between local and deployed settings; `reset --agent` clears checkpoints and memory while `reset --confirm` drops app tables, so the two persistence domains must not be treated as one store.",
+      "evidence": [
+        {
+          "resource": "repo://docs/STATUS.md#L100-L118",
+          "version": "repo-lines-v1:sha256:67666246d6bff3da79a9febceb26d3c4ec35b196868cde6cda459e83fbaebfbb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxN2ZlYzhiZjczYzRhZjU5OWQ2NjkyMTRmZjk1NmRkNTc1ZjkwMzQ0YjgwYzdkMGY0MzA4NGUyNDg0ZjBhNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1YWQ5OThjNzEyZjg0YTQyZGE2M2JjYTMxNDNhNmMyNmQ5ZjAzYjM5OTk3ZGVjYjI0ZTBkZjIyY2MxZGY3MTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3NTAyYjgxNWM4MmRkMjkyNDk1YmM2ODE4OTRiNjRjNDJhMGM0NmFkYjdmYzBkMTRmOTYwMzhhZWE3YzY4YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/insureco/cli.py#L18-L39",
+          "version": "repo-lines-v1:sha256:be05284ef7ae52842189da3f73a37cb6a821856825f0874b53f44235a0eacabf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzhjY2ExODAzNjk3OGQ4MmJhM2QzNThlMTlkODg5NWQwNDQ4NTFkMmIzZGE1Y2UxZDg1ODMzNGE3ZWY3ZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViYWY0OGY0OThiZDY1ZGVlODM1YzgxMGQ1NmM2ZGZhMjVjODE5ZTdmOTkxOGU2MTE0Y2JlZjVkMzJiNDVlNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3N2VlMzBjNTJhYjY0YmQ4MzJiZjkxY2Y5YjY3NzgwZDM4YjdkMDA0OTIxZDM2NGQ1Y2ViODIxODFiNTUyNjQifQ"
+        },
+        {
+          "resource": "repo://src/insureco/cli.py#L74-L109",
+          "version": "repo-lines-v1:sha256:af0095e04ad2325082ed1304186b9aaceb6db64e3f5ac60ce3f107c2bbcc98ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1NTJiODA5NzBmMWEwMjY0M2U5ZDE3NjdlZTg3YWZhN2EzOWQ0YTRhMjc5MWU1YjVlMWU3N2I2YzU4OTMyODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NDY4YWM1ZWE4ZDVhZWI2NjFkNDdhMGM4NzAwN2E3NTBmMzI0MmViZmI2NzE3NWQxMDg2YzQ3NGQ5MTNhOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyOGJiY2QxMTAwYzRkNzQ1ZTJmYzgyNjViMWRjOTg4MjZiMWQzNGQ1ODQ1Y2E3Y2I5ZGY3YzY1ZjdmYzdjYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ODY1MmRlZWU5YjM4YTBjNzQ0OGM2MzI2MjNmNWQ0NWY5ZTI0ZjIyN2YwMDg2ZGRhY2QzNTJjMDNiYzljOTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_df222c8493244f4990859f009b6766b6",
+      "statement": "A worker run uses one fixed route: direct mode calls the app over HTTP and keeps context and memory in process, while Gateway mode uses MCP, per-attempt Cognito metadata, and Gateway targets for app, context, and memory; worker-owned records remain direct on both routes.",
+      "evidence": [
+        {
+          "resource": "repo://docs/STATUS.md#L20-L31",
+          "version": "repo-lines-v1:sha256:bf85c7d3ea47e123cb0566b3832d05088a97540483e9e3217cb0208343ff58e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkMzI3NzdmN2I2Y2Y4ZjRjY2NiYzNhMDQxZDRkOGFlMmQwMTM5YWVhMzRjOGQ5MmE1MzExZDJkMzNiNWI2NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxYjIwMjdmMmVjZDYwYjg3YzlhYzkzZjA3MjNkYmQxMGQ0NjFjZGJkNjdiNzUwNTA0NTMwODcwNDNhMzUyMzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxNGM3OGY1ZDY3NmUzOTA4NGE3NWEyN2MwM2Q2NGNmYjJhMmQ5ZTFkODA2ZDRjMjlmYjdiMzQ1YTJjZjkzNWQifQ"
+        },
+        {
+          "resource": "repo://docs/TECH-STACK.md#L39-L57",
+          "version": "repo-lines-v1:sha256:e24a65d462c470c087a1bbebba78c16216ed3a3e11e909a1556af29c21d0a83c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNDIyOThjNTYzMzQyY2M0N2VkOTk5ZDc2MzVmODVkN2VlM2VjOGVjZjdhNWRhNzk5NTVmOWJkZDQ3M2FlYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4ODU3MTdmZmVjYTg2YjFmNWQ4OGUwZWM3YTYzNTFkNzYwY2U1OGJmOTU1OWRhOTQ4NmYyMzNmOGYyYWI1Y2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3ZGY1MzE1ZmJiYmMwZDU0YTBkYmUwNzBjOGU3ZDI1MjUxMzFhODk1NjdiMzExNThlMzY3YmQwOWRjMGViM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5NTA1YzM2ZWQ5MThhODJmNjVjMjFlNDQ2YzU2YzY2ZmVkOWU4ZjNjNjRiNDZiNzk1NDRjNGE3ZDE5OTM3NDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b3ebc4a0754b44eeb71276162cbda50b",
+      "statement": "The repository workflow requires orientation before implementation: read intent, technology, coding standards, process, glossary, and status documents, then read the relevant brief, its README, and named ADRs; planning, implementation, review, and validation are governed by `docs/PROCESS.md`.",
+      "evidence": [
+        {
+          "resource": "repo://docs/PROCESS.md#L1-L15",
+          "version": "repo-lines-v1:sha256:c934f0d6476fbc5339508a7055a985e5929c21a71484216e4d943ff23f0255f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4ZGEwNGYzNmQxMDYyODI0MmE3ZDM2OTU4OTNlZTc4ZDRiZTJhOTIxYzI5NmM1OGVlOWNkNGM0OGZiZDg4ZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4OTBlM2FlMWE0MGE5MzFlNjgwZjlhMGJhMjM5YjA5YzQ2ZDMxNGFlY2UzMDlmNWE5YmNhODQyNzQwYmE0MzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OGExNjI4YTdmMDVmZjdhNGEwMDBhMGRiMmI4MjBhZjUyYWEyMjMwNmZlZWMyOTRmOWViOTllZjljZTJmZDkifQ"
+        },
+        {
+          "resource": "repo://docs/PROCESS.md#L17-L46",
+          "version": "repo-lines-v1:sha256:bc8675d5668971870d3416da2d05c0ed6144cdb712eae495732ec1decf532c33:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MTBjZDFkMDdhY2QzMDZhYWE3ZDRjMGZhZjhiMjIwNzYyYzA2MGQ5YjdlNGI4NTllY2Q4ZWU1OWM3M2YwNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzNmNmM2M0ZTZjODZmZjVhMDY5NjljZDFiNzZjNDczZTgzMjQ4ZWMxZWIzM2EwOGVlZWE3N2ZjYjcxNWY2MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmNTQ0NTc3Y2UyNDRkOGI3ZGE5NGY0ODYyNjQ0MjkwNWVlMjljYjNmM2VhZDI4NzYxZTIwZGIxNWZmM2M1OWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MzlhNzFlOTc2ZTZkN2Y0YWIyMTAzMDdiMDQ3MjUwODBjY2UwNWE1NmJjNGI4MDU2OGVlZTViMTAzZTNhODAifQ"
+        },
+        {
+          "resource": "repo://docs/STATUS.md#L100-L118",
+          "version": "repo-lines-v1:sha256:67666246d6bff3da79a9febceb26d3c4ec35b196868cde6cda459e83fbaebfbb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxN2ZlYzhiZjczYzRhZjU5OWQ2NjkyMTRmZjk1NmRkNTc1ZjkwMzQ0YjgwYzdkMGY0MzA4NGUyNDg0ZjBhNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1YWQ5OThjNzEyZjg0YTQyZGE2M2JjYTMxNDNhNmMyNmQ5ZjAzYjM5OTk3ZGVjYjI0ZTBkZjIyY2MxZGY3MTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3NTAyYjgxNWM4MmRkMjkyNDk1YmM2ODE4OTRiNjRjNDJhMGM0NmFkYjdmYzBkMTRmOTYwMzhhZWE3YzY4YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-16T13:02:04.825Z"
+  }
+}
