@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:cf8135e45a0206c69ee948e67d4c06bcef2dfe9d7a55fb4f02f81cc0e633816c",
+  "claims": [
+    {
+      "id": "claim_18052a5b577146ff80b69640c375b605",
+      "statement": "The Phase 2 platform has two principal runtime parts: a FastAPI application that owns the claims system of record and a LangGraph agent worker that runs on the laptop; the worker is not deployed in AgentCore Runtime.",
+      "evidence": [
+        {
+          "resource": "repo://CLAUDE.md#L1-L15",
+          "version": "repo-lines-v1:sha256:04b186008625fecf8138a08fb4d78fe4e99bab704c2791fae9f74bafd024a43f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxZWM3Mzg1NGQyOWQwOTkwNzY0ODBkYWQ5N2YwMDhiMGQzYWEyNWNmNjM3NmJjOTU1ZDdjMTFkOWRkM2M5MjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzYTAzMGMzODJkZWQ3Y2NhMTZiZWU5Mzc0NjBhNjk0MTkyNjJiNmI3MTU5MTBmMDcyMWFjNGE3MDZhYjY2MmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1ZmU5NDEzMmNiODM1ZjljYzE2Yzc1ZjdiMDVlMWI5NGZmMWFhOThkNDE1YTY4ZmY1Yjc1NjUxYWI5ZWU0NTEifQ"
+        },
+        {
+          "resource": "repo://src/agent/cli.py#L8-L28",
+          "version": "repo-lines-v1:sha256:88638339aa91a9dd81155c0016f296f8112ee0f99cf4fd792252bd004dea827c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExZmU2NmZkOTliZTRlNjFkMDY4NTk2MGVkZTExZWMyODBmMTAwNmVkZWI1NzUzMTkyNjBkNjc0MTA4ZTczYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlYzk1ODNlMzc3YWIzYjA1YzcyMmVlZWZmOTBiMWEyNzRiZDQ1OWUwODMzNzRlY2NhNzE3ZTRiNThiOTc2YTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZmY4OTZhYzQxZjJiNDJlMDljZTc3MjNiOTRiOTkxY2VjODZiODdjODE3NmI4MDIyZmJhNDE3NDQxYmE0MWEifQ"
+        },
+        {
+          "resource": "repo://src/backend/main.py#L1-L38",
+          "version": "repo-lines-v1:sha256:2c4fa5a23aba91c704433292eb41b2ed1bdfbab04ede1770b5d37d836f30cf1c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2YzIyZWMwMTI2NmIyMzRmMGUzOWY3MTRhNDNlM2VkYzMwMzcxODViZDY3MWFjMjc2NDEwYjkzYWFjNjNkODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5YmI4Yzk1ODgxYTA1YWM4YjI4NzdmNjBhOTI5NDE3NzRmN2VhZmFmMjBkMDdkZmEzNGZmMWM2YzBhYWZhYWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_13c2ed337bbe4fa895574025b3c32e87",
+      "statement": "The FastAPI application assembles the `/agent` agent surface, the `/api` handler surface, and the dashboard, and disables its built-in documentation endpoints when deployed.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/main.py#L10-L38",
+          "version": "repo-lines-v1:sha256:472800af8c8bc1ee49f824f06e9e85c4434b3aa5ba00511c498b91bb84a4456a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MGVmYTlkNzlmNDBiNGFjOWM5YjgxZGNlNzkwZWIzNDdhODc0ODM2NzVkMmJkNWUyOTdiYWEyMTc1ZTJjMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5YmI4Yzk1ODgxYTA1YWM4YjI4NzdmNjBhOTI5NDE3NzRmN2VhZmFmMjBkMDdkZmEzNGZmMWM2YzBhYWZhYWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwNDM3ODE4YmVkODM1ZjVmNTI3OWE4YjM3YjU4ZmMxMTc3OGI0ZTExNzcxMTdjODRiN2VmNGJhNzY0Y2RlNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c7b7ebbe6ae4180b9c36193695fc397",
+      "statement": "The agent worker polls the application for runs about every 10 seconds, uses polling as the run heartbeat, dispatches taken runs to claim agents, and stops running runs on shutdown so later work can continue from saved state.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/worker.py#L19-L95",
+          "version": "repo-lines-v1:sha256:1550060c3b8cf27791782dbc3b79c95e8847b2fc424e6edab730b0af9651116a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMTNkNjcwY2Y5NDc1NzM4ZWQ1YmVmNDQ0NGZlY2FiYTdlZDk1YjZhN2EyZjFmYjdkOTBiNjFmN2MyNjRkMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhYWJkNWQzZDkzZjk4MmNjNDU1N2E4ZTE3NjMxZmE2NzE2OTJhMzE0M2UyMTNlMjU3MzhiNDgwNDUyYTdhM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2ODliZTY0M2IyZjUxNmVhZDA2MzA2YjlmMTI3ZTEyZDk5OTZkYjU4MWVjZTIyZjA4ZDMwNjkzNTYxMjI5NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5MDYwMjNlNzI0MTI1MmRkNzQxOGQzY2RhYTZjNjI3ODMyZGViMDg3YzUyODg1YzZlNTJkYWFjZjdjMmM0MjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4589b28f186344c69df36715da772b1c",
+      "statement": "The worker selects one route at startup: it uses the direct route when `GATEWAY_URL` is unset, and when `GATEWAY_URL` is set it checks Cognito and the expected Gateway tools and exits on Gateway startup failure instead of falling back to direct.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/gateway.py#L119-L147",
+          "version": "repo-lines-v1:sha256:1ad3f4dd835ff98d52a38d77574c557e5d5a81be9747859a725c79b871037afd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4ZWE1MDNhMGY4MmE2MGYzZjAzOTUzOWMwZTNlNjgzMzdhMzFiYmM2MmE1NDgwODhjZTJmYzhhYzA3ODBiZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NGRlM2RkODk1NzNiNWYwMTMyNDE5YmRlZGRmZWE0ZWVmNTQyMWUzOTk0ZjU5MDM1M2NkNjE4OWRiOTQ5MTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyYzE4YTFmMDQ3YWUzNTNhMjk0NzliMmNkMzRmM2IyM2I3MTMxNWY0ODBhNjcxZWUzOGU4MzNjMWEzMmY5ZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/agent/worker.py#L101-L139",
+          "version": "repo-lines-v1:sha256:96d9339324584739051546aceb62b68dcfbd9a9fb01b41ac19e3766c2dffb397:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YTE1YzIzNTFmYjliZTc5MTNmMDQwMTE0MzU1OTRlN2RiYmE4NDRlOTNmYjE3ZDU0MjZkNWNlM2QwMjQ3ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3ODc5OWFiYmRjZWU1OGEwOTM4ZmIxZTkwODA2ZWNiYTNhYWQzYjQzMDdiYzliMGYzZjc1YWFkY2NkNzc3ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5YmI1YjcwNjYxYzY0ZDJiNTU5NmYyZjExMGMwZWZjNjE4NDY3NzFiNWM5ZGNhYTg0NzkxNjk1YmJmZjA1ZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8d968b713cad41118cfb31c4d3b5947d",
+      "statement": "The direct route calls the app over HTTP with the agent key while executing context lookups and memory search in-process; the Gateway route sends model tool and payment calls through AgentCore Gateway over MCP to app, context, and memory targets.",
+      "evidence": [
+        {
+          "resource": "repo://infra/gateway.py#L264-L299",
+          "version": "repo-lines-v1:sha256:806c77acbaf5e5afb63b874efb886bced2fd9addcc5dd5416ebec49110a266be:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2NDU2ZWFiZWNkMzIzOWEwMzU5OGM5NDQ4MGI0N2Y2Mzc0MzI4NDVhYzY0OTgzZTZmYzdkZWNmMGEyNDZiYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjMTEzYjMxN2FiNmJlYzU4Y2NkNGRhNTg5MzlmNDAwYmIzMDM1N2FmN2QwOWJjMWZkODkyNjcyYmJhMWJjOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjN2RkN2FhYTEwZDYyZTJiZmQ5YzA5NWNhNDMyNDc5NzIyZGRlOWYzZDE4ZTlhODMxMmYyZDNlZmRjNmUyYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4N2MxYzY0MGNiNmY1YTBkZGFlYjQzMmNjZmVmNGVlNDFhZjM2MzMwNDNkMGViMDI5OWE5MjY3ZGQwZjQyYTQifQ"
+        },
+        {
+          "resource": "repo://src/agent/gateway.py#L69-L117",
+          "version": "repo-lines-v1:sha256:0120829ff51156615a3e8e35cbad05cd57ecfaef5b04c7c55ba60d0ce7d553df:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZjA5NzUyNWQ3M2EwMTNjMzc2OTNjMzEyMzFlZWNlMzI4YzgzNjQ3MWUyMjM3MDBkYWQ2NTY3NGVjMDFmMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YmQyMGYzZTBlMWYwZTdjZDYzMWJiNDU2ZDg1MzZjNDQ0N2QyYzU4NjFkMjQ5NDFhOWFlOWY1Nzc0ZDJiM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlNDIwMjM5OWE4MjIyNzM2YmI4NDQyOGJkZmY3ODJhNWM1MzZlYmZlODRlZjE3OTg5ZjkwODEzOTZmYzJlYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkNjBlMDJkMWFhMjIxZjU5MDBkNjMyNTYzODZlZWRiNTVlMGZlMTI5OWYwNmRmZTgwMmFjMmM3N2Y4OWE3MjMifQ"
+        },
+        {
+          "resource": "repo://src/agent/routes.py#L51-L94",
+          "version": "repo-lines-v1:sha256:584d97f9547a21a7a0f00b4d93d5575ed3277ed709387253d3b82ba2bd4e6927:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwMzA2OWQzZjMyN2IwY2ZkMWQwODcyNzRlYzI3NTY1ODU0ZDg1MmIzMjI1NTNkMzkwMmM4OWY1M2YwMDBlZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNmY0N2YwZjA5YjEwNWNmODIwYzYzNDJiN2FjMTZlMzQ1NjBkN2JiNDNkZTYyNDAxNjU2OThjOTllNjJjMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ZTFjZDNlNjI2MDEzMDdkY2E0ZmRiMGNmMjUyMzM3NTY2YjkwM2UzZTdmMGYzNDFhMDQ1NDVmMGRmNTljZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e65e3c20d44d43459953b9ac6acc8359",
+      "statement": "The deployed AWS application is an arm64 Python 3.12 Lambda behind a public Function URL, and its Lambda handler loads the app database URL and agent keys from Secrets Manager before Mangum forwards requests to FastAPI; the app stack also provisions the Gateway and its Lambda targets.",
+      "evidence": [
+        {
+          "resource": "repo://infra/app_stack.py#L38-L96",
+          "version": "repo-lines-v1:sha256:056a99ecf77f0d968d43f767bd4137a12e623c2862ed0cf97199ba573205a60a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZTA2MTg5ZmFhMGQ5ZmU1Mjk4ZDlhZTIzZjliZmNjZWRkMDc2MDdiZmQ0NjYzZjY3OWZhYjQ3YmU3NWQyOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzMjU1MDk2Zjc3NTlkOTVhNzRkNjU2MWM5ZmIyYWI4ZmMyOGU4MTg0Y2M4MWIyOGRiODBmYjU0ZDU3NWE3MTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/backend/lambda_handler.py#L1-L38",
+          "version": "repo-lines-v1:sha256:7194ba8b1b07e2a0f5ed419f38cb9a0a746bdfbfd79b179d5d780f6123232c22:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4MTMyNmE2YTM2OGEzNzRmOWQwMGNlNWYwZTQ4MmNmZDIzYzI4MjViMTlkMTJjYzkwNjcwZjE1YTFiMDY5MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzOTBjYzIyZDE1MDJhMjc4YTExNmFmODdiZTY5NjgwYTM1Y2M3ODQyOTdlZWMwMWRmODUxZmU2OWUzODhlY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6409f53088444d779d5fabb043639f59",
+      "statement": "The deployed Gateway authorizes Cognito client-credentials tokens, exposes app, context, and memory targets, uses an AgentCore Identity API-key provider for the app target, and currently runs its placeholder policy in `LOG_ONLY` mode.",
+      "evidence": [
+        {
+          "resource": "repo://infra/gateway.py#L1-L38",
+          "version": "repo-lines-v1:sha256:1006c9365f637b6209dc8bc0c995b5c86b4e513e18ab6af3471a0df599d70a60:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyYTIxN2ViYzgxNGE5OWQ3ZmQ1ZjU5Y2I1YTdhZGYzMjE2YjQ2YmJjZmY2YmEwYjlkNTg1NWU5NGZiODliMGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4Yjc3M2Q4OWFjOWFjYzY5MWZiZTFiMTEyNzI0MWI1OTQ2YzA1YzA5Njg3OWFkZDIzMGVkOGUzMDQyNzU2MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkOThkZDdkNjYwMzQ4N2M4OTg5MjRjNjk0YTVjZWE5MzkyMDEyZDEzMDlkNDVjMjMyYzUxOTcwOTMyNjVlMmEifQ"
+        },
+        {
+          "resource": "repo://infra/gateway.py#L230-L299",
+          "version": "repo-lines-v1:sha256:b6577e1c50141be5248a687dc759f44c9b7d96bc8d87ea59ce1184fb336a6d3e:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkYzVmZjAwMzU1ZGRmMmY2NzJmYTYxZmVmN2RlZGQwNGU3ZDcxOTFlZTNhYzA3Y2M1M2U2OGZkZTg5NDMzZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjMTEzYjMxN2FiNmJlYzU4Y2NkNGRhNTg5MzlmNDAwYmIzMDM1N2FmN2QwOWJjMWZkODkyNjcyYmJhMWJjOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiOTlmZGFmOTNkYWUzMWU4ZjZjMTRlMTgzNmQ1YjY4NGQ3OGRlM2VmZWEyY2M0MzJjMDAzZjkxMzRjYTYwZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4N2MxYzY0MGNiNmY1YTBkZGFlYjQzMmNjZmVmNGVlNDFhZjM2MzMwNDNkMGViMDI5OWE5MjY3ZGQwZjQyYTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8b7a85043a5c4034b6748f2dfa52e754",
+      "statement": "Each Gateway attempt gets a Cognito token carrying its claim and customer metadata, and Gateway requests propagate the current trace context; an app error returned by Gateway is converted to the app status so throttling and app failures follow the direct route's handling.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/app.py#L35-L81",
+          "version": "repo-lines-v1:sha256:bd945025dd40d389003127d4b3d49e12bfc5caf7abc71bc0a1ebbce4f9220c9e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZGQ4MDRlNjdhNWIwZmVjMTExNzRmMTJiMjQ4MzZlZjM3ZWZkYzZhZmI3MzYxYmFiNzE2NjhjZGIyMDEyZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwYmI5NDk1NDQ5MzQwZmIwNzFhZWM3NWM1M2IwYTVkNGVhYjA1ZmNmYmFkZDNkNjIzMTEzOWUyY2RiOWMzMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhMGY0OTMxYWM0ODE3YzAxZTM2ZGY5YmNjOWNiNDE3NWMyNDBjNmE2MTdmMzcxMTE3MmYzNzY5ZTBhNzE3YTcifQ"
+        },
+        {
+          "resource": "repo://src/agent/gateway.py#L43-L68",
+          "version": "repo-lines-v1:sha256:a178dae0c01dba8e2db5893c7809c9aec2e2be41ae15885d3127baf68089d28c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZmIwZWI4MmZjMjdiNGMzYjljMjFjYzJmNDUyYTY1YjI1ZTUyMGI5ODI1ZmVlZWVjMDA0MjE4NjRjOWQ2MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhZWUwYzM5YTAwY2FlY2I0MGJkYWNkYTIwZjQzODk2NzhhMjI2ZTA3YWYzZTZhZTdmYmFlOTY3MDViZTEwODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmNTg0MWQxZjc3YzkzMDE1OWUwM2ExYzgxMzEyYTk4MWNiYWI4MjIxMmYxNzQwOTVjMjcwYTllYjgzN2VmNTUifQ"
+        },
+        {
+          "resource": "repo://src/agent/gateway.py#L75-L117",
+          "version": "repo-lines-v1:sha256:ae2105d074dd9c2e0793b4ff58309e5477618b4f9407150919c5d6272e9a2a5f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YmQyMGYzZTBlMWYwZTdjZDYzMWJiNDU2ZDg1MzZjNDQ0N2QyYzU4NjFkMjQ5NDFhOWFlOWY1Nzc0ZDJiM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1NzllZTNmYjYwYjIyZTZiYjJjMzdlZWVkYmVjMDgzYzkwZThjNmM4NDRhZTQzN2U4NTNmOWY4ZTA1ZWM3YTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkNjBlMDJkMWFhMjIxZjU5MDBkNjMyNTYzODZlZWRiNTVlMGZlMTI5OWYwNmRmZTgwMmFjMmM3N2Y4OWE3MjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0fc6a997418348c5b225c997d60e9665",
+      "statement": "Local persistence uses SQLite files under `.local/` for the app and worker, while deployed persistence uses Aurora PostgreSQL with the app in the `app` schema and worker checkpoints/memory in the `agent` schema; worker setup is serialized with a PostgreSQL advisory lock.",
+      "evidence": [
+        {
+          "resource": "repo://docs/TECH-STACK.md#L13-L46",
+          "version": "repo-lines-v1:sha256:1180684a5cce66edcd6adb03cc567e3d04038371ad8400ded8afa304342b43ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxOWZiMjg3NTg2ZTA4M2Q5YTAxYWQzMmVhZjUyZTc0OWY3ZmU4N2IzZWVlOWE0M2Q2YmM1YzYzYTM2Y2M4ZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2YWFjMmIxMmY4YzQwNzQ4MmNlNjA2NDkxOThlYTNkODFhZDFlYjZmYWI5ZmQ5NDZiOWJmYWNlMTJjYTZkMzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2OTNhYjA2YTFkOTUyZDgxOGEwOTJkMjViMmJhNGNjNDk5YmM3ZWNhY2JkMzgzNTcxY2E2ZmQ1YmFlNjYxZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzNzI3MTdjOTZlNzljN2QwMzAwOWNlNzg4ZjdlODkxYTBiZWY3YjdjYzFjZjNjZGE1ZmY2ZGVlY2I3NTMxOGQifQ"
+        },
+        {
+          "resource": "repo://src/agent/persistence.py#L1-L92",
+          "version": "repo-lines-v1:sha256:f361aef496526e43a32322973d0a3a9e6ebbc0574bad9400a66fbe84c2bd5892:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxYjJjYzg0ZTYxNjMwZDVkMmZlNDRlMGRjMDcyYTBkODdhNmQyMDgyMzEwMGJhNjk5MTI2NzZlZDdlY2Y0MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkNmRkYjhiNmI2NzhiNjRlNTRhNmQ0MzEwYTlhZjBiODNhY2M0OThjM2VjYjA0NmY0ODc3MWQxODNiYzcyMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5MTM3M2RlYWZlZmRkZmM5NmQ1MWY4NzMwNmYyNDUyYjhjMjEyYTFkZjc5MGU5N2E1ODNkY2ZmNzM0NjA2YzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a3e1b49ad05d4311859c1746c92ecec3",
+      "statement": "The worker's bookkeeping remains direct on both routes: attempt lifecycle, model-call and step records, run polling and completion, and stop operations are sent through the app client rather than routed as Gateway tools.",
+      "evidence": [
+        {
+          "resource": "repo://docs/TECH-STACK.md#L45-L61",
+          "version": "repo-lines-v1:sha256:e635768518fde7a9bd7ed76ee8bf691424f0c36693c4ab70ee8b5427d2f11325:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzY2QzYjU1MDQwYzVjMjgzMDY2ZmExMDViODUxYmFiOTU4ZjJiZDhkYTY3YjY1ZDgyMWY3MTk3YTdkOTZkYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxM2Q4OTc4OTFkYmExYjMxNzNhYmQzM2Y5MDUzNGI2MmZlYjI2NTUxYzU4NWI4NzdjMTg3ZDdkYTRhYThjZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/agent/app.py#L91-L143",
+          "version": "repo-lines-v1:sha256:87cc4988c06ca613d01ec4870cac4f83dc501387fbe19d1434029954f5049e6b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkZjc5N2RkN2U1M2FjYzE2NmYwMTgxNzVjNWY4ZDIxZTNjZDU1MWQ3ODZkNjU4NmFlMzBjYjNjOTdjM2NmNjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ODVmOTI5OGQ1NDI4MGE1YzcwNjYzOTkyZjlmMWVmYjQxMzIxZDNiMTg5NzA2NTUyYWU2MTM5ZjY3NTNmNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwMDgwZTAwNDIxOTY0N2Y0Y2YyOTdhM2Y1YjRkOGYyMGE5M2NlOTdlMmVjYTMzZGFkMjg5MTBlYWFiNmU5MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/agent/routes.py#L51-L94",
+          "version": "repo-lines-v1:sha256:584d97f9547a21a7a0f00b4d93d5575ed3277ed709387253d3b82ba2bd4e6927:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwMzA2OWQzZjMyN2IwY2ZkMWQwODcyNzRlYzI3NTY1ODU0ZDg1MmIzMjI1NTNkMzkwMmM4OWY1M2YwMDBlZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNmY0N2YwZjA5YjEwNWNmODIwYzYzNDJiN2FjMTZlMzQ1NjBkN2JiNDNkZTYyNDAxNjU2OThjOTllNjJjMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ZTFjZDNlNjI2MDEzMDdkY2E0ZmRiMGNmMjUyMzM3NTY2YjkwM2UzZTdmMGYzNDFhMDQ1NDVmMGRmNTljZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d7397d68ab544c59246aec54ac31663",
+      "statement": "The CDK entry point creates account, data, and application stacks for the selected environment; the account stack contains account-level services, the data stack contains Aurora and role secrets, and the application stack contains the app, Cognito, Gateway, and target Lambdas.",
+      "evidence": [
+        {
+          "resource": "repo://infra/app.py#L1-L74",
+          "version": "repo-lines-v1:sha256:8338bbe3769655436dd4676704d7ed911dc0b2da48a7bc277ffa5ec6716f2f64:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllZWY5MWZlZjhhMjAzZWE1NjEzNWVkYjdlMDE2NmEyZTllMGYzNmZhMGNlYWY3NzQ3YzAzZmRmZmE0OTFmNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNTJiZmNlNDM4YjcyMzRlMTAxOGVmOWU3NGYyODg5YTgzMWE1OGM2MTgzYTBhNjI4NjllMjEzM2FiYzYzYzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://infra/app_stack.py#L1-L96",
+          "version": "repo-lines-v1:sha256:2a0d208e49cab0b0a45c89a2e223a34a48c3e671af5b82a37e1806d7fb67b590:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1YmRjMTYwZWJjZWVjMTcwZGM2ZWFmNTZmMTc5NjU2YjY1NjIzYmQxYjBlM2QwY2Y1YWY4NTdkMTZmNDA0NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-16T13:02:04.825Z"
+  }
+}

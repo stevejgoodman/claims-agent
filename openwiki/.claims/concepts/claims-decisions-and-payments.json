@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:ae23721b17ca40ed20d9ac15295bc946b12019aca05099f56dba303f9da4a6bd",
+  "claims": [
+    {
+      "id": "claim_c7f526e1fe0d4d8aa40d496d20543114",
+      "statement": "Claim placement is derived from attempts, decisions, and payments rather than stored: held payments take priority as waiting for sign-off, then unclosed attempts are in progress, decisions (including referrals) are decided, two failures leave a claim for a handler, one failure remains in progress, and no attempt is waiting.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/enums.py#L14-L31",
+          "version": "repo-lines-v1:sha256:cb7c043dfec7e52b64f398eeba68e1e13fbffcd3f36edc50e1a486d579fa8fa4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0MDYxNGNlMDA4YzQ0ZjIwOTNlYjVlODI0NGE4Nzk3MDZkZDU4MGUyOTAzY2ExMTUzNThjMmM3NThiMzc0NjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNmU5N2NjZmEzMDc5MTBiNDY5ODQ5OTIzYTdjYjM5NDlkOGRmYmYwOWRiYzg1MTg3MjU0YTRlYjIyNjNhYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyZThlNmVhNGY3MDI4ODZlYjIzMWFmMTZhYjczN2JjYmIyYjc5MDI0ZGQ2OTc1OTY5ZTJkZDZkZTEyNWJjYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlODc1N2ZjOWVjODY0YzAwNDljZWVhNjEwOGUwYWRlZTk2MTUwYjg0YzNjZjMxMzhhMTA5ZTVkMTQyYWQ2MTcifQ"
+        },
+        {
+          "resource": "repo://src/backend/places.py#L1-L52",
+          "version": "repo-lines-v1:sha256:a0e8d651c146a51dec94ab9fdaf6f75a6d9b6901341dc1e74148809fdbd9d5e5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMWEyY2EzZWM3YzRhYTM0OGE2MmE4NDQ3OWI3YzNjNzEwY2YzNzM5ZTJlMDQ3OTk1MjhjMjExZmQ0NGQ4MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0NjliNTZiZGE3Y2MwYzRjYjQwY2Y4Yjc4MWZiOWY4NTVjODg1ZDY4ODJjOTNmYzA5MmM2Njc2NjA2MDkzMmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5OGIwNjNkOWI0N2U2NTM3OTYyNTU3MmNjZTE5NzY2OWQ1NzY3ZTEyYzE4YmUwNzU2NTJiOGNkOTgxY2U4ZDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0716ff39a74943faab8b1f5734f8a394",
+      "statement": "A claim has at most one unclosed attempt; starting work resumes an existing unclosed attempt or opens the next numbered attempt, and an unclosed attempt closes only as decided or failed.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/attempts.py#L155-L224",
+          "version": "repo-lines-v1:sha256:38f6751fa2e2f733cca24f9e22f4608adde85d93a7fec77c0570c4bb4c061b9a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmZDA4YWRmNDUxNzAzZTBjYmUwMDRkZjVmNDAzNGUyY2ZkNjlmMGQ0NjVjYjM5NGNjNjRjMDkzNTkwMmYyYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzYmZhZTg4NjlhMjc4NzlkMDVkYjVjYjAzMjlkMjlkZmEyZjJlNWY0YTFjMDE1ZWEyOTAxMzc5YmQ5NDM2YWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmZWQyOWEwZTJjNzRjODgwZTlhYzFkMWMzMDhlZjVjYTMxY2Q0NDI3ZTY5NjhmZmU3YjNiNGEyMDgzYWQ2OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkNGNmNDFhZjU2YzFhMDRhNjZlZWQyMzYwNjM3ODI1NzM2NTMwY2EzOTE3NmRmZmFhMTkwZmNlZTM2MTg1ZmYifQ"
+        },
+        {
+          "resource": "repo://src/backend/database.py#L174-L209",
+          "version": "repo-lines-v1:sha256:74bd5dcb4de1be4ae755a8eccc19fc6e6d0f5f4691ee907b207c331591d99bf0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMzViMzE5YmEwY2ViZjNhOWY3ZjYzNzUzNzE0ODE4ZThhYjM5YTMxNjVmYmQ0ZGUxOWIyZWUzYWRhYTc2MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlNmM0OTgyN2EyNWM0YzM1OTA4NTFkNjc3MWEyM2M1OWE3YmU5M2RmYmJiYmVhNzU3Zjc1YTU0ZGU4NWNhZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNWUyODYzMzlhZDMxZDljOTYyMzA3YjJiZTQyZTM2ODMxYTczNzI3MTEyZjQ0NjliYzRmYTAzMGJmNmUyMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1ZGNjZTkzOTUwZTBjMjQwZTQ0NGNhN2VmYWQ2MTRkMjQxZDg3NzIwZmVkYWRkMDVjODgwMWYzMmViZjc1ZDcifQ"
+        },
+        {
+          "resource": "repo://src/backend/enums.py#L22-L31",
+          "version": "repo-lines-v1:sha256:9180c8b5490e31f040d4a14e40de6202a1243d4db8466e41e57cf022bb0bf871:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5ODhlNDBmMmQyYmEwMjFhZjc1NzQzNzI3M2Q2M2EyNjVjNDM3OGE2MTQwM2FjMzk2YzhjYWJkNmZmODhlYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNmU5N2NjZmEzMDc5MTBiNDY5ODQ5OTIzYTdjYjM5NDlkOGRmYmYwOWRiYzg1MTg3MjU0YTRlYjIyNjNhYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljODZjMDkxNzJmZjU2NDU3ZWYwNDFkYzA3ZmUzNTAyYTMyY2Y1ZGU5OTc5NWZkNjYwNzNmZjBhMTk0NTM5ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlODc1N2ZjOWVjODY0YzAwNDljZWVhNjEwOGUwYWRlZTk2MTUwYjg0YzNjZjMxMzhhMTA5ZTVkMTQyYWQ2MTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_22c59b4698f949778d252b873684be38",
+      "statement": "A decision is unique per claim and records approve, decline, or refer with payout, relied-on section, reason, decision maker, time, and claims-manual version; incomplete section-14 fields are rejected, approvals require a positive payout, and non-approvals require zero payout.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/database.py#L226-L242",
+          "version": "repo-lines-v1:sha256:56c1d7e4377a1e1ce43d4d1d997f041e1c81654ba1f05f3182a1f342d70dc223:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmZmVmNzYyNTI3NjVkOGViM2QxMThkMDdkMDk4OTU5M2RiNjU3NWExZmNlM2Y1ZTExNjhlOGVmY2E4ZDE5NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0M2ExYWVkZmE0YjM2MmE3YWU1OWU4NjJhMWFjNTYxYTFhNTQxMGYzYzE2NmEzOGIyNjJlNThmMDEzMGE5ZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmNzEwMjdkMWExN2U5NGJiNDZjYjU4YmIyMDQzY2FhNGU0YmM0NjIwMDZjOThiMDYyMTFhNDdmMzYyNzVmMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwZmI1NDIzZmQ1NzIyMWE3YWYyOGVmZDNjZTZlYTVjOTQwODNkYzFkNWNkNzQwN2Q4MDAzNTg2NWZmNjU1OGQifQ"
+        },
+        {
+          "resource": "repo://src/backend/decisions.py#L36-L86",
+          "version": "repo-lines-v1:sha256:1acf78891bf6b7bf395514d020815e4440bbdd91936b145d694205e900566063:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYWZiYzZhNzI5ODdlOGZkNTUwYTgyOGI4OWJkYWE5ZWJkNDI4M2Q5ZmE2YWU2NGU1OTg0ZDY0YjBkMzAwYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMGNiZjAyZmJjNWMyY2YzYmFjNDQzMGFmMTE0Njg2Yzc4MjA4NDYxMzZlZjk3YWY3OTg4MjRlNDkwMzdlZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4YjBlYjk0YTZkMTkzNzU1ZGJlZTI1NTg4Nzk2NDc4NmYxOWY2OTVhMTU2NmM1MzgwZjRjZjIwNmYwY2RkNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5YTJmNmNkYTE4NTFlZGNjNzljMGM4YmIxZGNlOTYwYzBlODJkMmRiYjIyOTlmNGY4MDZhNjFiZjc0OTk0ODMifQ"
+        },
+        {
+          "resource": "repo://src/backend/records.py#L1-L57",
+          "version": "repo-lines-v1:sha256:e5d5a5a217a647ef955c8e9646fc82a4baabe8573b8b2462a5ae6551e717bfaa:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2MjZiYmRkYzRlMTkxMjkwMDc0MmFlMTI1NzBjZGFkZmY0NzJlMjFlMmRjNzYzNWI1MzY4ZTBiYWZhY2RiNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhYjcyYTFmOTg0MDU4ZjM0ZjljMzhlYTZhYTc0OTU2ZGYwNTZlODc1NDA4YjdmYTI4MjI0YjMxYzA5NzcxODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_467e14f201004eea9db72331d43cca86",
+      "statement": "An approved payout must equal the latest calculation total for the same open attempt; the calculation is persisted against that attempt and includes line items, a cent-precise total, and whether sign-off is needed.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/calculations.py#L1-L54",
+          "version": "repo-lines-v1:sha256:b02659f940e67dca429b2c5335322f286961896916daf4c13d680e98e3153557:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwZTlhNmFiOGFiMzQ1MGVjM2Q1MGNkZWQ3N2QwNDkyYmE2NzQxMzJlMGM2NTA3YTAxYTAwYzMwZTcyMWFlMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhYjcyYTFmOTg0MDU4ZjM0ZjljMzhlYTZhYTc0OTU2ZGYwNTZlODc1NDA4YjdmYTI4MjI0YjMxYzA5NzcxODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/backend/decisions.py#L49-L76",
+          "version": "repo-lines-v1:sha256:fb9c86081792e8e821767c54119c84c4b2ca4ef9ec6b3bde1cfa815cb1a0e266:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmODgwNTBlNThjNzYzMjdjYTdiMmM4NDRmN2EyYmMzNTRjYzE1MmY0ODRjYzQ5Y2ZlMTIxYWI5NWE4N2MyNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1MzgxMDNlMTZjMWExM2IzNjQ2MTQyZThlZWI1ZTNkZDNjNmIxZmNiYjcwMzczNjY0MzNiMzRkOTU5NzAzMmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkM2ZjYzE4ZmNjMmY3YWY5YTNiOGI4N2IxYmFjYTU1MjhlZjVlNjA1ZmFhMDcwOTlmZDA2YWYxMzllZTVjYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiNDM0NDNhMjZjMzY3YjAxNzJhNTdmZTk1ZjQ1MTg4MDc3YTYxNmVjYjNkMDNhNGQxYzlmNjVjMmQwNTk1MTkifQ"
+        },
+        {
+          "resource": "repo://src/backend/records.py#L36-L57",
+          "version": "repo-lines-v1:sha256:ce180b19c8c464e78672e539f1e664d5128407a9da2e8656983c632ee4d724d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxOTJhMDRlZDhlY2I3NWIzNTg3NmE3NDRmMDg1NjhmZDI3OWZiMDg2N2I1ZWJlOTY2MWM3YzQ5MjJiZDhkMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhYjcyYTFmOTg0MDU4ZjM0ZjljMzhlYTZhYTc0OTU2ZGYwNTZlODc1NDA4YjdmYTI4MjI0YjMxYzA5NzcxODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiNDdiM2JiMzg2MmQ2MDg0MjI3NWRlZjhiYjI3M2U2MTZjZWE5ZjA1NzZmYTRhNGQxZThhZjZlNWQwMDZhYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c17ec04eb03940bba759bb2860de1036",
+      "statement": "Payout calculation applies per-line limits, cash and benefit caps, deductions for other reimbursements and applicable deductibles, floors negative results at zero, and rounds calculation lines and totals to US-dollar cents.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/database.py#L62-L66",
+          "version": "repo-lines-v1:sha256:8358687fcfbca33c5d9aab103be515e83529e02969368a44a895896332df3482:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTAyNzA5ZGM2M2YwNTNlMWUxOTVhOTEyOWRmN2JiOTA1NzMwZWRjYTJkMjRiNjdkZDc2ODNiZjI4NWZkOTQ4NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjY4YmE2NTgyN2ExYjk0OTVjZTQ3MWMyOTE3MzEzZjk3OGQzMjY2YWNiMTAzNDg3MDkwOGE5MDg5MzEwNjNkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGRmMzVmZmJhYWY0NTc5Y2EyMjY5MjE1ZWRlZmQ0ZjU0ZDBhNjkzODRmYmI5NzZhMTdlYjEzZTBjNjllMmMyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjVmMmZjOGE5M2JmMzJiMmViNmQ3MTM5NzQ5YWM0ODIwZDNlOTY4MmQ0MTJmMzRlZjZkMDI1ZDA5Mjc0MTJiMCJ9"
+        },
+        {
+          "resource": "repo://src/backend/payout.py#L103-L154",
+          "version": "repo-lines-v1:sha256:1aa7e8961f163058ef448cb0bd7b253062efe7b9653c3bb9da02d3f5ecc6267b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliOTc1MWZhNGUxMDEwZTFkM2ZkNmI3NDE2NGQ4YWFhZWI1YWFmODc5ZTU5OGE4YWY1ZGY3MTMxNDUxYWNjNTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZmQ0YmIzYmY1MTAzZjUzZjExNjkwMDZkMDY3ZGY1Y2NjMDg3YWIwMjZkMDk5Yzc1ZmFkYzJjNDA3OGY5MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwYjJmODJhOGIwNWJjMjY1NjQ1NTM5YmEwMDdmYTFiNDRjNjVmM2M2MmNmZDllNjYzNTY1ZmYzNzgzZDllOGUifQ"
+        },
+        {
+          "resource": "repo://src/backend/payout.py#L157-L234",
+          "version": "repo-lines-v1:sha256:2a9f86b1ab0d4a410dbbc8c4e165421c84cdba71f9d4486f310fea9ef0d81fd0:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkODBlMjQ5NGI5OGFlY2UyNjlkYjE5M2NlYjRjYTdjNzhkZTA3NTM5ZjM3MWZiNTY5MzMxY2MwMTk1MWQ3ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlY2E4ZWZlNzhmMmYxODRlMjI5N2VkOTIzNzc1ZGRmMTdkN2Y4NjAzODk4MjA4MDYzZTE4NGQwN2JlNzRhZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_710167692896446d9b8ae987f12af348",
+      "statement": "An approval creates one pending payment; paying at or below the current approval limit makes it paid, while paying over the limit makes it held for sign-off, and either settlement closes the attempt as decided.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/database.py#L244-L256",
+          "version": "repo-lines-v1:sha256:8a00f1f22024a5a6271839a6b4956069f6231c0320ccd03d0a2cbdff3dc69af3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZjMzMGNkZjczMTI2MWNkZWM1ZGZkNDI5MzU2Mjg3OWMxM2JmM2MzMWI1ZmNjNTIzNDM5MWZmYWM4ZjA1MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMjU4YjRkZmEwM2YwODRjZjQ4Njc1OGIyM2I5Y2IzM2VlNGQzYTVmZDUwODQwNDEyZmMxMzIxYmJjYzA3ZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4YWU1ZjVkZjllMTEwZDJjNjRiYmNlYWYzZTU2YThlNzcxZGI1YjkwMDMxODFlNzhlMmNhYzUxMTAyNjIzZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiY2U2ZDE4YjEwODM1MDk1YjM2ZTc0MjNjMDA0YjhjMDFjNmZlY2UxZjM0NDliODc1MzIxN2RjMDg1NjI2ZjkifQ"
+        },
+        {
+          "resource": "repo://src/backend/decisions.py#L86-L139",
+          "version": "repo-lines-v1:sha256:ecd8c4ae2dc9a9e983319444c926cd0e2e31f7e36ce1acee5aea4b2327fe46b4:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMGNiZjAyZmJjNWMyY2YzYmFjNDQzMGFmMTE0Njg2Yzc4MjA4NDYxMzZlZjk3YWY3OTg4MjRlNDkwMzdlZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiMTFhNWM1ZGE3YThhY2YxODY2Y2Q5MDA4MGJiNDQwOWMyN2I0NTc5Njg3NmM1NjRmMTk1YTJlYTA3YzlmYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0ZjcxYzk0MDkzMmRkZGI5NTY2MDE1MjMzYTg4MGJkNzlkZGU2NmMxZjgzMjlmNDliYjljYWZkOTRiYmEzM2MifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_handler_actions.py#L112-L133",
+          "version": "repo-lines-v1:sha256:30ad479a2496f1f34d7c0b2c2cfd0b3e8aa07187bf301dc363dcce9e21150ad9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzMTAwNjljYzFlMGY1OTc4NGMxMzQ5ZDk4MTMwMTg5YmE0MThmMzgwODIwNzY4MTZlZjIxMjI2YjA3MWNhNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NDkwMzY1NGVlOTYxY2E3NTAxM2I5ZDFlM2EyNjZkNDA4NTRhZmM1ODM0YTFiNTJiNDRkMmZhMmFmYzlmZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5YWQ3ODU0MGE5NmYxZGIyMzM1NjM0Yzk2ZDE0ZDI3ODcyZjJiNGI1ZWYyZThlNDc3ZGY1ZDNiYTgwZjRmZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmY2U4NzczMDM2NTZkYTZjYjg0OTY5Yzk3ZjFmYmYyMGFjZjYwOWQ2NTYyMTYzZmRhNmMxMTMzZjYyYWZlZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_74b502997a144aa5bb281289ed698526",
+      "statement": "Only an authorized signed-in handler can sign off a held payment; sign-off changes it to paid and records the handler and timestamps, while pending or already paid payments cannot be signed off and evaluation copies cannot be signed off.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/decisions.py#L141-L160",
+          "version": "repo-lines-v1:sha256:42048ee51dccb6bdf8d1331d1948d8818bd18f814a1e4e8553b2030c8e1d5363:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YTcxNTI1NzJlZTg0ZjEwOTA2Yzc0YjlmMmE5MjQzNGRkYWIwZTNjNDI4MTNiMDRlNTk3ZWZjZWM5NTFiMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZTlhYmNhODM1MWY5MDcyZDU3NGY3NDEyNWU4MmQ5NDBiMjY5MTgxZjVhNTNjZTIxNGMxN2I0YTFmYTQxZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyOGM4ZjUwYjEwYTQ2NTZkODgwMWE4ZjI2OGM0M2VlYmY2NGQzMjgxZmVmZDBmYzc5MDFlOTIwY2VjNTk2YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_handler_actions.py#L155-L198",
+          "version": "repo-lines-v1:sha256:c6a297a646b0d4190a1d9412226908a81659ab73fdb6c7c74298659a8d677405:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmNjk0ZDFjNzkxNTlmYjYzZWEwMDhhZDhlNjI2OTM3NTBhZTAzMWNhMzllMjNmZTdlY2QwNzI3M2YxN2I3MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkM2U0NDdhYjM4NTJiMmFkMDMxMGMwNzFmZjQzODVmY2Q2MzQ0ZDVhODlhMzRkZmQzMzkxZDNlNzRjMmEzOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1YjY0MWM5MGNiZmIzYjdkYzI0ODUwYjQ0YzAyYjAxOTdkZGEwYjQ2ZjQ5NDA1NjI3ZTQ3NWE4NzA2NWU0NTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_handler_actions.py#L40-L106",
+          "version": "repo-lines-v1:sha256:51a8f1ebeda2c8a4a14f109e187f096574c9b23858140740615fac071760ffa3:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjYjZhZTFhMWJjNDAwZjMwOWU2MDZjZGNjNWE0Yjk0NGI1M2Y0ZGE2ZjIyMTBhNTlkN2M2MzZiYzJhZWFkNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzODk1MTg4OTI3NjFiOGRiY2EwMjRkOWI3ZDQ3YTY4NTg3Y2QzY2FkZGQ2MjBjNmQyYzM5ZGFmY2UwOGI2ODYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ed03f28635134ec9b52de9964acef363",
+      "statement": "Decision and payment operations are idempotent against retries and races: decision insertion handles the unique-claim conflict, payment settlement updates only pending rows, sign-off updates only held rows, and each claim has at most one payment.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/database.py#L244-L256",
+          "version": "repo-lines-v1:sha256:8a00f1f22024a5a6271839a6b4956069f6231c0320ccd03d0a2cbdff3dc69af3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZjMzMGNkZjczMTI2MWNkZWM1ZGZkNDI5MzU2Mjg3OWMxM2JmM2MzMWI1ZmNjNTIzNDM5MWZmYWM4ZjA1MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMjU4YjRkZmEwM2YwODRjZjQ4Njc1OGIyM2I5Y2IzM2VlNGQzYTVmZDUwODQwNDEyZmMxMzIxYmJjYzA3ZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4YWU1ZjVkZjllMTEwZDJjNjRiYmNlYWYzZTU2YThlNzcxZGI1YjkwMDMxODFlNzhlMmNhYzUxMTAyNjIzZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiY2U2ZDE4YjEwODM1MDk1YjM2ZTc0MjNjMDA0YjhjMDFjNmZlY2UxZjM0NDliODc1MzIxN2RjMDg1NjI2ZjkifQ"
+        },
+        {
+          "resource": "repo://src/backend/decisions.py#L103-L139",
+          "version": "repo-lines-v1:sha256:a01a2bb9b6bf3fa3ff1da29256d611bc53572a2b5f7fb0d3be86e91e347c6516:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMjE4YTZjMzM1MzkzMzRlZTY1YmRlMzU4NDQzNTAzOGNkMTNkYTYxOTEzYjI1NmQyZjk2ZTY0NmMxYjRiZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYjQxOGY2M2NmNjZlZTVmNGZlMzE5MmE2Y2I5Y2M3NjkxYWZlZGU2ZGJhNGQyYzUxN2M5ZWEwYjczNjFiZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0ZjcxYzk0MDkzMmRkZGI5NTY2MDE1MjMzYTg4MGJkNzlkZGU2NmMxZjgzMjlmNDliYjljYWZkOTRiYmEzM2MifQ"
+        },
+        {
+          "resource": "repo://src/backend/decisions.py#L28-L43",
+          "version": "repo-lines-v1:sha256:2f7f6ea76a9564fb303a5dea07aed0c444325ac96b3d196e615d7ca387a65961:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZDg4YjJkNjk3NjI2YTliYzcxNTNjN2VhYjhkYWQ0Mjk4Y2EzYTk0MzRiY2ZjOTg4MWQyNWU1M2MxZDI2OTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4MmQ0MmMzZGJhZjNhYTRiZjU1ZjJiYzk0OTc5ZDhlYjI2NjIzNTcxMzZmOTkxOWMzMzA1MjNkMmNjMjAyNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiNmEwMjQyYmE5NDZiZTQ3ZjQxNDU1OGM4NmY0M2NiYmYzZTI0OTBjMzI0NDk2NmU2OWNlMTIxNTBjYzUzMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2YmRlOTgwMjg4NjhhMjMzNTRjNzUzYjJiYzAyYWM0ZDM0ZjYxMTYwNzc2Y2ZhMWZlNzJkZjQ0NTYyNTk4YTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b36df8a21475491cb8dde7291879a565",
+      "statement": "Steps are ordered per attempt and deduplicated by step ID, so a resumed attempt does not repeat a recorded step; steps can be recorded on an unclosed or decided attempt, and a stopped run cannot continue its unclosed attempt.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/attempts.py#L63-L82",
+          "version": "repo-lines-v1:sha256:8a5ea64a1af84409fc27e9513d476a76088b54cd4b2313b05597b148ba3e57ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiZWRhNjgxM2I1YWViNDkzOGUwMjY5MzY0OTEwMzAyNzY1Y2EyMmNjM2U4ZGQyNGRmMGRhZWYyMGVkZjE0MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4OTVlYTIwZjJkMTg5ZjM1NjI4ZTZmZTEyOGZhOTYwMmQ4NjA2ZjUzYTRkOTdhMjliZDc5OWJkNTdlNzI5ZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2ZDcwMTI2MGM0Y2UxODVhYjQwMDMzMjUwNzRiYTM1YTFkZTQwZjhlNTA5NDEwNmIxZmRhMzk3MDYzNjkwY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiNjAyY2Y4NzZlMjAwNTk2MjFlNTQwNjc3YmFmODk3ZDczNTY1N2Q1ZjZiYTFiOWRlOGQxOGUwZGY4MGEwOTMifQ"
+        },
+        {
+          "resource": "repo://src/backend/database.py#L267-L282",
+          "version": "repo-lines-v1:sha256:2de85ec06f7365deb131affaad6d7ea706c6a29b819738985b6713eec8ddf9d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3NTgyMDgwMmVjMzc0N2EzM2JmM2FmY2ExN2Q5MzE4MTdhNDc4MzJlMWZkNGIyZGY3NDE4YmE0Y2Y0ZTllNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NGJiMzZkNmQwODAyZDFlNmEwZWY5OGY5NTE3ZTllZDJlMGUwZjM1MDA2MzM1OWRmOWJiMzI3Mzk1ZDk2MmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2MzYxNjVmYjIzZDE3M2JkYTVjNzFiMjUyODk1NjJlODIzMTgwYjAxNTNlYTNlYWEzYTc3MTczOGM4MTUzOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmODIxNjUwNzM4MWViMDQ3YzYyY2IyOGYzNjY4NzdlMTY0YTFiMjVhNDBjMmJkMTI5YWE4ZDdmNmVjM2M3MDkifQ"
+        },
+        {
+          "resource": "repo://src/backend/steps.py#L1-L68",
+          "version": "repo-lines-v1:sha256:78792b54a2cffc51dffc5e495cc891b7e85f4c340c5b9a0d0f958d7958c39e91:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwZjIxYjc1YTdjOTAzNjVhNDMwNTBmMWUyNGNiMWRiOGNlOWI5ZGYxZjgwMDA3YjFkN2IwMjIyZmFmM2NkNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ZjZhMzBkMWU3YmFjNGVhOGFmNDVjNTUxMDBhMjc1ZGY0YmJlNDNjNzZjNGE4OWUwN2JiODQ4NmQxODA3Y2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1932f513f4884b32a57f310d6249ca49",
+      "statement": "Dispatches work set A queue claims in waiting or in-progress places, while evaluation copies are excluded from the queue and cannot be signed off; interrupted work and retry behavior preserve the attempt rather than creating duplicate decisions or payments.",
+      "evidence": [
+        {
+          "resource": "repo://docs/INTENT.md#L49-L71",
+          "version": "repo-lines-v1:sha256:1600c61cc93f4c18e2312cd70183833b7547d4ce5ef59a316c3e997885685fdf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiYjE3NGIwOWFjNTM1Mjg4ZDY3ZTkxMThlNDQ2Y2ZkNzc1MmQ1ZjY0OGM0NzdkMTk3MmYzYjNmNWZmMDUzNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlNDE1NjU0YjFiZGQzM2QxYjE4ZGQzZjg0OGFkZjU0MDk3M2M4ZjhmNzI5MWJjMmYwYzhmYWRhZDMxNjRlNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5ZWIzMTA0NDRhMjlmZmNhNzY3ZDFiZDk5NWNiZTgzYTJjNjRlMTI1Y2FlMDU1ZGVmMjRjODc4ZmE0ODU3NjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzMTA2ZTBkNDI2M2NiYjdiZTEzNmM4ZmQxMjU1NGIzYmI0MTY1ZDYzNTYyN2I1ODM0ZjI0MzYyYmE5OTQzNDgifQ"
+        },
+        {
+          "resource": "repo://src/backend/places.py#L49-L73",
+          "version": "repo-lines-v1:sha256:e98b3c17d886bb37cebfe2809f4ac8dd4c3d224e66cd710cc2f04ceaeb35af93:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZWNlMGQ3Mzc4MDBhYmViNWMzYzhkOWJiNTliYjQyNTNjNDViMTAyMWMyYzQzZjM5NGY0MGM5MjNkYzkxMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NTVkMTBmMjk5YjE1NzcwYWQzOWVhOTNhZDM5MTZhMjU4MjY2ZTk1Y2I2YzU5MTYzNGQ3ZTQ1YWQyNWFiMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5NjY5ZGI0YTlhZGQzMTliMWEzYjMzNzcyYjkzNTA3NjZiZjViYzhjNDViMDhlNzAxOWFmZGEzYjFmYmNhMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_outcomes.py#L24-L78",
+          "version": "repo-lines-v1:sha256:5a766008128a4bdf28e51b2d004a5a3c1e0a266a80cf46b75cec3d7b70f58eef:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwZWQxMjhmNmQ1NTU3ZGRjNjYwMjRkNmVjYTdiNGM2ZDU2YmNhODI5NTcwNDkwZDhhNDM0ZDM0NjdlYzgyOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NTgzMDUxNDI1NjFhM2Q1OGE0NTYzYjNkNjBiZjA4ZTFkYWMzZGRlNTU3YTZkMDJiZDgxMjU5MGMxYTIzYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1NjQ4ZTlmOTY0N2VhZjBhZGMxMGY2MzBlMWJiYTgxODY4NzNiZmM5MjExYWM0MjdkOWI0MjUwMzE3OGZmMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyYWE1NTkxN2FjNzQyMDFlNDhiMjg3ODAyYTU1ZDg0OGQ1NzBmM2EwZjdiNThhNmIwYTViYTY4M2Q5MGU3NjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c489c5cf827845efb7124ff904998b35",
+      "statement": "When configured, the Gateway refuses agent payment calls over the approval limit, but an over-limit approval is held for handler sign-off rather than treated as a refusal; without the Gateway the agent calls the app directly.",
+      "evidence": [
+        {
+          "resource": "repo://GLOSSARY.md#L11-L17",
+          "version": "repo-lines-v1:sha256:38f60761d61b7d11ff5aff8fc45422a3288ebb6944cb748cb7a30f15d17a8304:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGUyNzI0YTgzMzRlNzc0ZmJjYWMwMzVhYTI3YjQ5NDA4MDBjYzJiMTFlYzQ4N2U4NTcwMGIzNTM3MTg2ZDA5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjIxMTVjZGVjNDgxYmQxMzAxNzY4NWMwNTg3MzNlNmUxMDk1NzAzZjFkMTNlNzAzZTgwZWQ0MDAzMDUyY2U4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGRmOWZiOTBjZjIzNjk2YjZlMDgzZTQ1NWUwMjUyYjQzZTYwODkwZTg2MDE0YzNhNTdiYmFkNjE5YWYwMzI4MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWY5NTMxMjk2YmE1NDZkMjU3MGY3NzQzOTcxZGMwYjQ1NjA0YzI1YjJkNmI1ZDJiZGUxNmFhMGQ2Mzk2ODQ3ZSJ9"
+        },
+        {
+          "resource": "repo://docs/INTENT.md#L39-L44",
+          "version": "repo-lines-v1:sha256:7ef08597dc791013063a0badfcf201da64bf1ff199bf02bced1f59cb0e648fbd:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjM3MjBkM2Y3MTAxOTg2YjI2NTEyM2RmMWQyNmQwODlhYTEwYjhkMzk5MTQzNTI2Y2U1Zjc1ZmMzOThiZWFjOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTQ5Y2UzMjE1OGIxNDNjZDI1ZjM5YTMwNmNiYzFkYzZhOWI4ZDQwZGQ0ZjIxY2FjZjQ1MGEwZTA1M2I2OTk3ZCJ9"
+        },
+        {
+          "resource": "repo://docs/INTENT.md#L78-L86",
+          "version": "repo-lines-v1:sha256:1f7145da00373efdeec23d6114151e2df0f7038006cee0af7f56b36b5663f045:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmYxNDFjZmQxODEwZjNlOGUzNjFmYjFmYWIxODRjYmU3NmEwMmNkMDU1MmE2MjNjMTM2YTAxNmU1NjUwNjEwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjJmMzk4N2EwMzUyMjdjM2ExYTQwYjMwZWJmNTI1NGQ2M2U3ZDkzZDg5YTZjYTNiMjgxZmNiMDNjNjkzNDViMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTFjM2M1N2Q2N2JmM2RjNWE2NWRkYTI1YjI5NDgwZjNjNjNhYmMxYjMxZjQzZWRjMTkxMmRjMDc0ZGU0MjY3ZCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-16T13:02:04.825Z"
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:bc2a0b06628550d57dd75d3e39ce5f36e07c2dfd6be332b5989aeef67ff184d2",
+  "claims": [
+    {
+      "id": "claim_ac1d9d46bcd24519ae05b937c37cd187",
+      "statement": "The platform permits only one requested or running run at a time: run creation stops active runs older than 60 seconds, rejects another active run or an offline worker, and the database unique index also protects the invariant against concurrent starts.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/runs.py#L1-L75",
+          "version": "repo-lines-v1:sha256:e2b9e141b86f25497d2f7708c5405c72bfee3dc8e5da4b38ad113ce602c0dab2:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxODQwOGMwNTA3NTczNTY0ODYyNzFmYWYxOTZhOWYyZTU5OTI4YjZhYjA2NzE4MjU0ZDYyYTEzMjM3MjQ4MWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjZDgyNmNlM2YyNmJlYTVhZTRjZmY3ZjQxNGY2ZGQyMWQzYTA3NWQ2NWU3MmM0OGFlNDdiNDMzNTRiN2ExOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxZGU3YjcyZmE4N2ZhNTlhNjAyOGE2ZjI1YjNjMjQzZTUzZDAyNzg2MmIwMzExYTQzNzgxYjYyZDI4NDc0YTMifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_runs.py#L208-L263",
+          "version": "repo-lines-v1:sha256:8af879582ad59db8a5a7f7a45f10dc255eac58dd474afe07fd7f6e6789fa626a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2NDNmMWZkMmJiOGRmMGRiZjkxYzUxNmYxNzc0Mjk1ZDkxNjM5ZGUxZDA3YjM3OTJiZWZlNWMzZDkwZmUzYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwMDRkZjkyNDg0YmRiNDFkOGM0Zjk4NDhkOTcwNWYwNWRjODU0N2E4YjM3Mzk0NTIzOWI0Yjg5MTczNDAxNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1MDg4MGQ1YTdlOWYwMWVkZWRiMjJhMWY2OGQ5YjE3OTkyNTJmOTA2YmU5ZTllMjU3M2FjOWZmYWE0OTExMjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f81f966570b54268af5720c62d979a3b",
+      "statement": "Dispatch requests capture dispatchable queue claims oldest-first, while evaluation requests select labeled-set claims oldest-first and record the selected IDs in run order.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/runs.py#L87-L137",
+          "version": "repo-lines-v1:sha256:162efdb617025ce147dee7093005e3fa79b07afb377a02d43c5770d7b4b70f6e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYTVjNjZlMTdiMTQ1Mzk3ODM0YjhjODU0ZGM0MTkzZTIxMjUxODBhODk5NmExNGMzMTg4MzMyNmIyZWZiY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiOWVkMjJjNTQ5YTM1NmE1Zjc1MjI4MGQxN2ZhZGYzNTExMGU0MGVjYzdiNzI3Zjk4MTEyYTYwN2U2MzA3NzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlYTNhNTQwODg2ZDQwODc1MjQxM2VkNGJkZTgzYWQwNTYzMTU3ODc3NzM3Mzk3MWNmODBhZmFmMTc2ZWE2NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkYTRkZmRlNDVlZjcyYTE5NjYwMDM3MDMwZDBjNDA3NjFjNTQyZWNhMTQ5MTQ2YWIyOTg5MWZiYWI4ZDMxODYifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_runs.py#L55-L108",
+          "version": "repo-lines-v1:sha256:706c3560fa7205fee14bf6a3e8b47412d5c9fb4fc5d0d652f4faa47fbf04b501:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmNGRjMzgyMTBiZGJiZmJiNGQwY2E3MWE5N2ZmMjU1MzMzNzQ0Nzg2ZDhhZDQ4Njg5ODE1ODM1MGE5ZmVlOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjYjAwYzY4NTRjNzg1Y2E4NDM0MjIxNDAyNzQ4NDllMDQyZTY4MjIyNTE2M2Q0ZWZjYTA0MjE5OTFhNmUxMzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_db5122bf4f214a63b56a60695bf07ef7",
+      "statement": "An evaluation creates per-run claim copies named with the original claim ID and evaluation run ID, preserves the source link and claim data, and keeps copies out of the live dispatch queue.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/runs.py#L111-L137",
+          "version": "repo-lines-v1:sha256:55fbb30a799dc0eb55a76e2d63cbf10c3c2a607793fa8c1e575f6f6dcb82dae5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjOGMwMDUxMDI4NTBlYTgxZDlmMzVmNzJhNmY0YWYzMDIxNGMwYjhhYWI1YmFmYzk2NzkxZTc4MzI0M2NlMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiOWVkMjJjNTQ5YTM1NmE1Zjc1MjI4MGQxN2ZhZGYzNTExMGU0MGVjYzdiNzI3Zjk4MTEyYTYwN2U2MzA3NzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyMTZjMTA2YzZmYjI0ODNhYTdhOTMxMTZhMjZiNmE0NDViMzA0Nzc5ZDY0ODJkNjEyOTgyNTE0NWNkYTg3MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkYTRkZmRlNDVlZjcyYTE5NjYwMDM3MDMwZDBjNDA3NjFjNTQyZWNhMTQ5MTQ2YWIyOTg5MWZiYWI4ZDMxODYifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_runs.py#L143-L179",
+          "version": "repo-lines-v1:sha256:3e4fabaa31dc2856a2f3f2bcbd4beb90c9033e3f53c6ad59b79ed47d84f796c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzMzBlNzdmMjZlYmQwMzI2ODhiZjBjOGMwY2MzY2Y0NDA5YmY1NDI2ZGQwNDVlYThjMmRmNDZkNzNjMDEzMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYTkwMDU4YzFkNWU0YzZmMzY0NjMzNTViN2Q4MmYzZTZkNTM3YjY4ZDc0YTUwODc1MTI1Nzg1NzViYzljOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkNjAyYmEzZDUzOTAwNDhhODA4MzZmNDRjOTI5NjdlZWE4MDg5ZGIyMjU1NGM0YzU5OWY5NmU3MmFhYWE2NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmY2UwN2VmN2M5YmQ3YTQyMjU4N2I2M2I2NjE3ZWFlMzIzYWU1NjRlOWUxNGI4OTRmNzkyN2FiODA4MTVlNGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6cb5fb61991a417eb1ade9e71bfd9362",
+      "statement": "The API constrains the requested claim-agent count to 1 through 25 for both dispatches and evaluations.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/api_models.py#L48-L68",
+          "version": "repo-lines-v1:sha256:a003a03ab03d1b13b322d5df38d1497c602a816bbd6ccd12347ab7c0b4da4926:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViZmE0ZTZiOGNmOTVjN2NkYzY0ZDI1M2NmMzIxMzMyYzBmNWRjMWFjODhmNzQxNWU2NzI2M2RhMWJkMWQ4Y2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3OTNiZjcyMGIzNGY0MmRlOGExNGExYWRhYjAxNzEyNTNhYzM1YWFkYTIyMDcxNmVmNTdiNzFlMjZlZDcxNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyMzJmYjE3NTUwZWNhMzRjYjI4N2U0OWFlODRhYjY5NjI5NWQ4MGU2NDdlZmQ4ZDI5ZjM0MjNhZTM0YTVhZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwMjRjM2Q0YTAxNzYzNjg0M2YxM2M2ZDI2ZDU1NzBhOWQ3OTdmNmI4MTNmODhkYmRjY2ExNDBlYTk4YjFmNjAifQ"
+        },
+        {
+          "resource": "repo://src/backend/enums.py#L1-L8",
+          "version": "repo-lines-v1:sha256:7e66f0beee73a73139d3fa6fd713a2218033706e970c2080b64b917fb55ac465:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDcyODcwOTRkN2M5ZWRiNGE5MmEzMTk3YmJlY2M2Y2JiZmNjNzAzOWQxMGM3ZTU0MDZhMWVjZWY5ODFlODM5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTljNGIxMzk5MmFkNjE5ZjEzZjFmNzBlMGMxYTZkNjhmOWNjODQ0ZDdjMTZhMTgzNjJjMGY1N2UyMmJjNjAxNyJ9"
+        },
+        {
+          "resource": "repo://tests/backend/test_runs.py#L113-L121",
+          "version": "repo-lines-v1:sha256:f178124e16acc08128b6bd975f31b226c4a23c9291fbfc018e868d2575608008:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWZhZjZlYzQ2M2MwMDEzOTgwOWJlODU4ZjBiNDJkYTVjMzVkY2ViZjc2Y2M2NWIwNWY4Yjc4ZDIwZThiODQzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWQ0ZDFhN2FlNTYwZGU3MDc3M2M1MmNlMTFiMzZkNzMwZTk5YTRjZDg0MmJiMmQxY2ZkYzc4NjhiNTZmNDhjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGFjOTkwNjc3NTIyMmZjNDhhNjU5ZjQwY2ZmMzMxMDllYjJjNTBiM2I1ZmY0NzIyYWI5M2ZiNTk4OGU5NTU1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDAxYzFkNjY0OTRlNDFlNmE2NDlhYjk3MTYyODU0YWFjY2RjMzU5ZDNhNzg5OGMxODhmNDg2YWQyYWMwOTgwNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f0d70ea50d94eaa887f5d7cc5162ca7",
+      "statement": "A worker poll records its route and heartbeat, takes the oldest requested run by changing it to running, and the worker heartbeat thread continues polling during claim work without taking another run.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/worker.py#L43-L75",
+          "version": "repo-lines-v1:sha256:b4a775d7a336242564fb29db2cb8365ccc4c9765654db0a42c872ec6b604426f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYWU3MGZhZjI0MmRhMzNjZGQyM2ExNTI3MzVkZGMzMjFlYTQzMDJiODY4NTE1N2FhY2YwNDVjNmM1NTA2MmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3MjdkOTEzNDdkMzc4OTZhZDkxNzY4YWUxMzJlNzVmN2VlMWI5YzI3ODQ1NjY3ZDhhNzUxZTQ3NWY4MjQzYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkOWY5OWViNDVlYjI4NjhjY2RkYWQzNDAzYjlmZTU0NDk5ZmY1Y2M4MWE3NmFmZGJiNGFmMDQxOTA1YWE3NTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxMWEyNTUwOTU1NTRjMmYzMWQxZWI4NzE1YmM3NmM3Njg4NWFkMGIxODMyMGQ5NGFiMDJlMzlmOGY0MmE1MWIifQ"
+        },
+        {
+          "resource": "repo://src/backend/runs.py#L174-L209",
+          "version": "repo-lines-v1:sha256:7542fe9cdc8189c8dcb70dcf9e4222499518082170089b70b9e953f92389c6a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3OTBhZGY0Y2I5YTQzNmJhY2I3MjgwNDQwN2VkMGM0MDQ1OTMxNjc0ZTE1ZWFmNWJhYTc3ZTM1YzRhMDg1NGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMGNiMzMzZmEzYTQwNmRhMDU2NDYzNzY2ZGZlOGViNTQwZTBhNmRmMTBmMTVmNzY3ZTgyY2QzMTgwY2Y0OGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiZDQ0YjNhM2JhMWQ5N2I1NDBlYTI2OWNjNjRjNjc0ZGI5ODYwOTY3Y2EwZWNkNmRlOWUzODg2ODExYmUxYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlZmZiZDg5MjA2MGNhMzg2Yzg1ZjMzZTljM2QyYzY1YmNlOWU4NmZkMGFhZWIxOGFjZWY5MWFmZDQ1Yjg2NzYifQ"
+        },
+        {
+          "resource": "repo://tests/agent/test_worker.py#L135-L146",
+          "version": "repo-lines-v1:sha256:1bb9c396ec3a6ca6a265c4da1f43933d733737e9e9f9bc6b3dab1698fa215d41:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZGNmZTBmZmIzNWJmN2M1NzJiYzlmZjgwMWE2OTliYjIxMzExZjEzZjJjZWZkNDE1YzlhM2I2MGUyOTIzMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5YjBmYzViMTMwNTM4MGUxYzA5N2RjOGZlNmU0NTdjNDcyZjUzZmFhYWIxZTllZDQ1MjBlYzY1NmQ1ZjVmODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1OTQzY2QxZWFmYzMyZWYxMWJjNzMyNGFhMjY5NDE5MTQ4NzE3NTQxN2MyZjI3YzQ4MzljM2Y4N2NiMjI1NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YjA2MGUyYjQwYTAzMThmODVlZWM3NWY5ZjAwYjZjMjkwM2QyYzgwZDliOGMwNmFjYmQyZDVmZWRkMmZhMTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e0a958fd60d476f89fccc5c506654be",
+      "statement": "Worker liveness is considered online only when its last poll is within 30 seconds; active runs with heartbeats older than 60 seconds are stopped, and worker startup or shutdown stops running runs so saved work can be resumed later.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/worker.py#L77-L104",
+          "version": "repo-lines-v1:sha256:6e7d2389756ab40dccf77239479c2cdecccd685cd2dedbbdef7aa57797d250cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYzY3OWQ5NzNlMDczY2NiYzc3YzlmODNiZTRjZjIxOGQ2Y2NiYjMxNTUyNzQ0ZGE1NDQwMjIyOTA0ZmNlN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NjljYjA5MjgwZWUwNzgxOTQ1ZTQ4ZDQwNDFiZDJkZmFhZTY5MWFkMmVhYmY1ZDNjYmEwODQ2YzcyMTZjYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5OTZiNGI2YWZiODhjZDRlZmY5NTlmYzk3YTMzNzc4NDNhMmVhODhlMzEzYjA2Y2VkNGUxNTM3ZjdkMmQ2MWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzNDZjNjBhZTNlZTQ4MGI2MzQ5Yjc3ZjNkNjlhMDhmY2I1Nzg0OTdmZWMzNzFkMTNhNDg4NWI5OTcxNzk5MmMifQ"
+        },
+        {
+          "resource": "repo://src/backend/runs.py#L31-L45",
+          "version": "repo-lines-v1:sha256:46551d46a66fff5b174d78dd4162f5449c0ed02c8cd28cae75ba7f4f45946b3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMjUwNWI0ZDM3MjM5YWJhOWRiOGVjNzc2MThjMTQ0NzU2YmFkYTk5ZmQ3ODI2OThmNjNmMGUwOTA3YWNlMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3NTRkYWMyMTAwZTA0M2I5NTM4YTkzMTM2YTU2MmM5YzcyODRmOTRlN2EzMzllNWM2NGM4ODhjMzIyZjg3OWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MTU1MGYyNzNiNjQ5MWU1ZTJiMWZlYzk4MWE0OTc3Njc2MDNkOTcyMDM3NzNkMDFjNTMwMmExODk4MmEwYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5MmZkYzk1YjcxM2EwNjU4NzI2NThkY2JlNGIyZDE3ODdjYzg5OWQ3NmY5MWI0YjJiYjQzZDQyNWFkNGY4YjUifQ"
+        },
+        {
+          "resource": "repo://src/backend/worker.py#L1-L27",
+          "version": "repo-lines-v1:sha256:555381945cf4c139c3e1f0e444e5d2f4054c065f3edab0799dc5741aeb69c141:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NTU2YmE5YTg3ZDU2MGM1M2ZjMGNhNTg2NjgwMmNiN2ExYWQ2NzcxNDQ3MzcyZTQ1MTU1MDdjOGY2OWQ2MTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhYzJmZDQxZjYxMDBmODRlN2YyOTdiN2MxMTVlNTUwM2RkMzRhYTlmMDdmYTQ3Y2IzYzU2Njg4ZWMxOTQyNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/agent/test_worker.py#L168-L195",
+          "version": "repo-lines-v1:sha256:8350c5fcfe0364cd04a3c94f030d845841a52cf79e205ddd55f7193c5c282d53:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YWJkMGJlM2Q0NjU2NWE1ZGZkMTgwNmVlNTI0YWRjMjg5ZDFlY2NhNjlmYzMyNGJkMmQ0NDVhMzJkZjU1OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5NjYwNzZhMzY4ODdjMzIyOTFhZGM3ODIxMDk2ZTY0ZjVlMWVjMThlMWE1YmQ1MDQxNWMwNzUxMTMxZmQwZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1MGRmOTIyMjcwYjUzZTIxYTk4NDU3OTUyMjAyOWUxNTlkYzI2YjZkNDNmZTAzNDllNjQxNTI2ZTUzZDM1NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZjg5N2ExODU2NWU1MjFjNjA2MDM1OGJhNGY4ZmI5ZjE0NzkxYTlhNGFiOWZlYWU0Mzk4NmEyYTE3MWM1NjUifQ"
+        },
+        {
+          "resource": "repo://tests/backend/test_runs.py#L261-L300",
+          "version": "repo-lines-v1:sha256:4f7bd23bc0ed8f62d3fbd821743eeabc99a401a418aa4266503b0d781a6cade3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMjE2MGE1YzYxMzM4OTAwZjViNjJkYzllNzlkMjI5MGQ4MzliZGYxYTdhMWU2M2U3NTMwMTA4NmMyZGUwMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5NjkwMTY0OWUzYTc2M2RjMTNmZDBkNGE3YTgxOTQ1MzhiOGRiOTg5YzQyMjk4OTFjODE5NTk5YTQ4ZTY3ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1ODUyYmRmNTI4YzQ0YjJjMTM1M2VhMzI2NmM3ZDQ5Y2Y5YmM1ZGE5NWRlYTQzZWJjODYxZDBlZmUwNjY5ZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmZjJlM2QxNmY1MDg0ZmNiNDQ1YmM0Y2FlNGIwOGE1NDZhN2IwNjNkYzcxMTA0YmQ2ZDJlMGI0ODk3MTNkM2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1429a7bcd8d04aa3b5ad578f2df089d5",
+      "statement": "The dispatcher lists the run's stored claim IDs, fans out one LangGraph Send per claim, sets max_concurrency to the run's claim-agent count, and finishes only after all claim branches return.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/dispatcher.py#L48-L139",
+          "version": "repo-lines-v1:sha256:e736b13c5da1af7f97b49524a384a4e03285af4c2d3429c6e2a5bc7877de7ec4:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5M2IyN2E0NTRmN2NlOGZjNTc2NzQ2ZDg2MGYxOTdhMTkzMDQ3MjE5MmY2ZjI3OTI5N2FkOTNhNDY0OGJmMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MmNlNWFlNjk1MTc0OTk1MmRmYWFkYTM4MzliMzA5NmRmNGE5NTViYTRjNjI5MWFjYzdiN2Q5MTUyMjMzNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0N2RmYjM2YTYyNWJhNWFkYzhlYWQ2NDY5NzNkYTgxMTE0NDg0ZDdlNWU2MmE3NTAwOTQ1MTgwMzg3NTZkM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/agent/test_worker.py#L269-L285",
+          "version": "repo-lines-v1:sha256:2031b3a439b5e2a743b472a87045dc5a07fca1c10b86af7abd758b62e581b632:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhYjI1NDhmZTk0MWZiODk1YWQxOTlkYWU3MjNkYjIzZjEwZDZlYjk5ZGIxMTUzZDY2NjBjOGFkZDAzNmEzYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlZDRhODg1MDJhZmQwODUxOWI0ZjNlNzljMzEzYjhjNTEyOTNlODA2MGU4YjNkYmYyMGRjODEyMjBjMTcxZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzYmI4NjlhY2FlMDdmOWU1MWIwZjZmMWUyZDVlY2ZjYjBjYTkzNTEyZjdkZWJlN2E3ODk3ZWIwNDI2Njk5MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2ZGZkNTQwNDk1NDhhNmJkYWY0ZmYzNDYzZDI1NWMxZTE1ODE0NDQ3ZDcwNzc3NWY4OWVjZDdhOGUxYWRiOWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e6da48c071c3448db462adbfd76370e9",
+      "statement": "Claim work retries a normal failure once from the beginning, converts a second failure into a non-blocking report, and uses a retry policy for transient errors so exhausted dispatch work is left for the next dispatch while exhausted evaluation work is left in progress.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/dispatcher.py#L23-L120",
+          "version": "repo-lines-v1:sha256:1d2aaf3db3975c52933a6c8dc33506f8249b6ef176492190e4ed42fcca414169:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjYjU0Yzc3NTUyNjU2ZTE5MzVkNTBmNWZiN2Y0NDA5NWFhMGIwZTAyM2JjN2U0MzQ5ZjAwNmM4Mzg5NmEzNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0YmMwZmY2NjRkNDQ2ZjY4YTg1MTU5NzkxZTgwYmI4NmMyYzJhOWZlOGFkZDJiMjdjMGJjY2IzNmQ5MjcxMjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViNTNkNGY2YzU2ZWFhNDk1YTk5MjcxYWNmOTE3ZDZjODA3NDA5ZjgyYmYyNDJmZGIzMTYxZTlhMmM3ZTgyYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MTRjZDgzNTdkOGQ5YTY3OThiMDYxMzMyMTE5ZGMxMDcwMDI2NGExYmJkMGU4M2YwZmZiYzM2NWRlNjliMDQifQ"
+        },
+        {
+          "resource": "repo://tests/agent/test_worker.py#L296-L300",
+          "version": "repo-lines-v1:sha256:1441c7eef0955256bb22010a29e4b32a922a9ba9ada568ff4c8634a6d55743ec:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWEzZTM5YWY5ZDBkNWQ1ZThhYTI2YmMwOWJmOWIyOGI1NTY1MzFmZDZiNmNlZmE4MWQ0ZDcyOTRiNjZhMWE3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2MzNGNjZDM3YTk1YjVjY2Q5MzcwNzM2NDc0Nzg3N2ZhZjk1OTBhNzRhOTE1ZThjNjNlMjQzYWIwYzhkOWFjMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTkxNTkyYjBiNzA2NTM2NGI3YzM3MmI3MDUyZjNjMTcyMmIzYzUwMWVjMTdlMjljYTJjYjg3ZWUwOWQxNWNmNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://tests/agent/test_worker.py#L76-L134",
+          "version": "repo-lines-v1:sha256:7d322754e38a6ed49b67b7b13855968ddcb9eb406ff6e3ac1bf2794e0694eb0f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MGFlN2RlOGI0ZDUzNDBhZWEzOTgxOWQ5Mjg2NjI0OWNkNzI2N2I0M2Y4MmU4OTViZTI4NmNmMzVjNTUzZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzN2IzYTBjNTYzZmFlYjdmODY2MTMyNGMyYTI4Y2M4ZmE0NWUzYmE3MjE2YmNmZmFiMTE0MmU5YWI5NzNkOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0MDZhZWQyNjJiNWY3N2YyMDllNTFmYTZlMzRhYzNjYzdkYmI2YmQ0OGFiMjllMGY2ODAyYWQ1OTZmZjZkMjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_64e2082585454dd5982a5ae8f12a16fc",
+      "statement": "Finishing a dispatch builds a model-free summary from claim records, counting decisions and listing held payouts, handler-left claims, and claims for the next dispatch.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/runs.py#L220-L239",
+          "version": "repo-lines-v1:sha256:261f0442a7d94c0f0fc7a2aa7d9e64bce7420b4c27d8cb24232778c8df550a5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZmM1YTJjYWQ0NGJkNmNjODQ0ZmE4ZDBmZmFmOWJjZGMxZDM4ODJkNDMwZWE5MWY0Y2JlZjI0YjExZGNjMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYzI1Mjg4MjM1ZGJkMGVjZGM0YzBjNTc4YTc0OTQ5YjYzNzVhOGZlZDRlNTIzYzYzOTE4MGZiNTc2MWYxMzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkODJkNzM3MDllZDA5M2QzNDJjYmM0YjgxOGQzYWZkOTQzYjY1OWVlNmVjNjJkNjczZDU0YTlmODM0MDE1ODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlOTkzZTUyYzk4NGE4OTE0NTQ0NzI2YjkzYmQ3MDU0NmY4M2E2MjMzOGQxOGMwMWI3YTU1NjBhMzI2YmM2Y2QifQ"
+        },
+        {
+          "resource": "repo://src/backend/summaries.py#L1-L34",
+          "version": "repo-lines-v1:sha256:2581886828ed55c96283e55d6f0aa9c89334bfad1708954a350e348514c7be8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0NTdiYjljYzk0ODY1YTJlZjdlMDYzNTYyNzBkZGQ2ODNkNTk4OGI0ZmM4ZmEwYjZmOGNkMGUwN2Q3ZjQwNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_831583b0759e4db1a0d138cb6c374f10",
+      "statement": "Finishing an evaluation scores each copy against the handler decision on its source claim, treats an undecided copy as a zero-payout referral, and computes deterministic accuracy, mistake cost, straight-through, cost, and timing measures without a grading model.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend/runs.py#L220-L239",
+          "version": "repo-lines-v1:sha256:261f0442a7d94c0f0fc7a2aa7d9e64bce7420b4c27d8cb24232778c8df550a5f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZmM1YTJjYWQ0NGJkNmNjODQ0ZmE4ZDBmZmFmOWJjZGMxZDM4ODJkNDMwZWE5MWY0Y2JlZjI0YjExZGNjMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYzI1Mjg4MjM1ZGJkMGVjZGM0YzBjNTc4YTc0OTQ5YjYzNzVhOGZlZDRlNTIzYzYzOTE4MGZiNTc2MWYxMzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkODJkNzM3MDllZDA5M2QzNDJjYmM0YjgxOGQzYWZkOTQzYjY1OWVlNmVjNjJkNjczZDU0YTlmODM0MDE1ODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlOTkzZTUyYzk4NGE4OTE0NTQ0NzI2YjkzYmQ3MDU0NmY4M2E2MjMzOGQxOGMwMWI3YTU1NjBhMzI2YmM2Y2QifQ"
+        },
+        {
+          "resource": "repo://src/backend/scores.py#L1-L96",
+          "version": "repo-lines-v1:sha256:f1738019c3d2067be7ff2abcbebcf2c7b48eac3e933f1c8a81e7933461f76316:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhYTgyMjAwYjBhMmNmZDEwZWM2ZmRjYWI5OGY2MjQyMzljM2Y3MGZmNzU1NTcxOTM5ZWEwMmYxOGE3ZmU3YzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/evals/test_scoring.py#L12-L38",
+          "version": "repo-lines-v1:sha256:de519e021a5480d64985e3b0f22ed3fc45dc00c24dabcaf20bd163fafeea6bb2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0NzAyYjBlNjEzNTM5Y2ZmNjg2NzAzY2Y0NmEwMWNiNDhkY2U2YWQ5MjQ4ZjhlNWQ3MmQ4ZmFiYjA3M2YyOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MTcyMTE3ZDYwZDY3YTkzNzJiNDhkNGQ5NGQzZmRkYTdlNTZiOWM2YmE4YzM4Y2M5ZDdlMTRiNzk0Y2EyY2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5OGIwNjNkOWI0N2U2NTM3OTYyNTU3MmNjZTE5NzY2OWQ1NzY3ZTEyYzE4YmUwNzU2NTJiOGNkOTgxY2U4ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1YzRjYzNhN2E4NDI0YmRiYmExNWJiZjZlNzQwMTljNTQ3ZTFjMzZmYjBiMTg5MGJkYTA1NzllOTgyYWI2ZmYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-16T13:02:04.825Z"
+  }
+}

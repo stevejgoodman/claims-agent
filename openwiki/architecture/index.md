@@ -1,0 +1,6 @@
+# Files
+
+- [Agent Worker and Claim Graph](agent-runtime.md) - Explains how the worker polls and fans out runs into checkpointed per-claim LangGraph executions. Covers the security screen, tool and decision loop, payment and memory boundaries, reports, recovery, persistence, and model configuration.
+- [Backend System of Record and Public Surfaces](backend-system-of-record.md) - The FastAPI application is the transactional system of record for claims, agent work, handler sessions, decisions, payments, and runs. This page maps its `/agent` and `/api` boundaries, dashboard serving, authorization, persistence, and payout invariants.
+- [State, Checkpoints, and Persistence](state-and-persistence.md) - Where InsureCo stores application records, agent checkpoints, customer memory, traces, and model usage across local SQLite and deployed Aurora. Explains isolated setup, reset boundaries, customer namespaces, and evaluation behavior.
+- [System Overview and Runtime Topology](system-overview.md) - Explains the claims platform's process boundaries, local and deployed placement, and the direct and AgentCore Gateway routes. Covers ownership, persistence, lifecycle, and the current boundary between the laptop worker and AWS services.

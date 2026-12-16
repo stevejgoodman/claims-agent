@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5b8eb0d41dc415184762e4f38a03b910d07703ea2196c9bcad841484fe415147",
+  "claims": [
+    {
+      "id": "claim_89e80f53314d4d60b15cd89f93626888",
+      "statement": "The dispatcher fans claims out as independent branches up to the run's configured claim-agent concurrency, converts each branch into a report, and finishes the run after all branches return, so one claim failure does not stop sibling claims or run completion.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/dispatcher.py#L53-L139",
+          "version": "repo-lines-v1:sha256:2471634fb79ac50bccad3a4c74c01c3deba582ea16a1528697d7c0655f23e3c6:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjYWY0OTg5YmJjMTY0MGVkMDUxMWY5MmFmZmUzOTJlYjhjZDAyNjk3ODdkOWEwZWZiNjI1NGViNjkzNDEyYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MmNlNWFlNjk1MTc0OTk1MmRmYWFkYTM4MzliMzA5NmRmNGE5NTViYTRjNjI5MWFjYzdiN2Q5MTUyMjMzNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2NjM4ZmJiOWFhNWRiOGI3MzRiY2M5ZmNjYTE5YjZjMjkyY2U0YzY5YWVhYzU1NjU5Yjg4ODM5M2EyYjU3Y2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/agent/test_worker.py#L99-L118",
+          "version": "repo-lines-v1:sha256:8d49b9732ec5f780913a04a23113e46deea92736434a15168571406b59acf32e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MzgwZTQ0MDdmZWYwNjY0NTc0OWFmOTE0MmQ2ZTgyMjJlNTM4ZGY3MDgwYTZlMWU3MzE0YWRmMzQ3NmIyN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNTgxMWU5ODlhMGYyYzVhMTA2NDc0NzE3NmI4ZjJhZTQ0MGM0YmU3MzQzYjVmNTRjYTk1Y2EzOWE2N2JkYjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwZmFiMGNjODk3NGQxMzk0Y2ZiNzEyZGY1ODI5NTVlOWIyMmFmMzMyNDg2NzI4ZTQ3NWMxYmNjMDRiNjA2MWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5OThiZGFmMTQ2MzJjNTEzMzk0Y2Y4ZGVjNTkxNGNmZWRkZmNhYmFhNjBkOGY1YzVhYjcwOTM3ZmFmNzY5YmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f9417ebdf9a64525a9c5d074b85c5864",
+      "statement": "Transient failures include app and model rate limits, model timeouts, OpenAI connection/API failures, and HTTP transport errors; they are re-raised with the open attempt and checkpoint intact so retrying continues the same attempt rather than closing it.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/harness.py#L20-L38",
+          "version": "repo-lines-v1:sha256:0df35126ace2e16c9ed0306cf522bebec267c306391f58e2d687b49cb1a7b6cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4NzA2MjZjZTY2MTkxYTFjYjQyNWQwZTNkMGQ3ODBkOTZhMTRmZjJhYWI0MWE0MWIwNjQ2MTA5MmNiNjQxM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlYWE4OThjYjYyODRhMDE4Njk3MjRiZmFhYTEzOTg1MTc0YjM0YTIyMTkxZjNkYjFiMzQ0MzM0ODJiZjYxYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5MTA4ODk0OTk4ZTA5Mzk4MDU0ZDNlNjdkYzMxYzEzMDllM2ZjNGIxZDM4YzRhOTNhMDM1YTRjZjRkZDUxMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzNzNmNjIwN2E4YzBkZDY3ZmZjODY5MjBlNDVjMjJiY2QxNGQzMDM0MjdhM2JjZTE5Mjk3M2RiNGU4YWQ3OGQifQ"
+        },
+        {
+          "resource": "repo://src/agent/harness.py#L69-L113",
+          "version": "repo-lines-v1:sha256:37381e95eb4fa0c7af37bb2f5cf757139d59a006b8c1977fd1f15802f10e3bd9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzMmEwMTUxNjQ0YTVlYjIzN2E2YmU4MzEyMDBhMTRhZmIwY2VkMGViNzUzZGM4MTNjNGVjMTkxNmIxZDA1MjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhNzNkNWJkMWUxMjJlMDI5ZTRlYzc1NGExNTE4OGVmNjhlZDg1NTMxNWI5OGQ4MTM1NWMwNjgzYWNmN2M1ODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlOTJmMTQzMmZkY2U1MjBiOWU4ODgyNGQ5ODc0YjI4NDA0NTVlNmNlMjJhZmQ2MWNkN2M4NGI5OGE3ZWY0YjAifQ"
+        },
+        {
+          "resource": "repo://tests/agent/test_claim_graph.py#L145-L174",
+          "version": "repo-lines-v1:sha256:4ff70cdeac522cf050e6ca9f8d36ca7d708bb9efc4f3b9669c905d8c86a643af:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiYmRhZGVkMDUxYmIwZTcwZjIwYmZhN2IyZDQ1ZTM1ZmYzYzJlMzJiYmFhYzdiNzYwMjllNGYyOTE4OGVlZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5YzlhMDllYTY5ZjBhMmYyYTdmZDMwOWQ5NzliODlmOTIwMDQyNmQzNTIxZmEwNjAzZGFjYjZjZjdiYWU5ZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkMmEyMjFlMzEwNTA5ZTViOThkZWYyYzU2ZmI3MjY5ZTVjMTQzNTIzZjljYzU3Mzk1NzJhYzExNDcxZDFjMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5ZWQ3NTdmMjY4NDI3Y2ExNjM3ZTg2ZDFkZmVjYmRmMmM2Njg3MzA4N2I1M2M0NmFiZTVhN2I5NDY3YzBjZjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bc4b3f02754a46778fbb52622876cf26",
+      "statement": "App and Gateway HTTP 429 failures use request-level backoff of 1, 2, 4, and 8 seconds plus a final send, and a throttled call that still fails remains an AppRateLimited transient error.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/app.py#L17-L70",
+          "version": "repo-lines-v1:sha256:1601986e1b85a9322356aab43183f618d33e4b6a0488032310361130b38b9389:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMDc0M2Y3MTgyNzY0ZmVhZjQ2NWM2Y2YzNGUyZDY3YjZiMTQ2NWFiODU3YWUxNjE3YTQyMTBhZGQyOTM3YTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiNGFkNTA3MmYxOWYxNmJjMDc1ODlmOTkxZThmM2M2ZjI1MWU2ZjNkZDY4NmU5NDc4MzRhNDQwNTFlNTc4MTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViZGFlZGNiMDA1NTk5ZGE0YWJkYjljZDhkYmQxNDljNmMxZDcyZTNmMzMyODlmNDkxZWU1NTUxMTA4OTViZmEifQ"
+        },
+        {
+          "resource": "repo://src/agent/gateway.py#L75-L108",
+          "version": "repo-lines-v1:sha256:027a8b646c0450de941f64e32d0b740210e13e14b58585769998d81aeb59c49e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NjljYjA5MjgwZWUwNzgxOTQ1ZTQ4ZDQwNDFiZDJkZmFhZTY5MWFkMmVhYmY1ZDNjYmEwODQ2YzcyMTZjYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1NzllZTNmYjYwYjIyZTZiYjJjMzdlZWVkYmVjMDgzYzkwZThjNmM4NDRhZTQzN2U4NTNmOWY4ZTA1ZWM3YTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1OGJmNWMwNDNhMGRhMDM5N2QzYWI2MjVlYTEwZWRmNmRjNTQ4MjA3MGUwYjg2ODUzM2NiN2M1NjU2OTI1MGUifQ"
+        },
+        {
+          "resource": "repo://tests/agent/test_app_failures.py#L87-L134",
+          "version": "repo-lines-v1:sha256:53f53de3fa74d5d73e2e71386ec1cc41318e557667bc423f9878f3c7d2a6faf8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5YjBmYzViMTMwNTM4MGUxYzA5N2RjOGZlNmU0NTdjNDcyZjUzZmFhYWIxZTllZDQ1MjBlYzY1NmQ1ZjVmODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhYjcwZDIwZTQxNzIwY2U1YjAwYzE0MTFlMzA3MmIxOTQyYTE4ODRkNzViOGExYzcwYzI5NTA4MmNiNmM1OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyYzQ4ZTlmYTA1MTY5ZTUyOGIxNzIzN2IyOWVhYmQ4ZGFmMzE0ODAxMTU4ZGE0NTk3ODFiMGMwNTE2ZWFiZjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bf2c01eacdca4c8d809cd780a7e2d71b",
+      "statement": "The dispatcher applies a transient-only retry policy with three node attempts and a 10-second initial interval; when transient retries are exhausted, the claim remains unclosed and is reported for the next dispatch rather than being counted as a non-transient failure.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/dispatcher.py#L22-L34",
+          "version": "repo-lines-v1:sha256:4f80801fa8cfee5d649e5d947296dafd79e4c88a869bc5d83130306850f57fd4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjYjJlY2ZlMTMzMTIyZmU2YTNhMzlkMTE2YzY2ZjQ0Yzc1N2Y4NWU0MWNhZTAyM2EzNjkyODcwYzU5YWRlMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0YTA5NWU0NGZmMDEwYmVjNDE1N2YyMmQzYWVkNGJmYTAyNDNmZGUzMWM5ZDc1ZTQyNjc3NmM5ZGQ1OTZjMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyMzgyM2Y2OWY0YmJmYWViY2JlZGVjYTRhZTBiNzg4MmQ0ZmIxODU5MzUwZjVlZDc5ODM2NjY3YjlhOTk1NzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzNDEzZGY0N2QyNzczYTBkNjc0NWE4ZWI5YjEyZGM5OGVkZDI0MzI1MmRmNGNmY2Q5OWQ0OTJiMjE0MDY2OTQifQ"
+        },
+        {
+          "resource": "repo://src/agent/dispatcher.py#L81-L115",
+          "version": "repo-lines-v1:sha256:6178f7139b3d6d14ca75a27f3e3b03591824e46177348e37f4c6eb3eccab6ea3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMWM0NDIzYzc4ZjU4ZWVkMTYyYmM0ZDc1YThjYWQ1ZGUzMDRiMjMwMjdiODlmZGIyMTZiOTQ1OTg4Njg4NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViMzU3OTdlMGVlZGUxZTA1N2FjNWZlNTQzYWIxOGRmOTE1Y2RiMDczNGFjOTdiMWIwZTU5MDE0YzQ4ZjJlMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlNWZiMTcwMjQ0MzZiYzM4MWQ1NDhlODQxN2IyYzQ1NTFhOTAxM2QyZjhlYTVjMGYwY2EzZjE3NDU5MjY0Y2MifQ"
+        },
+        {
+          "resource": "repo://tests/agent/test_worker.py#L65-L82",
+          "version": "repo-lines-v1:sha256:56a50e6fa99dd25bb91f819863bdf9a25ad3b8ce75f27ed3becab0b6e7dece61:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwMjliNWMzYjE1NDRiMjQ3OTk2ZGZjYmQ2MmIwMzQyYmUzMTdjOTgyNmZmMTI0YTgyODhhZWQyMzAxMTRiZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwOGY0YTA3NGViN2U2OGY0NzlmMDI1YzgwZTJmNDZjNDkzYjBkYzIzNWRkNzA4NzBlM2EyODVkYTljM2M2MzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmMjUzNWRmYmM5ZGEzZDBhOGVmOTUzNjM0NmYxNDc0NDAxYjUzNDc3Njg5NmQwY2YwOTk2NTFjNTc4ZGJhM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhZjkxYTgxOGYxZGFkMDA0Y2Y3MmJiODEzNWZiMGMxMTgzOWVkYzlmMGJkMzYwNTE0Y2I0NjQwYjg4NzM2N2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3fc227b14e0a491e995d85eceb581144",
+      "statement": "Starting a claim resumes its unclosed backend attempt, updates its trace and run association, and uses a checkpoint thread derived from claim, attempt, and UTC start time; synchronous graph durability preserves completed node progress for resumption.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/harness.py#L118-L146",
+          "version": "repo-lines-v1:sha256:1f00988c74fbea75349585edb1974eeb75726110fea8242c2023d27250561268:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0ODM0MDk4OWY5MmUyMjRmMjdlY2JhNTJhYjY5MWI2YTgxMjQzYTYyNzU1NGFkNTNmNWJlZjc3MzdlZWVjZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzOWQyOGZhYTZiZTUxYjljOWM4Y2YyNTM0MTU3OTJmMDk1OGQzMzNlODNmNTdmOTUyOWVlMDQ4NjI5YTA2NDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5YjU1OTUzNTBmNDI2YzlmYTBlOGJmYTViZGYwYWI5YTgwY2ViMGNiZjZhNjZmMjI2ZTYwMmY1OWI1MzJiMjAifQ"
+        },
+        {
+          "resource": "repo://src/agent/harness.py#L39-L113",
+          "version": "repo-lines-v1:sha256:0d912dafd496c707762ea604783ad318b73c8e776484a891e2e0362fcb070f18:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3NTQwMjhmNTRhMDdlNjE0ZGM2Yjc4N2MzOGM4YmI2ZWNlMWRhMWViMTY5N2Q5YjU5NjVmMzkyMzQxZTg3NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzMmEwMTUxNjQ0YTVlYjIzN2E2YmU4MzEyMDBhMTRhZmIwY2VkMGViNzUzZGM4MTNjNGVjMTkxNmIxZDA1MjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5NjFkZTY5NzcyY2Y4NTJiMTAwOGNlYTEzYmIyNzU1NDQ3NmZkNjZmMTY5MzlhM2M5MGJmNDI5MTAzMzY3NzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlOTJmMTQzMmZkY2U1MjBiOWU4ODgyNGQ5ODc0YjI4NDA0NTVlNmNlMjJhZmQ2MWNkN2M4NGI5OGE3ZWY0YjAifQ"
+        },
+        {
+          "resource": "repo://src/backend/attempts.py#L103-L126",
+          "version": "repo-lines-v1:sha256:16c05361d4dfd479cd2a6ff2ea9fa120eddffd2bd6c552981782ff7bb3b1bdbd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMDBlZDAxOWJkOTk0ODJiZmNlMmI4NmQ4NDI3ZGNjYTRhZGJkZmFkNjI1NzljMzUyMTFlNmJhNzZlZTFiYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5ZWQyZjQ1YTg1NWI4YTQ2NWZkMGMzYzVkY2U0NmVhYTgyYzEzOTNjNTJhNzY2Njk0N2M1YTg4MjcwMGFjNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViOTdjZDU2ZGM3OTFkOTY5YjBjODcwZTA2NWM5Yjk2NDk1ZjRiYzI2MTU1YjIyZTQyNjUwNTFkMmRlYWNmMjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e1e3e801a2fd4ea8918ebd243b70f154",
+      "statement": "If a Decision was persisted just before a worker stop, the harness picks it up into graph state and continues to payment and settlement instead of failing the attempt; attempt mutations are conditional on the attempt remaining unclosed.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/harness.py#L135-L186",
+          "version": "repo-lines-v1:sha256:07ad397f740db085bb65530ff2d766e1f6aac79ff07f20919507b4b346c71538:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMzI1NzcwNmNjY2YyYzFjMTQyOTFjYWY4YjlkYTU5OTQ4ZTRmMTljNGI0YmVkNGJlYTkwOTZjZWYxZGIxZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxMDQyNGJkZTNhZDkxZmY4ZGFlYTgxYTRhYTUwNGIyZmU5ZDM3OTIzZjU5Mzc5MTUyZDU0M2Q3YjRkZWFmNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyYmQxYTE0OGU4Yzk4MmQ0MzNmYWYwZjg2ZGI0MjU5NmQyNjc2OGFmMDhmNDRiMTM0ZjgyY2U4MTQzNDM1MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/backend/attempts.py#L196-L229",
+          "version": "repo-lines-v1:sha256:3aa04b85f5bdd9237d52b7822d88b3f9c94c541d5faae86e59d34d5f2696b018:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjYmJmM2M0YTllMzhkMTEyMDAzOTEzMTg3YjY3NzdhOTg5OWM3ZjllZGI1NGE4ODc1YjA4ZjdiY2U0NGMzNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5NDM0N2JkM2M1MmE2MDc5M2VlZDhmMTliMWIyZjAxYWE3ODE5YTlhYjI4OWVjZDcxOGUwMjhkNWY3ODlkYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkNDNlNTA2MDQ3OGU5YWZhMTc2MDc0ZTA2ODRjMjBiNWNhMmVmNTFlMTkyYThlODk0MDcwNmY2NmY1ZjIzZGIifQ"
+        },
+        {
+          "resource": "repo://tests/agent/test_claim_graph.py#L222-L255",
+          "version": "repo-lines-v1:sha256:25f1dca1e9f8bb0d8c5e825327a3ddee658e9d03e27a4f054d6e3abd64b645fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYzUwNWY3NDE5N2I4YmZlNzg3MDkzZDNjZDhkZDA4YmFjYWUwYmQ0ZmFjM2M3MmUyOTY3N2I5MzBhNTVmODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4NmI1NjkxNTAzMzBlMTRmZGY0NzEzZTU2NzkzYzEyYzlhYTJmYmE2NjJkZWNkNjk2NTg1MTRmODZlZTk3MTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4ZGQ4YjFkNzg3ZjA5YTc5MzQyZWUwOGRiZmVlMTgzYjBlZDBhZTYzMjVmYjA5OWJiYWE2NjA4MDVhN2FmYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dd029de41d5141f789200c315ec0fcda",
+      "statement": "A non-transient claim failure records an attempt_failed step and closes the open attempt as failed; the dispatcher retries the claim once from a new attempt, and after the second failed attempt leaves it for a handler rather than retrying it indefinitely.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/dispatcher.py#L70-L82",
+          "version": "repo-lines-v1:sha256:83593fc047e6f7fa77aff909d3ea5e3ed46220d7f0142e459bfbe571cec237be:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxNGZmNWViZjUxYWJiZTFkNjVkZGFjNDYyZTAxYzFmOTVhMmNhZTg4Y2I2N2YyNDg3YTYxZGUxMTA0ZjgzNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4YjM5NzVlZjk4Zjk2NDBhNmI1ZTIzMGZmZWU1NGVhMGQ2MTY0YWJjYzliNzg4NGI5YmVkMTFjYWExYjkwZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliMjlkNThjNGJjYWMwODVjM2U2NzRjZDhmOWMzMmIyYTVjYWRhMDk4MDYzNmY2OTgzYmVjMDkxNDExYzdjNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmZmY3YTEzZGRlZDQ5YzkyMjcxNDYxZTUxNzUzODhhMmU0MWQyZmUyNDQ4ZDQ5YjNkNmY0YTAzZGYyNGJkY2UifQ"
+        },
+        {
+          "resource": "repo://src/agent/harness.py#L147-L186",
+          "version": "repo-lines-v1:sha256:97bd0ef5f6e148c792c23adf4f7992e5e8a91490503e5ece01c3aeed13d5dbab:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxMDQyNGJkZTNhZDkxZmY4ZGFlYTgxYTRhYTUwNGIyZmU5ZDM3OTIzZjU5Mzc5MTUyZDU0M2Q3YjRkZWFmNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYTRkY2E5ZjI1ODRiNTdkODAzNjVjN2JiNWZjYjllNDlkMjBjMDc1NmE2M2NiZDQ0MTAwMjcyMmQ0YTk3N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/backend/attempts.py#L220-L229",
+          "version": "repo-lines-v1:sha256:26b6333f4837699c0792f214622e7a48f802580f3bc7b3c397455bd8efaa3562:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2M2UyZGIxYmZmNmQ2MjJhNWVhOTc4MzMzNjVkOWZlYjEzN2IxNjIwZDRjNDI4ZTExNDBjZmI4ODFiMDhiMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkNDNlNTA2MDQ3OGU5YWZhMTc2MDc0ZTA2ODRjMjBiNWNhMmVmNTFlMTkyYThlODk0MDcwNmY2NmY1ZjIzZGIifQ"
+        },
+        {
+          "resource": "repo://tests/agent/test_worker.py#L121-L157",
+          "version": "repo-lines-v1:sha256:9e6866fa905d5b6bf4fd4028e1957034dcdbfe512b636d0bae9d4c73bb7a9ea1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1OWI2NmM0YjI4MGZkYmNiNzI2ZDM1ZGE3OTgxZDZlMGFiZTQyNGJiMWQyYWE4ZGQxMWRkODBkMDJjZTkyNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2ZGZkNTQwNDk1NDhhNmJkYWY0ZmYzNDYzZDI1NWMxZTE1ODE0NDQ3ZDcwNzc3NWY4OWVjZDdhOGUxYWRiOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNmZkYTZlNzRhYjU2ZWQ1ZGRlNWIyZGIwYTA3ZTk0YWRjMWQ0MzYxZTkyYjM0YTcwNGRhMzU5YTc2YzBjYWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e2065538f6a24a76b23ae62dd3950577",
+      "statement": "When a run is stopped, an in-flight claim remains unclosed and cannot continue under the stopped run; explicit shutdown and stale heartbeats mark runs stopped, and a later dispatch can resume the same attempt.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/worker.py#L59-L92",
+          "version": "repo-lines-v1:sha256:b626ad87533c1b3e28e9a3b336474810efab16ee8ac7d2d05139703595f97746:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3Nzk1ZTcxNjVlOWJhM2U2YWYyMzM1MjE2MjVhNTZmZWY3NWY2YWVjMGU4ZDQzYjA4MjgwYWNiY2M2YmIzNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1NzgwNWMzZmU3YWM2MzA3NGY2OWNkYjI1YjlhY2Q3YTg2NzkyZGZlNTQwODE4YWM0Zjg3NjRiNDllN2QxNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4Mjk1NjIyYWIwMzRjZjQzY2U2ZTA3MTg5MWIzOTJiYWYxMjJiMmExNmEzMmJhZjg3MWFiN2YzNGY5M2NkYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyZTFkYTRiYmYyNGJmMjA3ZjBhMWI0NWExNDViZTQwNzgyNDBlNGEyNGI3NjRlYjdiMjdkY2EyYWJjZGQ3ZjgifQ"
+        },
+        {
+          "resource": "repo://src/backend/attempts.py#L59-L79",
+          "version": "repo-lines-v1:sha256:cbedd8ccec014052bc7eb458f016cd47c207ffb9aeb19e4e255f8fe069351b47:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxZTlkYTgxYzkzZmYzYWMyZGM5OGY3ODcwMzJmOWIyZGU1N2Q0Mjk1Y2U2MDE3ZmNjYzVlNTJhYmE3ZmMzMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3MjRjMTIwMjBlNzk4MjllZWJlYzI5NzcwM2ExMzI0NmM4MjdkMDYxZmVlZjg5NjBkODI0NDRkZGM0Y2ZiNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2MDJmNzcwY2QxOWMxN2M3NzNiYTUxOTMwM2ExNjQwNzAwYzhmMjcxZGNjYjdjODllYjJjYTNiYmJjZTdkMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4Y2M0NWU1MjU0NTgzNzMyYTdhOWJiYjNkNjI3Nzk3Zjg1Y2Q2MjljNDJiYTMzY2Y2YmM5YTMwNjljN2U2NGQifQ"
+        },
+        {
+          "resource": "repo://src/backend/runs.py#L31-L45",
+          "version": "repo-lines-v1:sha256:46551d46a66fff5b174d78dd4162f5449c0ed02c8cd28cae75ba7f4f45946b3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMjUwNWI0ZDM3MjM5YWJhOWRiOGVjNzc2MThjMTQ0NzU2YmFkYTk5ZmQ3ODI2OThmNjNmMGUwOTA3YWNlMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3NTRkYWMyMTAwZTA0M2I5NTM4YTkzMTM2YTU2MmM5YzcyODRmOTRlN2EzMzllNWM2NGM4ODhjMzIyZjg3OWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MTU1MGYyNzNiNjQ5MWU1ZTJiMWZlYzk4MWE0OTc3Njc2MDNkOTcyMDM3NzNkMDFjNTMwMmExODk4MmEwYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5MmZkYzk1YjcxM2EwNjU4NzI2NThkY2JlNGIyZDE3ODdjYzg5OWQ3NmY5MWI0YjJiYjQzZDQyNWFkNGY4YjUifQ"
+        },
+        {
+          "resource": "repo://tests/agent/test_worker.py#L179-L215",
+          "version": "repo-lines-v1:sha256:7980ca2e5144ebe0f8287b80500b1250e41900ddead5b3d832e53c73456bf00c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NWJkNmU5NTI2MTRhM2JmYjJiMzExZjMzZWMxOGUyMjA1YWViZDk4N2Y1MDkyYTFiOGYxNmVlZTk5ZTM4MDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0ZGM2NWJlZTE2NThhYTJhZjM5ZDgxMDVjYjQ0ODQzMjQwMDkwODE4ZDU0YThmMjM4M2EyOGJhOGY4NjNhZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiZDM5N2QxODRiNjYzNWQ0ODcyM2M3MzA2ZjA3NzQ2YWQ0YTZlZWZlN2E5ZTBiMjIxMzEzZGQ1OGY1YWVmZGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eebf77b0e94d43f58005f81ce04b412c",
+      "statement": "The direct route translates non-success app responses into AppError, recognizes a 409 run-stopped detail, and treats 429 as AppRateLimited; Gateway MCP errors containing app status are translated the same way, while other target errors remain Gateway target errors.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/app.py#L35-L70",
+          "version": "repo-lines-v1:sha256:46a7efda410035401d01fd2d4dc55f700a732a920249c0d1d783fb43aa2cd3bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZGQ4MDRlNjdhNWIwZmVjMTExNzRmMTJiMjQ4MzZlZjM3ZWZkYzZhZmI3MzYxYmFiNzE2NjhjZGIyMDEyZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMDc0M2Y3MTgyNzY0ZmVhZjQ2NWM2Y2YzNGUyZDY3YjZiMTQ2NWFiODU3YWUxNjE3YTQyMTBhZGQyOTM3YTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwYmI5NDk1NDQ5MzQwZmIwNzFhZWM3NWM1M2IwYTVkNGVhYjA1ZmNmYmFkZDNkNjIzMTEzOWUyY2RiOWMzMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViZGFlZGNiMDA1NTk5ZGE0YWJkYjljZDhkYmQxNDljNmMxZDcyZTNmMzMyODlmNDkxZWU1NTUxMTA4OTViZmEifQ"
+        },
+        {
+          "resource": "repo://src/agent/gateway.py#L20-L45",
+          "version": "repo-lines-v1:sha256:f48cf70912cd8ca6f46d80a38b888a116cc787c3967bd56b30f09101746318bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4OTVmY2NlZTk2Nzg3ZmRhMzEyMGFjMDhlYWYxZWUxMWE4ODQ0NjhlY2M2ZGQzZjUyMmQ4NTU3NDFmM2FiNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjNTIwNzk4NTBhYzYyNzVkNTcxMjg3NzdiMWViN2EyZjZjYzE5ZWY2YjBiMWNlZmVmNTVlZjBhNjg0NjAzYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjMjEzZmVhYjlkZGRiMmRlMGYxYTZhMzI3MTljZTA1ZTMwNzk1MTFhZmYyNGRjZDUxZmU0YTk3YzBhNTQ5NWQifQ"
+        },
+        {
+          "resource": "repo://src/agent/gateway.py#L91-L108",
+          "version": "repo-lines-v1:sha256:61de5c221411a015daf674839528d7911a0fd2f1edcec605985c5818d3443f09:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzNjYxZmM1MjFhZDg4OGM0YWYxYzM3ZTlkZjEzYzIzMDBkMjQyNzhhNDU5NjdmOTFkOTZmZjY3ZTJmMDFmYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NjljYjA5MjgwZWUwNzgxOTQ1ZTQ4ZDQwNDFiZDJkZmFhZTY5MWFkMmVhYmY1ZDNjYmEwODQ2YzcyMTZjYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1YTc5MzEzYTQ0YmI0ZjdiNzg2NDRkZDcyZmIxMzJjZTU2MTA1MmM1NTVlN2JjNjAzZTc4YWNmODU4NjNjYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1OGJmNWMwNDNhMGRhMDM5N2QzYWI2MjVlYTEwZWRmNmRjNTQ4MjA3MGUwYjg2ODUzM2NiN2M1NjU2OTI1MGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d4937764f9aa404cad018696efde9412",
+      "statement": "Gateway startup validates credentials and required tools when GATEWAY_URL is set; startup failure raises GatewayFailed and the worker exits without falling back to the direct route, while direct routing is selected only when GATEWAY_URL is unset.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/gateway.py#L125-L147",
+          "version": "repo-lines-v1:sha256:582dc5f94499fd4cdb27baad39c904849f1c8a366bf032036f5b2b06d7276a7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0ZmFmMjE1ZjViNDkwNzY0M2E2Y2U3ODUzMzJjNjdkZWUzNzRjZTBmMWE4NmU4N2UyOWU1ZDI5NjdhYzZhYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NGRlM2RkODk1NzNiNWYwMTMyNDE5YmRlZGRmZWE0ZWVmNTQyMWUzOTk0ZjU5MDM1M2NkNjE4OWRiOTQ5MTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyZjVmMmVkOGUyNmQ4OWZhNzAzZDczOTQzNGIwZDc4MWFhOGM2ZDAwNzI1MTU0MTc2YzRjMDlmM2VlNzA1NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/agent/worker.py#L103-L139",
+          "version": "repo-lines-v1:sha256:2c4f79876da3d4239ab4e8062833c7347019265cf6958b7daaa7c3b57c19b021:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDcxNzQxZjMxYjJkNDVhYzBiMzJlM2Y2NGQ3NjYwNGY1NTEzNmI2ZmYzN2RmMjIwMDA5MDM0NjZhNjcyMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3ODc5OWFiYmRjZWU1OGEwOTM4ZmIxZTkwODA2ZWNiYTNhYWQzYjQzMDdiYzliMGYzZjc1YWFkY2NkNzc3ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwYWU4NTdjNmJjMTAyZDk1Mjk1YjgzZmE5OGE5M2ZiOGRlNzhiYTljNTQyYThhZDk5YmY3ZTFjZDk3MDcyOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/agent/test_app_failures.py#L136-L214",
+          "version": "repo-lines-v1:sha256:0fd554e4b96bd4b94aff58e24804ec67893ccaad313a6801e3bd73abf92686e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ODdmOTJjYjcwZGY0YmE2YmQyN2MxZmI2NzNiOGRjMDg1MmQ3Yzc1ZTVmNTliNjc3ODNiNGU3OTE5MjNlYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyYzk2M2Q0NGI1OGI4MTc0YTI5OGI0ZTQ4OWQ1ZGI5YjM5NjlhNTFhZDVhOWVhNTQ1YTc5M2U5OTBiMjdhOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmOGJiZWY5Y2YwNDU0NDk3OWZlMjg3MTI5NjcxZDU1NTA4MGE2YTZmNGJiNTU0MWYxZjMzMWM5MjRiZjYyOWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a4892b32b869429d9835d1b14198b5bd",
+      "statement": "A Gateway policy refusal during payment is recorded as a refusal and leaves payment pending while preserving the claim Decision, whereas a Gateway token rejected both before and after renewal is a GatewayFailed attempt failure.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/claim_graph.py#L133-L158",
+          "version": "repo-lines-v1:sha256:51f1531bc9af5f865735b97ea3e87f9e25ce8ec99138cae34e65f2414f1bdc16:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzMWU3YmVmNzc3NWU0YWUyZDk1MjljNTA3ZjY5ZmJlMjQ1MjMxMDcwOGVmYmMxZjY0NTkwZWRiYWJlZTM2NGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzZDE4N2VlYWQ1YjQ5ZTg3MTg4NjJiYzQ2OTNkZjJiYzc0MmIyMWFkYTY2YWVhN2QxNGMzN2Y4OTAxMmExZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwOGU5ZjZhYWZjZjgzMzY2NDk0NGM4ZjU5OGEzMDhhNGNmYzdmMjlkNjkyMDRjODU0OTVjMzNlMTVjZjIzMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4ZmU4NjUwNjA1MzI0MDRjZTdjNzdlMjNkYWRhM2IwN2QxODUzNTc0MWFlYzg2NmIwNDYwYTk1ODEzOWYxNzcifQ"
+        },
+        {
+          "resource": "repo://src/agent/gateway.py#L109-L123",
+          "version": "repo-lines-v1:sha256:482835b2b420a8ea6c89b2849402ac44e6a5e2a910c7f991d85e5c5c6074b47f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0ZWQ5YWZkNjQwNzM3Njc5ODU1NzNhNTgyN2ZhYjQwNWY0MjlmMTZhODNjOWI5MjYwYzVkZDA4MGVkNDE2ZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0MGE0ZmQwZjMxOGE5MzUzZTAxNGNjYWVmMDVlMzUxMDlkOGZkNWQxYmVjYmQ3MzQzNzcwNjQ1NTFiNjZjYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5Nzg4MzFlMzMxNDVjNTg4MzQ5MmY3YWI2OWNiYTE4NGYxYTg2ODc3OGQ4NzA5ZmJlNDFlNWMxNjk2ZTE4ZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2NzliMjY0MDIzODQ3MzRhN2ZjZDMxZDUwZjY2YTAwNjFlNTViYjVmNTM1MDM0ZDZhNWNiMTgzYzIzZTNmNGQifQ"
+        },
+        {
+          "resource": "repo://src/agent/routes.py#L35-L50",
+          "version": "repo-lines-v1:sha256:40bca11c9791209a08a8f19443a2ac0215bf8cb8ba9ffca03b02d439ef3628e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwZWFkNDY5ZjQwYWMxNDA5N2IzMDBiODU4YmU3M2EyZDhmYjllMDQyNjAzYjA3YzAyMGY3OTVjZDM5MzY4ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiZTdiYjg4NDViNDQ0N2VjOTEzYmNlNjUxNWVkNzJkMTk0MjNkZTQ1NTY4MGI5MjE0Y2RlNTE2NDc1MGMwNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzZGI1N2NmODVjMDI2ZWUxYTJlM2M1MDJkMTE4MTI2YzJkYjY5MWQyNmVjNDBiMjg3MmFmMjAzNTU1MjNiNTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-16T13:02:04.825Z"
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c2245e54f8d2cb1a3f4040920a5afd7e340428df8c85061d311b23c90540d500",
+  "claims": [
+    {
+      "id": "claim_788610c10284415baef50691c28ad3f6",
+      "statement": "The CDK application synthesizes three ownership boundaries: an account stack for Transaction Search and the tagged monthly budget, an environment data stack for Aurora PostgreSQL and role URL secrets, and an environment app stack for the application Lambda/Function URL, Cognito client, Gateway, Lambda targets, policies, logs, and outputs.",
+      "evidence": [
+        {
+          "resource": "repo://infra/account_stack.py#L1-L110",
+          "version": "repo-lines-v1:sha256:b7d5ffbb3d72e873d340e50619eaa82756f214f1f59f1fdb30ba5e2ab18f46b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhOWM3ZmNhNWJkOTZhYmY0NTM2YjYxMjc4MzJkNDdmYjRkYWFmYmM3NDJkMjhkOGVkNzYzM2FiMDgxOWQ3NDljIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://infra/app.py#L23-L72",
+          "version": "repo-lines-v1:sha256:370011ecbcc2f841794d1f94a33226aaa0139cdfc2810d129265796e8cb1d7e3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNmFmZGU0NDdmMDU3NDgzMWZiOWRjZDg0NjQ4MDNlN2Q2MGYzYjkxNjgzMDE5OWY4OGNhNTg1NzViY2VmNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4Zjg4ZWQ0NDNmMzNhZDU1ZmFhNGFlN2U2NTFlNTAzNTEwODU0Y2FiYzQ4MzZhMjQ1MGY5Y2MxOTFhYjA4YjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5OGUxOWM5ODk4NWMyZDM2ZTA1ZjFlZGM0NGNhZDEyMTQ1ODFkNTk2NjEyMzA1YTg4MmQ1NDVjODBhNzg5MDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0MWMxYWUyOGIxY2M0MzU0MzA2ZTM0OGFiOTc3YWJiNzRiMTQyYzRmOWEwNTNhMzRhMDAyMzQzZTYwMTJjODkifQ"
+        },
+        {
+          "resource": "repo://infra/app_stack.py#L1-L96",
+          "version": "repo-lines-v1:sha256:2a0d208e49cab0b0a45c89a2e223a34a48c3e671af5b82a37e1806d7fb67b590:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1YmRjMTYwZWJjZWVjMTcwZGM2ZWFmNTZmMTc5NjU2YjY1NjIzYmQxYjBlM2QwY2Y1YWY4NTdkMTZmNDA0NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://infra/data_stack.py#L1-L96",
+          "version": "repo-lines-v1:sha256:18c8060e037c0d192516849fd4715ac4e17ca2161b8bc18c7bc881aa4620c782:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlY2YwM2RjNjExYjEyOTU0Y2M3MjA4MDNkODkxNDQ5OGZiZjJhNTNjYzU3NTNlYjgwZGNlNGUxMmJjY2Q5NjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b4334060bb62448d806110031e5ede15",
+      "statement": "The app's public Lambda Function URL is unauthenticated at the AWS URL layer; the Gateway app target authenticates to the application by supplying the generated gateway agent key in the X-API-Key header without a credential prefix.",
+      "evidence": [
+        {
+          "resource": "repo://infra/app_stack.py#L50-L75",
+          "version": "repo-lines-v1:sha256:42685868aa1947770a76dfad36d383584c3d79a09c0612b67ffa47af725e0a1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NmVjMmMwNGIwOWZmY2YzM2IwOWE3ZmFmOGI0OTg1NTQ1MjM0ZGQyYWIwYjI4OGYxZWMxYjIyY2FiMTRiZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MDlmZTJhOWFjYTQ4Y2EyOGRhOWEzMTJjOTk1OGRlYzhhOWM2MjgwNDI5NjI1YzA5ZWIyMmNlN2FiNmI0ZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1ZjMzMzI1MmIwZGE4ZDMwNzBiMzg5ZmUyMjY0MTZmM2FiNWFkZWZjNmNhNzMxNWYyMTk1MmEzNTRjZDRkNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMGQ5MDFmNGM3NmJmMzk2OTZiNTk4YmU3M2MxYmY4NzQ5YTRhODE3NzBmZDNjMmFmNWZkNDQ3MTg3M2NlMTIifQ"
+        },
+        {
+          "resource": "repo://infra/gateway.py#L280-L322",
+          "version": "repo-lines-v1:sha256:7e9d418a6d2e5f20a3f126dcb46069e48cd6a6c3837bc67b031928ed9bc12952:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNGY1YTAwMDRlZTYyYmQxZGQ1OWYzZjdkZWM2MjM0YzA2ODUzNzEyOTFkNzhhYzJjMjZlMjdjM2YzZjkwMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljMTIzYjAzYzY5NDM3ZDhlOTI5ZTBhNGM0NDgwNTllNjg3NWYwNjI0Y2M1ODE1MzFiYjhkNzYzNjdlNWFmYzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiNGJhMjM2ODlkY2E3NmFiNzc4MzViMDAxNGM3MTEzMTRiNDk1Y2VkZWJiMTYyODQwYTE3Mzk5OTM5OGY0NTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4ODFiYjRiOGJmNTUzOWRhYTU3ZmM3NTc2MzZjY2M0MjhhMWJjY2ZkNmI4MmJmMjA4NjNmYjQ0YTFkYjRjZGYifQ"
+        },
+        {
+          "resource": "repo://tests/infra/test_gateway.py#L77-L105",
+          "version": "repo-lines-v1:sha256:b7defea89f73f13d5d5a2b166c3fa9f805bcc0827df816401e157bbce545a58f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMmNhNDM0YWQ5MTZjNWRmOTEzMDMxMTMzMDZjOTczMzg2ZTI2MmRhNmI2ZWIwZTIwNTNmYzU4OTRlNmU2NTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5M2ViNTU5ZjVkZDk0N2YzOTNlNTM5NmY1NTA1ZTE5NDE4YzliNzkyNGNlNDE5NWRiMjA0NzhiODRjYTE3MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjZWUzMzJjNTdjMmY2YzYyNTIzMmI3MTY1YmZiNzU0NmFlOGZmYWVlN2M1MDZjY2EzY2JhNmU1ZmM0OTdiZmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5f81ef34ead5478db4efa3a90034b985",
+      "statement": "The app stack creates a Cognito Essentials user pool with resource server scope insureco/agent, one confidential client with client credentials and a generated secret, a 60-minute access-token lifetime, a V3 pre-token trigger, and outputs for the pool, client, and token URL.",
+      "evidence": [
+        {
+          "resource": "repo://infra/gateway.py#L51-L112",
+          "version": "repo-lines-v1:sha256:a15f699e4928c8819f7e27e7e72f2cc5e44229d9925106b4369bdd05052c307e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMjkzYzIyMGNkMjE3Mjk0N2EyYjgzOTQwYTY2NDJhMzBlMThkZDk1OWVhYzNmOTM5MmEwZWQ1OThjOTQ5NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmNTgxNzc4OWNlNTg5MGNjOGZlZTY5OTg4YmQ3YWMyMmU3NWU5OGQ5NjUyMWNkNDg2MTIxMTk4MGFiOTI2NmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZmYyY2ZkYTNmZDczZTVhOTEzZjhhMjNkZjc4OTc2YzU1MDk0MTUwODE0OWJmMmU4MzkyYTg0NTk1YmUzZWEifQ"
+        },
+        {
+          "resource": "repo://infra/pre_token.py#L1-L22",
+          "version": "repo-lines-v1:sha256:123417eeb29c127f280d36aa033f9dee20a81e532ca4a8a2a19ef56803a0033f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZmE1YTZhNzVkYjIwZDEwMTg2ODM2ODhkMTIxZTgxMTc2NGIxZDExNmE0N2E0OGY3MmYwMTk5NzQ4NGI5YzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwM2U5ZmYyMmRiY2RjNzc5MGQwYWMyMjc2NmQxZWRhMDU1MTUyZjZiYjY2MzI3ZGUxMjM1ZTM5ODViYjg2OWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_188c6ee4e0734b2fa203ebd30f5db056",
+      "statement": "The pre-token trigger copies non-empty claim_id and customer_id values from aws_client_metadata into access-token claims, while requests without those metadata values receive neither claim.",
+      "evidence": [
+        {
+          "resource": "repo://infra/pre_token.py#L1-L22",
+          "version": "repo-lines-v1:sha256:123417eeb29c127f280d36aa033f9dee20a81e532ca4a8a2a19ef56803a0033f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZmE1YTZhNzVkYjIwZDEwMTg2ODM2ODhkMTIxZTgxMTc2NGIxZDExNmE0N2E0OGY3MmYwMTk5NzQ4NGI5YzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwM2U5ZmYyMmRiY2RjNzc5MGQwYWMyMjc2NmQxZWRhMDU1MTUyZjZiYjY2MzI3ZGUxMjM1ZTM5ODViYjg2OWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/agent/tokens.py#L36-L66",
+          "version": "repo-lines-v1:sha256:0d192bd9114d95d2556c659bff9628ec98d9cf85d53d9381d8179f67520d3360:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlZWNlOGI3MjFjYmEwNzhiMTFhN2NjMDQwYzQ4NDI1ZDRjZDA3ZTA2MGY2ZjAxNmUyM2Y5MDQyYmQwYjczNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyOGUwYzM2Y2Q4NzlkNWQ4ODM2ZTdiZDdiMWEyNGQ4ZGJiN2M2OTljZmU3MDQ0ZTQ5ZDEzZjZjODc2ZjQwZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiZmY5ZTI3MGFjY2JhNmY0YzljZDAzMTI2OTE3ZjYwZmE2Y2Q5ZjFiYWFjZWZlMmRlZGIwMzlkMjgyZWY3NzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1ff28014094046fc9db899e1dc4c328a",
+      "statement": "Each Gateway claim attempt has its own in-memory token metadata for claim_id and customer_id; tokens renew below five minutes remaining, and a 401 or 403 causes one fresh-token retry while a second authorization failure becomes a Gateway failure.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/gateway.py#L53-L89",
+          "version": "repo-lines-v1:sha256:9b0bf82d043da80b0feacb7ba642653e474e5817bf11f623483d85bd51849515:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZGZmNzJlY2QwNGM2NDU2ZDgxMjIwMzI1ZWY3NTMzNmU2NDUyZWM2Y2U5M2ZhODY4YjBlZjhkODBiOWNlNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5OGFhNzdiNjgxMjNlNzM1ODQwZDRkMjQ2ZDUzNzQ5NGRkYWJkZTQ1YjljNjc5OGNhZmU3MzQxNThjMzg5MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ZWFjYmFmOTI5ZWY1ZWEyMDAwOTgxZTk4NjQ4NGQwYTU5ZDU1YmE3ZWVkMzg1MzBkNmZhZGY1NzdiYmI2M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjZTUwMmQ3YzljMzI3YTQ4ZTA2MTU5ZjVkZGFjZTRjMTNiZGY5YzM1YzkwNzYwYzA0MzZmZjdhZTM2M2M5NDEifQ"
+        },
+        {
+          "resource": "repo://src/agent/tokens.py#L73-L102",
+          "version": "repo-lines-v1:sha256:6c546c038abea6b5e7901db6e57bc76336a4d9e72abc71421489624f2ab5b7ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzNmI2OWQ4YjhjZWNmNmM3NmVlODY5MWRkYjcyMjM4MTk1NTFhNjQ5YTkxNTM1OWEzNDIwNmYxYzkyNDY4ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwYTEyNDE5YzlmOTg0M2NlNThiZWMwMmE1NTUyODVhNTI2MjBiODZiZjA2YmZmOGRiOTJkMTdkMDU1MTNiOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwOTdhZjVlYjgyNDZjNWQ5NGM4Y2Y1OGJiYTRlY2UzNzY0YWI5YzI2ODhhOWFiMjAzNzIyZWNiNTBlNGViMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a9045b0384984ecaaa7dbeac1acddbee",
+      "statement": "The deployed AgentCore Gateway uses the app stack's Cognito client as its allowed custom-JWT authorizer, supports the three configured MCP protocol versions, and configures its policy engine in LOG_ONLY mode with a placeholder policy rather than active denying rules.",
+      "evidence": [
+        {
+          "resource": "repo://infra/gateway.py#L224-L279",
+          "version": "repo-lines-v1:sha256:076ddb946bd34dce6d98445f8133d7c7be5b2c4f18ce0db7e299fe4cc2a5e203:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjODcyYzgzMmZhZjQ1N2UwMGVjODYyODZkOWI2OTU3OWZiMDc5ZWU0N2I3ZmU2Mjg0ZTNjNTI2YjA2OTRjYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlZGJhODExZTYzNTgxMzY3N2QzYmUyNDA2ZDQ2MDA2NzdjNzNiZDFkOTdjZDdiYTkxODMwN2Q3NzU4MGExYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjMGJmMWRjMzRiZjJjNDJlMmE3NGUxMzQ3NjA5MWUxMTdlOTdmOGQ5NTY2MTkyNjlmMWY5YjBjMzQ3ODZlMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhN2FhZjQzZDdiMzlkMWU5YzNkOTUzNjI3ZTk1YmYzMzc5ZTJhZTA2NzM5MjhiYjMyNzFkMjU3MDQ4ZDk3ZWUifQ"
+        },
+        {
+          "resource": "repo://tests/infra/test_gateway.py#L185-L224",
+          "version": "repo-lines-v1:sha256:cced420f166d1ef276daab217d462d3db7927e1f36975a24fe77fd230bf70f01:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkYzgwYmVmOWQ5N2UwMDQzOWY1NzcxZjM5YmY2NGM3NTgxMTUyZTI0M2QxMjE3Mzk2OWVjMzI0OGQyZGQ4ZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjYzhjOTc3ZTUxNmEzMmQyMjQxMjEyMWUyNzllOWRkMTZhOTZkNTA1ODcyMjVmYjlkYzhjMzY4MWNkNGU3YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmNDdhN2Y0NWQyNTEwOGE4ZmMyOWY4MDFmYmE4ZTk5ZGVhOWIxNGU4MDNmMDE0N2YwMmJjYjhiNThiZTc4N2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/infra/test_gateway.py#L44-L73",
+          "version": "repo-lines-v1:sha256:affc3cb62c3bcf5f0e081a72e80af5ac1a59fd3b7f0f1f490b32140e6c699e1c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMmNhNDM0YWQ5MTZjNWRmOTEzMDMxMTMzMDZjOTczMzg2ZTI2MmRhNmI2ZWIwZTIwNTNmYzU4OTRlNmU2NTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlYTNmNWJlMmViZjBhNjBkMzk0YjBiZmJjOGZiOWY5Y2E4MWZjMGM2N2UwNGE1OWQ5ZGVlNzg1M2MxN2I4YjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5M2ViNTU5ZjVkZDk0N2YzOTNlNTM5NmY1NTA1ZTE5NDE4YzliNzkyNGNlNDE5NWRiMjA0NzhiODRjYTE3MDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ebf942336be44a9ac5c3f7337b8677d",
+      "statement": "The Gateway has exactly three target boundaries named app, context, and memory: app is an OpenAPI target generated from six application operations, while context and memory are Lambda targets backed by context_layer.lambda_handler.handler and memory_store.lambda_handler.handler.",
+      "evidence": [
+        {
+          "resource": "repo://infra/gateway.py#L280-L354",
+          "version": "repo-lines-v1:sha256:d79645cff3eaab221d019690c93b27b2e8a032f3bd3f8d96acd4fe3ca16f8f22:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNGY1YTAwMDRlZTYyYmQxZGQ1OWYzZjdkZWM2MjM0YzA2ODUzNzEyOTFkNzhhYzJjMjZlMjdjM2YzZjkwMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiNGJhMjM2ODlkY2E3NmFiNzc4MzViMDAxNGM3MTEzMTRiNDk1Y2VkZWJiMTYyODQwYTE3Mzk5OTM5OGY0NTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMDMxMmU1OTYzOTdhN2Y1YmMwNDA1MzhhYjcwNjYyOTVkN2U4ODM5ZmZkNzlkMjhlZWUxMDliMjA1ODBlNGMifQ"
+        },
+        {
+          "resource": "repo://src/insureco/names.py#L19-L28",
+          "version": "repo-lines-v1:sha256:c04ce1896408f29c86cc6d5881cd84ff194887233fdec04833877f3c89d1031d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiZmVkYTFhMjUzYmNkMjY4ZmIwNDU2ODAyYjVkMjNmNDIxYTgzYmFmZTdkMGZlY2E4MjAzODc5YWU1NWNiMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExMTMxNTZjOTEwYzk2MWE5M2RkNDIyYjYyZWM3MDgzOGQ0ZmQ5Y2RjMjY0Nzc1NGNlOTc0NWNlN2I0YjA1MGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0MjhjZGRlM2VjYmY3OTcwYTY4MDhmMjgwYjk3YjVjODFjYTE5MGYzYzUxOWI2ZjA4YjAxOGE2Y2E3NGE1ZjgifQ"
+        },
+        {
+          "resource": "repo://tests/infra/test_gateway.py#L74-L140",
+          "version": "repo-lines-v1:sha256:83de3a6e2d0a6ba10fa55fa35787e2e86260e4e87bce3a573282f0ed197ee9c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNTBmZjdmZWIxNmJhY2JmYzNjNjMyMmFkZGU5MDcyNzZmMGE4YjNmODIwZjFiNWRmOTc3MWI4YWI3ZTEwZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3YjM2MGVlOTg5NDJjZGJjMjVlYThkZjVlMzhhOGQ4OGM2NjI4YmQ0NjJlMmI0Yzc3NTFmNWY3OWFkMmZkYTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bab24a2d34e14f4b91eafbce56bd5a41",
+      "statement": "The context Lambda dispatches only the context lookup set and has no secret access; the memory Lambda dispatches only search_memory, reads its environment-specific database URL and OpenAI key, opens a store connection per invocation, and returns an empty result with a warning when memory tables are absent.",
+      "evidence": [
+        {
+          "resource": "repo://src/context_layer/lambda_handler.py#L1-L11",
+          "version": "repo-lines-v1:sha256:d58c05109870a3d8af97f79f7966b2f38ea4946e29b559d38041bb6ddbf5a311:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjZTRmODFjZTJlZTFjZjFhYmMxNDU5MjRjOWE1M2Q0MGQ4MDEzYWQ3ZDQ4MjQ2MGFlM2JlMzI1NTE4N2MwNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2MjdlMWU3MGEyMzMwNjkwZGM2ZTU0NDRmZjNmMGE0NjJmMTE5ZjI5NjlhZTljZWRlMmMxMjQ0M2M0NDEzNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/memory_store/lambda_handler.py#L1-L86",
+          "version": "repo-lines-v1:sha256:37c5bee0802034f00eb9195b8acc82b38a469192e72ff1052024c34600b90a7f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0MTlkNWUxMjQ2MWM2YWRlZTAwMjdhYTU3MTE2YjA1MDlkMmQ5NjFmNGU0MjkxNDAzNzQyYWI3YmEzNmI5YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYzY4N2ExOGZhODU5MGY0MTc5M2U0YzVkMjA0YzY0YzYwY2E5ZGRmZTFiNWIzYjQ0NWUzN2U5MGM2MzBlYTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tests/infra/test_lambda_targets.py#L37-L83",
+          "version": "repo-lines-v1:sha256:bee5b3c6a3b5467f22d0a00e99495510add3c47e8c6c5c3911d158511aa61d61:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4MjQzZWYzYmRjMjg5YWUxMWUwYzgwOTU3YTEzNDM1ZTE1MTdjYzE1ODRhOGFjZjRjN2RlMDQ2ZDgzNzgxNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZTk1YzllNTM1MzU1NmRmOTE4MDRjNTI1ODdlMjI0ZGI1YThmZDdlODU1MTc5ZDhlY2MwZTRkNjNmMGY4Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5Y2UyMzZlYmE0NzFhNzJmMmM2NjY2MTNmMzQ1MWJjNTg5NjJiZTUxODRlN2ZiYzFjNTg2ZGExOWYzZThiYTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_62dde8642afc43bdb79070e24f7b6e1e",
+      "statement": "Gateway Lambda target schemas are generated from callable signatures and target invocation validates the Gateway-selected tool name and inputs before dispatching, so unknown operations and invalid inputs become target refusals.",
+      "evidence": [
+        {
+          "resource": "repo://infra/tool_schemas.py#L1-L72",
+          "version": "repo-lines-v1:sha256:3cfe0eff5f914ac04c82fb9be2ec82c0c7369f2623e5be5af9ca61d69d2cce8c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkNmY5OTUzODMyMDZlMWE2YWZmMTcyZTgxM2UzYWY1ODEzNjdhODYzZjQ2Yzc3OGY1NjEyYzU1OGNiMzNjYmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3MDQ0YTI3NDljOTA4ZTY4MzU1NGE5MDJiMjkwOTJmN2ZlZjhhNjIyNDEwZGI2YTVhZWUyMTJlM2RhMjhjMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/insureco/lambda_target.py#L1-L48",
+          "version": "repo-lines-v1:sha256:97819efb0984a2b81d1d081510ac7df5736655cabe672832b2eab6b37cd7816a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZGQxZDFkZjVlMjExYzRkMjc2OGNlZDJhMWQ4Y2IzMmUwZWIwYjQ1YjBkNzNlNWYxMTM4MjU0NjBmNmU1MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZDVjMjBlNDQ3ZGIyMmExMGU2MDAyYmQ1OTYzOThjMWJiZmVjZmY1ZDEzMGU4YWJkY2U5NzA2ZWU0ZTZjODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e39d90d3f4664840a93442d49e17f940",
+      "statement": "The app function has default reserved concurrency 10, context and memory each have default reserved concurrency 5, and the explicit reservedConcurrency=off context removes those reservations; the functions are ARM64 Python 3.12 with active tracing and the documented memory and timeout settings.",
+      "evidence": [
+        {
+          "resource": "repo://infra/app.py#L23-L72",
+          "version": "repo-lines-v1:sha256:370011ecbcc2f841794d1f94a33226aaa0139cdfc2810d129265796e8cb1d7e3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNmFmZGU0NDdmMDU3NDgzMWZiOWRjZDg0NjQ4MDNlN2Q2MGYzYjkxNjgzMDE5OWY4OGNhNTg1NzViY2VmNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4Zjg4ZWQ0NDNmMzNhZDU1ZmFhNGFlN2U2NTFlNTAzNTEwODU0Y2FiYzQ4MzZhMjQ1MGY5Y2MxOTFhYjA4YjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5OGUxOWM5ODk4NWMyZDM2ZTA1ZjFlZGM0NGNhZDEyMTQ1ODFkNTk2NjEyMzA1YTg4MmQ1NDVjODBhNzg5MDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0MWMxYWUyOGIxY2M0MzU0MzA2ZTM0OGFiOTc3YWJiNzRiMTQyYzRmOWEwNTNhMzRhMDAyMzQzZTYwMTJjODkifQ"
+        },
+        {
+          "resource": "repo://infra/app_stack.py#L28-L50",
+          "version": "repo-lines-v1:sha256:30095f70aa8e5965da4eac450cfab098feed84cd820d95033e57a2f34f5d2116:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzZDdkYzBjYzliNjVhNDkyZTM1NDYyZmJjMTQ3YTQ5NjM0ZGUxMTRhYWJkNWJiMmY2N2JmODVjZDhlMDZjMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NmVjMmMwNGIwOWZmY2YzM2IwOWE3ZmFmOGI0OTg1NTQ1MjM0ZGQyYWIwYjI4OGYxZWMxYjIyY2FiMTRiZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyZWE1N2JlYTA0YWIwMTk2MzEyNGYzMTVlYWM4YWI5ZDkwNTJiMWY0YTU0NjE5MzUyZGU3MzI2ZDA5ZTcxYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhOTk4MjRmOWRjNGYxOGQwYzIwNjE3ZGQ0MTI1MThlNjMzNzFkYTllNmM1YmI3ODM3YTFlYzVlN2IzNTMzNzgifQ"
+        },
+        {
+          "resource": "repo://infra/gateway.py#L123-L180",
+          "version": "repo-lines-v1:sha256:c2f7c8c21cdae898857fe5236b54520a606a29e5e9c0a6073dccdef79a2b3a31:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZTA2MTg5ZmFhMGQ5ZmU1Mjk4ZDlhZTIzZjliZmNjZWRkMDc2MDdiZmQ0NjYzZjY3OWZhYjQ3YmU3NWQyOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0YzdiMThjMTY0NTk4MmVlMTI4NTIzZmQ3YzNjODAxMWZmZDk2Nzk1MmE5Zjc1OGI0Yzc3YmNjMGY0MTgzMjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzMjU1MDk2Zjc3NTlkOTVhNzRkNjU2MWM5ZmIyYWI4ZmMyOGU4MTg0Y2M4MWIyOGRiODBmYjU0ZDU3NWE3MTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkZmJhZjdhNDYwNTRkNTMyMDlhNWUwZTUxZDAyODViNjliNzJkYzZiNDkyNDk1MzI0YmNmN2NhMzg4ZTAwM2YifQ"
+        },
+        {
+          "resource": "repo://tests/infra/test_app_stack.py#L20-L42",
+          "version": "repo-lines-v1:sha256:8b3aa091cea87f87c5b745ac7c3690b2dd945bcdc223e4702e7b0f900443d45f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5NGQ2NjJlZTRjOWU2MTIyMDg3YjNlMzBlNTY4NjEwZTRiNGVjZDMwYmJmMTgzODk2ZTg1NTU2ODMyYTIzZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmNWZiOWNkYmY3ZDY5NDk3OTE0OTcxNmU4MDNjYjcxMDY5MjI2NzNlY2UxMTVhYjU1MzBkN2QwYTM4ZDgzMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3MWU5NmFmMzMyODdhNzVkZmJhMDk1MWE1NGUzNzBiZTAxMDIxZWQzZjFkOTJlMTYxZDQ2ZWYxNTcyMGYxOGMifQ"
+        },
+        {
+          "resource": "repo://tests/infra/test_lambda_targets.py#L16-L35",
+          "version": "repo-lines-v1:sha256:0d21eb7591820b4ad467482609af1a53a6f5ca4c66df107d40d026d2f212d316:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmMTU2MGFjMzlkNTNhM2M1MjE4ODg1NWQzNWFmM2E4MDQ2YjZhMzNmYjY3MjhlMjc0OWVhMzc0NjRmMTk5NmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMmNhNDM0YWQ5MTZjNWRmOTEzMDMxMTMzMDZjOTczMzg2ZTI2MmRhNmI2ZWIwZTIwNTNmYzU4OTRlNmU2NTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0OTg4ZjA5Yjk3YjEwZDc4OGVjOTQ2ZGQ4YTU0YTcwZDMyNGFmMTM4MjYwYTg2NjUxNzg0ZjU3MDhjNjNmZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1NDU5ZjE0MTc4MDZlOTQyNzkxYzVhYWEyYzRjY2EyZDVmM2RhMjI0MDQ3ZmY2YzQ5YWIwNjdkOTE5MDQ3MjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ba1f975e7ac54b60b2871a42a0fff893",
+      "statement": "Lambda assets are built locally for Python 3.12 ARM64 with locked dependency groups, repository-layout source copies, cache exclusion, and a pre-deployment 240 MiB unzipped-size check; the app bundle additionally builds dashboard pages.",
+      "evidence": [
+        {
+          "resource": "repo://infra/bundle.py#L1-L36",
+          "version": "repo-lines-v1:sha256:d520be7df64575e1281353cb2f551f7ce55227fd9b68bf6caa9fa4008655fcfc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzM2ZjZDg0MmI2NDcxZTNmYWUyNmJkYjJhYjE3NWNkZWMzNDg4ZjY5ZDY1YTQ4ZDA4MDQ4Y2FhZDc1NWJmODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MGM5NDZmOWExZmM1YjNhMWVkYmFlMWVlNGE3ZmFmNzQxNTk2MDM5MGRmMjU2NzRjYmM1MDgyMDIwMmQyZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjZjI2NjAzODU0ODI2ZjYwMWZiMDgwMDU2YWViNGY2ZDk0NjllYzk2OTM0MDZjMWI4MmU0NDU3MjEzNDA0Y2QifQ"
+        },
+        {
+          "resource": "repo://infra/bundle.py#L74-L181",
+          "version": "repo-lines-v1:sha256:d0bdbcca12a093e8344f73d23feff0ca60e72b40b9d5db6f254fe31f7c404186:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMzU1MjFjOTU0MWEzMzhjY2RmNWIzODFkZTE4Y2JkZTkwM2U5ZTJiNTM5MTg2NmRkY2YzYjZmNGIzMWY4Zjg1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1NzBjMDU0YmIxOWNjMDNmMGIxMWI1YmM2NjBkN2MzZDE0MDc5OTBiYzQ0ODQ3MDk0YWNjNzgwNzA0ZWI1NzcyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_1d7d2a907144499e904309a890283095",
+      "statement": "The worker injects traceparent with the bearer token, Gateway application logs are delivered to a seven-day log group, Gateway traces are delivered to X-Ray, and account Transaction Search indexes spans at 100 percent with retained configuration.",
+      "evidence": [
+        {
+          "resource": "repo://infra/account_stack.py#L20-L74",
+          "version": "repo-lines-v1:sha256:fe4e4553aa31b7516593c161684c3b8056c338ee34deffe1957f3d2175111885:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4YzQ0OTliNmYwMmU3OGQzNDJjMzJjOGE0N2ZkYTFhMDVjMTA3MTVlZTMzMzkyYWY3MTUzYTVjY2NiZDM5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiZTgwOTkzOTA5YTcyMzM0MzYyYTk1NWU5OGI1MGU3MzQwNTU2ZTVkMThhYzBhZjMwYTEwOTY4OTlkOGQ3ODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyOTgxNWM2YjNhZWEyMTEwYjZlYTgwZmRiYjE3NzJlOTQ0NjJiZjcwNTcyZTQ0MWU1ZWJhYjkxMGQyNzBkOGYifQ"
+        },
+        {
+          "resource": "repo://infra/gateway.py#L336-L359",
+          "version": "repo-lines-v1:sha256:9a879e458c0125f4f6173f789bef9355e0d604f1601d1fde06ff1f6f757102ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlYjU3NGRiMjQ4ZTEyZGNiYjk5NmJiOTRmNzFiY2E1ZGM4YjQ5YTgyMTVlZGNlM2YyNTQ3NGYzMDk2YmYwNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzYjA4YjIxODU2ZTFiMmExYTI0MmMwZTI1YzEzMzYxZWZjZDQ0YmFiZjQwOWYzYjEwN2I1NTVkM2MzZTA1YmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhZDBhZjc2MDExZjA5ZjE2YWYxYjIyYjY4ZTJhNDM0MjM4ZmZiYWUwMDEyMGE5ODRhY2ViZWJiMjRlYmZmZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/agent/gateway.py#L39-L51",
+          "version": "repo-lines-v1:sha256:38a7c79352732967aeddcc99b26bc2866506e680b6bb113797f5d874928ca1e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NjFjMjM5ODcyNjA2YjMxMGVhNzBmY2NkY2E3YzZiMDYwMzZjZWVmYTNmM2M1NThiYjcxMTgxOGVjZmU1NWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0ZWE0YWY3YzY4MGFhNDRlNmNiODA4MDFiMWU2N2M3OTc3NGI5MjFlYWU4MmJiYmJjMDBiZTI3NmVjNTExMzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyZWIzYmExNmE5MzU5YTYyOWY4NTU4ZDZkZGNlZmJhYmNjOTZjZTFkNWEzYWFlOWFiOGU1ODcwOTAzMDZmM2UifQ"
+        },
+        {
+          "resource": "repo://tests/infra/test_gateway.py#L141-L184",
+          "version": "repo-lines-v1:sha256:fc88da7b85444c755be131dd683bd6dfa2066450420afcb13e339c8bffda13d5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmODk2NjI3NjdlNzYxYjIxYzJmZTdlNWEwN2IyMDQ5MDc2YzRiM2ExZmMzZTk5MTFiODAzMjUxNjc0ZWM4MGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhNmZlMmNlNTc1NjQzZTFiMjQ0NjVjMzY4ZGNiNWRiYjNhNGZhMTZlYjE0ZmE4Y2VjMjQxNzIzYTYwNDgzN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2MzFhYzNmNDkxOTg2MGFhMjNkNTAwYmNhODc4NzAwMDljZDQwNWY2OTgzZDdjNTVkYTQwNmU2NWQ2ODY3NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a78d83a1b1eb4548a119f17eef29c5a3",
+      "statement": "MCP failures are distinguished by source: application status text becomes an application error, policy JSON-RPC refusal becomes a Gateway refusal, target validation or Lambda refusal remains a target error, and transport failure or a second authorization failure becomes a Gateway failure.",
+      "evidence": [
+        {
+          "resource": "repo://src/agent/gateway.py#L90-L116",
+          "version": "repo-lines-v1:sha256:b9ece981ad4c9795a0eab748f09c18ae7315f1675c7eb1ba86c8883a83e4519a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyZjMxZWM2NTQ2MmNmN2M1NmVlNTcwYzlkMmViYzNiYjFiYzMxMTgyODA1YzU3MTA1MGY2YWM5MmFmYjc2NDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmYzc5ZDhmMWNmOWFhMjY4OTQ1N2FhZjU0NTk5ZDdkMzliNzc4MmFkYTA4MTAxOTVhOTEwZTgzY2Q4MmVkZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiNTNmZTE0MDkxNGJjZmNhNWFmNjNjNTRiY2I2ZDA5ODQzNjFiOGY1MDBjNGI5OTRiYzgxZjU1NDlmMDIzMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViMzE5NWFhYmE1MTQ1ZGY2OWE4NWM3ZDViYjEyNjgxZTA3MDI1Y2Y3MWYxYTY2NTRkYTJkOWIyM2U5N2NhZWQifQ"
+        },
+        {
+          "resource": "repo://src/agent/mcp_calls.py#L22-L60",
+          "version": "repo-lines-v1:sha256:27e70cf84311577860d98870f779cd5dbb256eccb356cde2d90768aec7815b47:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3Nzg2ZGNhNzMwZDM5YjVjMTc3MTE1MzlkNGQyYzI4MDFjMzY2OTdkMDQ1YWJhNGMxM2EwNmIwMTY4ZTNhMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5NjNjOTBmOTdiNTJlNGMzNGJmODExM2ExYjUzMDNjMTQ4NDNkZmIzMjAzN2I2YjJjZTk0OWE1NmI5ODA4M2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4ZDU1MGYxZmMzYmFhYzM3NjNhOTE0Mzk4YTI1Y2U3MDYwMjQwMGRjOTk1ZmY5ZDYwNTg1NzY3ZmVmM2EzOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5M2ZhNWFmMTNmODg3NmFhNDEzM2JhZTlkNjgwYTM0ZTNkYzQxZGNhODg3MjdiZDZmNGJiMjU3YzZlN2RmOWIifQ"
+        },
+        {
+          "resource": "repo://tests/agent/test_gateway_route.py#L140-L225",
+          "version": "repo-lines-v1:sha256:9a50683b2589d401b64e67f452b10756d773cadfb1a8dfaca060c615e41b9911:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MGFlN2RlOGI0ZDUzNDBhZWEzOTgxOWQ5Mjg2NjI0OWNkNzI2N2I0M2Y4MmU4OTViZTI4NmNmMzVjNTUzZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzYTkxMDQwZWI4MGI2ZDljNWEyZmY0ZGNhOWFkYjdkOGYwMzcxYmFlOTM1NDQ0NDY4ZmYzZjZmYmE2NzE3NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0ZDU4MTQyZjFhMDFmNGViODhkOTRiNmU3MzFlMjg5OGZjY2U2NjJhY2E3ZWUxY2YwZTIxMWZmYjhiZmE2ZDgifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-16T13:02:04.825Z"
+  }
+}

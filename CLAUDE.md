@@ -26,3 +26,13 @@ When building a slice, also read its brief in `docs/briefs/`, the briefs' `READM
 ## Your role
 
 The documents in `docs/` are InsureCo's requirements. The user directs the work and reviews your plans and builds; you plan, build and check as `docs/PROCESS.md` describes. Undercover ([ed-donner/undercover](https://github.com/ed-donner/undercover) at `week3day3-end`) inspired this project and is the reference implementation; follow it except where a brief or an ADR says otherwise.
+
+Write your responses with ASD-STE100 Simplified Technical English.
+
+<!-- OPENWIKI:START -->
+
+## OpenWiki
+
+@AGENTS.md
+
+<!-- OPENWIKI:END -->
