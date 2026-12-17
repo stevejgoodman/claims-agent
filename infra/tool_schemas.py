@@ -1,5 +1,6 @@
-"""The Gateway's tool schemas for its two Lambda targets, made at synth from the
-signatures the functions check their inputs against.
+"""The Gateway's tool schemas for its three Lambda targets, made at synth: the
+context and memory targets' from the signatures their functions check inputs
+against, and the app target's from the app's own routes.
 
 The Gateway's schemas take only a type, a description, items, properties and the
 required list, so an enum's values go into its description and other constraints
@@ -12,6 +13,8 @@ from typing import Any
 from aws_cdk import aws_bedrockagentcore as agentcore
 from pydantic import TypeAdapter
 
+from backend.gateway_openapi import gateway_openapi
+from backend.main import make_app
 from context_layer.tools import LOOKUPS
 from memory_store.lambda_handler import MemoryTarget
 
@@ -70,3 +73,53 @@ def context_schema() -> agentcore.ToolSchema:
 def memory_schema() -> agentcore.ToolSchema:
     """Memory's search."""
     return tool_schema(MemoryTarget().tools())
+
+
+def resolved(schema: dict[str, Any], components: dict[str, Any]) -> dict[str, Any]:
+    """A schema with each `$ref` to a component put in its place."""
+    if "$ref" in schema:
+        name = schema["$ref"].rpartition("/")[2]
+        rest = {key: value for key, value in schema.items() if key != "$ref"}
+        return resolved({**components[name], **rest}, components)
+    found = dict(schema)
+    if "items" in found:
+        found["items"] = resolved(found["items"], components)
+    if "properties" in found:
+        found["properties"] = {
+            name: resolved(each, components)
+            for name, each in found["properties"].items()
+        }
+    return found
+
+
+def operation_inputs(
+    operation: dict[str, Any], components: dict[str, Any]
+) -> dict[str, Any]:
+    """An operation's path parameters and its body's fields side by side, as the
+    worker sends them."""
+    parameters = operation.get("parameters", [])
+    properties = {each["name"]: each["schema"] for each in parameters}
+    required = [each["name"] for each in parameters if each.get("required")]
+    body = operation.get("requestBody", {}).get("content", {})
+    if body:
+        fields = resolved(body["application/json"]["schema"], components)
+        properties |= fields["properties"]
+        required += fields.get("required", [])
+    return {"type": "object", "properties": properties, "required": required}
+
+
+def app_schema() -> agentcore.ToolSchema:
+    """The app's six operations, from its own routes and request models."""
+    document = gateway_openapi(make_app())
+    components = document["components"]["schemas"]
+    return agentcore.ToolSchema.from_inline(
+        [
+            agentcore.ToolDefinition(
+                name=operation["operationId"],
+                description=operation["description"].splitlines()[0],
+                input_schema=definition(operation_inputs(operation, components)),
+            )
+            for methods in document["paths"].values()
+            for operation in methods.values()
+        ]
+    )

@@ -76,3 +76,7 @@ def test_the_file_needs_the_key(client):
     assert response.status_code == 401
     del client.headers["X-API-Key"]
     assert client.get("/agent/openapi.json").status_code == 401
+
+
+def test_with_no_server_url_the_file_names_no_server():
+    assert "servers" not in gateway_openapi(app)

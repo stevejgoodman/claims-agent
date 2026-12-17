@@ -65,6 +65,15 @@ LAMBDA_TARGET_FILES = (
     "src/insureco/names.py",
     "src/insureco/lambda_target.py",
 )
+APP_TARGET_ZIP = Zip(
+    "app_target",
+    (
+        "src/app_target",
+        *LAMBDA_TARGET_FILES,
+        "src/insureco/app_operations.py",
+        "src/insureco/secret_store.py",
+    ),
+)
 CONTEXT_ZIP = Zip("context", ("src/context_layer", *LAMBDA_TARGET_FILES, "context"))
 MEMORY_ZIP = Zip(
     "memory",
@@ -173,7 +182,7 @@ def lambda_code(bundle: Bundle) -> lambda_.Code:
         bundling=cdk.BundlingOptions(
             image=RUNTIME.bundling_image,
             # CDK reuses a bundle whose source and options match, and every zip
-            # shares `src`: naming the zip here keeps the three apart.
+            # shares `src`: naming the zip here keeps them apart.
             environment={"INSURECO_ZIP": bundle.zip.group},
             # jsii.implements makes it an ILocalBundling, which ty can't see.
             local=bundle,  # ty: ignore[invalid-argument-type]

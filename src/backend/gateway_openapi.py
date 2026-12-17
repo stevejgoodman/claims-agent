@@ -14,8 +14,9 @@ from fastapi.routing import APIRoute, iter_route_contexts
 from insureco.app_operations import OPERATIONS
 
 
-def gateway_openapi(app: FastAPI, server_url: str) -> dict[str, Any]:
-    """Build the Gateway's OpenAPI file for the six operations at a server URL.
+def gateway_openapi(app: FastAPI, server_url: str | None = None) -> dict[str, Any]:
+    """Build the Gateway's OpenAPI file for the six operations, at a server URL
+    when one is given.
 
     The URL's trailing slash is dropped, since every path starts with one.
     """
@@ -29,7 +30,7 @@ def gateway_openapi(app: FastAPI, server_url: str) -> dict[str, Any]:
         title=f"{app.title}: the claim agent's tools",
         version=app.version,
         routes=routes,
-        servers=[{"url": server_url.rstrip("/")}],
+        servers=[{"url": server_url.rstrip("/")}] if server_url else None,
     )
     document["components"].pop("securitySchemes", None)
     for operations in document["paths"].values():

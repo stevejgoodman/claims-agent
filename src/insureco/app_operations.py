@@ -14,10 +14,10 @@ API_KEY_HEADER = "X-API-Key"
 TIMEOUT = 60
 # How the Gateway's app target passes on an app's failed answer, "Client error: API
 # request failed with status: 422 - {...}" or "Server error: …" for a 5xx, and how
-# the worker reads the status back from it.
+# the worker reads the status back from it, wherever the Gateway puts it in its text.
 FAILED = "{kind} error: API request failed with status: {status} - {body}"
 FAILED_STATUS = re.compile(
-    r"^(?:Client|Server) error: API request failed with status: (\d{3})\b"
+    r"(?:Client|Server) error: API request failed with status: (\d{3})\b"
 )
 
 # Method and path by operationId.

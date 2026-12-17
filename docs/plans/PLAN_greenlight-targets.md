@@ -53,9 +53,10 @@ This slice makes `app` a Lambda target with the same six tools, the same names a
 - [x] Review fixes: `request_of` URL-encodes `claim_id`, so it stays one path segment. The key header, the timeout, the 204 answer, and the failure text with the regex that reads it are in `insureco/app_operations.py`, which both callers use. The stand-in Gateway now runs the real `forward` for `app___…` tools.
 
 ### Phase 4: the infrastructure
-- [ ] `cdk synth --strict` passes, and `make check` passes.
-- [ ] A template test asserts: three Lambda targets named `app`, `context` and `memory`; no OpenAPI target; no `ApiKeyCredentialProvider`; the Gateway role may invoke exactly the three functions and read no secret; the `app` function may read only the gateway key's secret and has the Function URL in its environment; the policy engine is still LOG_ONLY.
-- [ ] A test checks that `app_schema()` lists the six tools, each with the input names the worker sends, and `claim_id` required on each.
+- [x] `cdk synth --strict` passes, and `make check` passes.
+- [x] A template test asserts: three Lambda targets named `app`, `context` and `memory`; no OpenAPI target; no `ApiKeyCredentialProvider`; the Gateway role may invoke exactly the three functions and read no secret; the `app` function may read only the gateway key's secret and has the Function URL in its environment; the policy engine is still LOG_ONLY.
+- [x] A test checks that `app_schema()` lists the six tools, each with the input names the worker sends, and `claim_id` required on each.
+- [x] Review fixes: the app target reserves the app's 10 copies (`APP_CONCURRENCY`, one constant for both), since every app call through the Gateway passes through it first. The status regex is no longer anchored to the start of the Gateway's text.
 
 ### Phase 5: docs
 - [ ] ADR 0011 written. TECH-STACK's "two routes" section, STATUS and `infra/README.md` describe the three Lambda targets and the header.
@@ -65,6 +66,7 @@ This slice makes `app` a Lambda target with the same six tools, the same names a
 - [ ] `cdk diff insureco-dev-app` shows only the target change, the new function and its role, and the removed credential provider. I show it to you before `cdk deploy insureco-dev-app`.
 - [ ] `insureco env pull --env dev`, then the worker starts on the Gateway route and lists the 14 tools.
 - [ ] `insureco work <the oldest waiting claim>` records a complete Decision through the Gateway, with steps named `app___…`, and its Payment is paid or held as before.
+- [ ] An app refusal through the new target reaches the worker with its status: the Gateway log shows the `isError` text for one app 4xx (such as `app___get_claim` on a claim with no open attempt, sent by hand with a token), and `status_of` reads its status.
 - [ ] The Gateway's log group shows that claim's calls with `clientSuppliedPolicySessionId` set, one ID for the attempt.
 - [ ] Greenlight's `agentcore.gateways list` shows `insureco-dev-gateway` with 14 tools and no unsupported target.
 - [ ] I report what the models and AWS cost.
