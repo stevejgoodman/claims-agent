@@ -7,8 +7,9 @@ from sqlalchemy import Connection, insert, literal, select, update
 
 from backend.database import now, run_claims, runs, worker
 from backend.enums import AttemptState, Route, RunKind, RunStatus
-from backend.gateway_openapi import OPERATIONS, gateway_openapi
+from backend.gateway_openapi import gateway_openapi
 from backend.main import app
+from insureco.app_operations import OPERATIONS
 from tests.backend.builders import add_attempt, add_run, start_body
 
 
@@ -276,5 +277,5 @@ def test_the_gateway_file_leaves_out_the_worker_routes():
         for path in document["paths"].values()
         for operation in path.values()
     }
-    assert operations == OPERATIONS
+    assert operations == set(OPERATIONS)
     assert not any(path.startswith("/agent/runs") for path in document["paths"])

@@ -22,11 +22,11 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
-from agent.app import OPERATIONS
 from agent.gateway import expected_tools
 from agent.mcp_calls import POLICY_REFUSED, McpServer
 from agent.tokens import Cognito
 from context_layer import lambda_handler as context_lambda
+from insureco.app_operations import request_of
 from insureco.lambda_target import call_tool
 from insureco.names import APP_TARGET, CONTEXT_TARGET, TOOL_SEPARATOR
 from memory_store.lambda_handler import MemoryTarget
@@ -113,13 +113,9 @@ class StandInGateway:
         return result(json.dumps(answer))
 
     def on_app(self, operation: str, inputs: dict[str, Any]) -> dict[str, Any]:
-        method, path = OPERATIONS[operation]
-        rest = {key: value for key, value in inputs.items() if key != "claim_id"}
+        sent = request_of(operation, inputs)
         response = self.app.request(
-            method,
-            path.format(claim_id=inputs["claim_id"]),
-            json=rest if method == "POST" else None,
-            headers={"X-API-Key": GATEWAY_KEY},
+            sent.method, sent.path, json=sent.body, headers={"X-API-Key": GATEWAY_KEY}
         )
         if response.is_error:
             text = APP_ERROR.format(status=response.status_code, body=response.text)

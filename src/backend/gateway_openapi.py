@@ -11,14 +11,7 @@ from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 from fastapi.routing import APIRoute, iter_route_contexts
 
-OPERATIONS = {
-    "get_claim",
-    "get_policy",
-    "get_claim_history",
-    "calculate_payout",
-    "record_decision",
-    "pay_claim",
-}
+from insureco.app_operations import OPERATIONS
 
 
 def gateway_openapi(app: FastAPI, server_url: str) -> dict[str, Any]:

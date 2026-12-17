@@ -1,8 +1,9 @@
 """The Gateway's OpenAPI file, and the API rules every `/agent` operation keeps."""
 
 from backend.api_rules import rule_breaks
-from backend.gateway_openapi import OPERATIONS, gateway_openapi
+from backend.gateway_openapi import gateway_openapi
 from backend.main import app
+from insureco.app_operations import OPERATIONS
 
 SIX = {
     "get_claim",
@@ -29,7 +30,7 @@ def schema_of_body(document: dict, operation: dict) -> dict:
 
 def test_the_file_holds_exactly_the_six_operations_and_keeps_the_rules(client):
     document = client.get("/agent/openapi.json").json()
-    assert set(operations_in(document)) == OPERATIONS == SIX
+    assert set(operations_in(document)) == set(OPERATIONS) == SIX
     assert rule_breaks(document) == []
 
 

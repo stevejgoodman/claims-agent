@@ -9,21 +9,12 @@ from typing import Any
 import httpx
 
 from agent import settings
+from insureco.app_operations import request_of
 
 TIMEOUT = 60
 RUN_STOPPED = "isn't running"
 # How long to wait before each new try when the app is throttled (a 429), in seconds.
 THROTTLE_WAITS = (1, 2, 4, 8)
-
-# The app's operations the claim agent's tools use: method and path by operationId.
-OPERATIONS = {
-    "get_claim": ("GET", "/agent/claims/{claim_id}"),
-    "get_policy": ("GET", "/agent/claims/{claim_id}/policy"),
-    "get_claim_history": ("GET", "/agent/claims/{claim_id}/history"),
-    "calculate_payout": ("POST", "/agent/claims/{claim_id}/payout"),
-    "record_decision": ("POST", "/agent/claims/{claim_id}/decision"),
-    "pay_claim": ("POST", "/agent/claims/{claim_id}/payment"),
-}
 
 
 class AppError(Exception):
@@ -99,10 +90,8 @@ class App:
     def call(self, operation: str, inputs: dict[str, Any]) -> Any:
         """Call one of the claim agent's six operations, by operationId. The claim
         id goes in the path and the rest in the body."""
-        method, path = OPERATIONS[operation]
-        rest = {key: value for key, value in inputs.items() if key != "claim_id"}
-        route = path.format(claim_id=inputs["claim_id"])
-        return self.request(method, route, rest if method == "POST" else None)
+        sent = request_of(operation, inputs)
+        return self.request(sent.method, sent.path, sent.body)
 
     def start_claim(
         self, claim_id: str, agent_version: str, trace_id: str, run_id: int | None
