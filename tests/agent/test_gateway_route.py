@@ -24,8 +24,9 @@ from agent.routes import Direct, GatewayFailed, Target
 from agent.tokens import AttemptToken
 from backend.database import attempts, now, setting_changes
 from backend.places import queue
+from insureco.app_operations import failure_text
 from tests.agent.helpers import call, context_for, run_tools, steps_of, the_reply
-from tests.agent.stand_in_gateway import APP_ERROR, StandInCognito, StandInGateway
+from tests.agent.stand_in_gateway import StandInCognito, StandInGateway
 from tests.agent.stubs import Screener, Script, approval, decline
 from tests.agent.test_claim_graph import customer_of, decision_of, payment_of
 
@@ -172,7 +173,7 @@ def test_an_app_422_reaches_the_model_as_the_gateways_text(context, seeded):
 
 
 def test_an_app_403_is_a_refusal_labelled_as_the_apps(context, gateway, seeded):
-    text = APP_ERROR.format(status=403, body='{"detail":"That claim isn\'t yours."}')
+    text = failure_text(403, '{"detail":"That claim isn\'t yours."}')
     gateway.errors["app___get_policy"] = text
     (message,) = run_tools(context, call("get_policy"))
 
@@ -183,8 +184,8 @@ def test_an_app_403_is_a_refusal_labelled_as_the_apps(context, gateway, seeded):
 
 
 def test_a_stopped_runs_409_ends_the_work(context, gateway):
-    gateway.errors["app___get_claim"] = APP_ERROR.format(
-        status=409, body='{"detail":"Run 3 isn\'t running, so it can\'t work it."}'
+    gateway.errors["app___get_claim"] = failure_text(
+        409, '{"detail":"Run 3 isn\'t running, so it can\'t work it."}'
     )
 
     with pytest.raises(AppError) as stopped:

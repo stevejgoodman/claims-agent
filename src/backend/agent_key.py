@@ -12,9 +12,9 @@ import secrets
 from fastapi import HTTPException, Request, Security
 from fastapi.security import APIKeyHeader
 
+from insureco.app_operations import API_KEY_HEADER
 from insureco.names import DIRECT, GATEWAY
 
-API_KEY_HEADER = "X-API-Key"
 KEYS = {DIRECT: "AGENT_DIRECT_KEY", GATEWAY: "AGENT_GATEWAY_KEY"}
 NEEDS_THE_KEY = "This needs the agent's API key."
 

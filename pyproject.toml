@@ -28,7 +28,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/backend", "src/agent", "src/evals", "src/context_layer", "src/memory_store", "src/insureco"]
+packages = ["src/backend", "src/agent", "src/evals", "src/context_layer", "src/memory_store", "src/insureco", "src/app_target"]
 
 [tool.uv]
 default-groups = ["dev", "server", "context", "memory", "infra"]

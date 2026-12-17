@@ -8,6 +8,8 @@ ROLES = (APP, AGENT, MEMORY)
 DIRECT, GATEWAY = "direct", "gateway"
 ROUTES = (DIRECT, GATEWAY)
 ENV_VARIABLE = "INSURECO_ENV"
+# Where the Gateway's app target finds the app: its Function URL.
+APP_URL_VARIABLE = "INSURECO_APP_URL"
 APP_URL_OUTPUT = "AppUrl"
 USER_POOL_OUTPUT = "CognitoUserPoolId"
 CLIENT_ID_OUTPUT = "CognitoClientId"

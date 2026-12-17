@@ -9,9 +9,8 @@ from typing import Any
 import httpx
 
 from agent import settings
-from insureco.app_operations import request_of
+from insureco.app_operations import API_KEY_HEADER, TIMEOUT, answer_of, request_of
 
-TIMEOUT = 60
 RUN_STOPPED = "isn't running"
 # How long to wait before each new try when the app is throttled (a 429), in seconds.
 THROTTLE_WAITS = (1, 2, 4, 8)
@@ -79,13 +78,11 @@ class App:
     def send(self, method: str, path: str, body: dict[str, Any] | None) -> Any:
         """Send one request, once."""
         response = self.client.request(
-            method, path, json=body, headers={"X-API-Key": settings.api_key()}
+            method, path, json=body, headers={API_KEY_HEADER: settings.api_key()}
         )
         if response.is_error:
             raise app_error(response.status_code, detail_of(response))
-        return (
-            None if response.status_code == HTTPStatus.NO_CONTENT else response.json()
-        )
+        return answer_of(response)
 
     def call(self, operation: str, inputs: dict[str, Any]) -> Any:
         """Call one of the claim agent's six operations, by operationId. The claim

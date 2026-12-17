@@ -5,7 +5,6 @@ token carrying its claim and customer, and each request carries the claim's
 policy session ID, so the Gateway's Policy can group the attempt's calls."""
 
 import json
-import re
 import uuid
 from typing import Any
 
@@ -19,14 +18,8 @@ from agent.mcp_calls import McpServer, Unauthorized
 from agent.routes import PAY_CLAIM, GatewayFailed, Target, TargetError
 from agent.tokens import AttemptToken, Cognito, cognito_from_environment
 from agent.tools import APP_TOOLS, CONTEXT_TOOLS, search_memory
+from insureco.app_operations import status_of
 from insureco.names import GATEWAY, tool_name
-
-# How the Gateway passes on an app's failed answer: "Client error: API request failed
-# with status: 422 - {...}", and "Server error: …" for a 5xx. The status is read
-# from it, and the text kept whole.
-APP_STATUS = re.compile(
-    r"^(?:Client|Server) error: API request failed with status: (\d{3})\b"
-)
 
 # The header the Gateway's Policy groups one task's calls by, and the namespace an
 # attempt's ID in it is made in.
@@ -55,9 +48,9 @@ def text_of(result: CallToolResult) -> str:
 def error_of(text: str) -> Exception:
     """An `isError` result as the route raises it: the app's status and the
     Gateway's words, or the words alone when no app answered."""
-    found = APP_STATUS.search(text)
-    if found:
-        return app_error(int(found.group(1)), text)
+    status = status_of(text)
+    if status is not None:
+        return app_error(status, text)
     return TargetError(text)
 
 

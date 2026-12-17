@@ -46,10 +46,11 @@ This slice makes `app` a Lambda target with the same six tools, the same names a
 - [x] `make check` passes.
 
 ### Phase 3: the `app` target's function
-- [ ] Tests call `lambda_handler.handler` with a fake Gateway context (`tests/gateway_context.py`) and an `httpx.MockTransport` app, for each of the six tools: the method, the path, the body and `X-API-Key` are right, and the answer is the app's JSON.
-- [ ] An app 403, 409, 422 and 500 each raise with `API request failed with status: <code> - <body>`, and a test passes that text through `error_of` and gets the same `AppError` status as today.
-- [ ] An unknown tool and a missing `claim_id` are refused with a plain sentence.
-- [ ] `make check` passes, with coverage at 80% or more.
+- [x] Tests call `lambda_handler.handler` with a fake Gateway context (`tests/gateway_context.py`) and an `httpx.MockTransport` app, for each of the six tools: the method, the path, the body and `X-API-Key` are right, and the answer is the app's JSON.
+- [x] An app 403, 409, 422 and 500 each raise with `API request failed with status: <code> - <body>`, and a test passes that text through `error_of` and gets the same `AppError` status as today.
+- [x] An unknown tool and a missing `claim_id` are refused with a plain sentence.
+- [x] `make check` passes, with coverage at 80% or more.
+- [x] Review fixes: `request_of` URL-encodes `claim_id`, so it stays one path segment. The key header, the timeout, the 204 answer, and the failure text with the regex that reads it are in `insureco/app_operations.py`, which both callers use. The stand-in Gateway now runs the real `forward` for `app___…` tools.
 
 ### Phase 4: the infrastructure
 - [ ] `cdk synth --strict` passes, and `make check` passes.

@@ -17,9 +17,9 @@ from constructs import Construct
 from log_groups import week_of_logs
 from tool_schemas import context_schema, memory_schema
 
-from backend.agent_key import API_KEY_HEADER
 from backend.gateway_openapi import gateway_openapi
 from backend.main import make_app
+from insureco.app_operations import API_KEY_HEADER
 from insureco.names import (
     AGENT_SCOPE,
     APP_TARGET,
