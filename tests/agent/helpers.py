@@ -27,13 +27,14 @@ def context_for(
     route unless another is given."""
     claim = app.call("get_claim", {"claim_id": claim_id})
     on = route or Direct(app, store)
+    thread = f"{claim_id}/test"
     return ClaimContext(
         claim_id=claim_id,
         customer_id=claim["customer_id"],
         evaluation=evaluation,
-        route=on.for_claim(claim_id, claim["customer_id"]),
+        route=on.for_claim(claim_id, claim["customer_id"], thread),
         decided_by=DECIDED_BY,
-        recorder=StepRecorder(app, claim_id, f"{claim_id}/test"),
+        recorder=StepRecorder(app, claim_id, thread),
         app=app,
         store=store,
     )

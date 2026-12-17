@@ -138,7 +138,7 @@ class Harness:
             claim_id=claim_id,
             customer_id=claim["customer_id"],
             evaluation=evaluation,
-            route=self.route.for_claim(claim_id, claim["customer_id"]),
+            route=self.route.for_claim(claim_id, claim["customer_id"], thread),
             decided_by=decided_by(),
             recorder=StepRecorder(self.app, claim_id, thread),
             app=self.app,

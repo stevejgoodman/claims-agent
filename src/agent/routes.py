@@ -55,8 +55,9 @@ class Route(Protocol):
 
     kind: str
 
-    def for_claim(self, claim_id: str, customer_id: str) -> "Route":
-        """The route one attempt on a claim takes."""
+    def for_claim(self, claim_id: str, customer_id: str, thread: str) -> "Route":
+        """The route one attempt on a claim takes, named by its checkpoint
+        thread."""
         ...
 
     def call(self, target: Target, operation: str, inputs: dict[str, Any]) -> Any:
@@ -78,7 +79,7 @@ class Direct:
         self.app = app
         self.store = store
 
-    def for_claim(self, claim_id: str, customer_id: str) -> "Direct":
+    def for_claim(self, claim_id: str, customer_id: str, thread: str) -> "Direct":
         """The direct route is the same for every attempt."""
         return self
 

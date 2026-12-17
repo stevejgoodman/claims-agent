@@ -66,7 +66,9 @@ def on_the_gateway(app, client, store):
     """A harness on the Gateway route that declines, and its stand-in Gateway."""
     gateway = StandInGateway(client, store)
     tokens = StandInCognito().cognito()
-    route = GatewayRoute(gateway.server(), tokens, AttemptToken(tokens, {}))
+    route = GatewayRoute(
+        gateway.server(), tokens, AttemptToken(tokens, {}), "start-up-session"
+    )
     kept = Persistence(InMemorySaver(), store)
     models = Models(Script(steps=decline()), Screener())
     return Harness(app, kept, models, route), gateway

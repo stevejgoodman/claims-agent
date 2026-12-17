@@ -21,8 +21,8 @@ This slice makes `app` a Lambda target with the same six tools, the same names a
 | `infra/tool_schemas.py` | `app_schema()`: the six tools' input schemas, made at synth from the app's own request models through `gateway_openapi`, with `claim_id` and the body's fields at the top level, as the Gateway gives them now. A test checks that each tool's inputs are the same names the worker sends. |
 | `infra/bundle.py` | A fourth zip, `app_target`, with only `httpx` and the two `insureco` modules it needs. |
 | `infra/gateway.py` | The `app` target becomes `add_lambda_target("App", gateway_target_name=APP_TARGET, …, tool_schema=app_schema())`. The OpenAPI target, the `ApiKeyCredentialProvider` and the `CredentialPrefix` override are removed, and so is the wildcard-secret acknowledgement, because nothing needs AgentCore Identity's secrets any more. `LambdaTargets` gains the function, which may read the gateway key's secret only. The Gateway's role may invoke the three functions. |
-| `src/agent/gateway.py` | `trace_headers` adds `x-amzn-bedrock-agentcore-policy-session-id`. `GatewayRoute.for_claim` takes the attempt's session ID, and the start-up check uses one of its own. |
-| `src/agent/harness.py` | `policy_session_of(attempt)`: a UUID5 of `thread_of(attempt)`. A resumed attempt keeps its session, and a new attempt gets a new one. |
+| `src/agent/gateway.py` | `policy_session_of(thread)`: a UUID5 of the attempt's checkpoint thread. A resumed attempt keeps its session, and a new attempt gets a new one. `trace_headers` adds `x-amzn-bedrock-agentcore-policy-session-id`. `GatewayRoute.for_claim` takes the attempt's thread and makes its session ID from it, and the start-up check uses one of its own. |
+| `src/agent/routes.py`, `src/agent/harness.py` | `Route.for_claim` takes the attempt's thread as well, and the harness passes it. The direct route ignores it. |
 | `docs/adr/0011-the-app-target-is-a-lambda.md` (new) | Why `app` stops being an OpenAPI target, and what the session ID is for. |
 | `docs/TECH-STACK.md`, `docs/STATUS.md`, `infra/README.md` | The three Lambda targets, the session header, the new zip. |
 
@@ -40,10 +40,10 @@ This slice makes `app` a Lambda target with the same six tools, the same names a
 - [x] `make check` passes, with no test changed except imports. (The review asked for `tests/insureco/test_app_operations.py`, which checks the table against the app's own routes and `request_of`'s bodies.)
 
 ### Phase 2: the policy session ID
-- [ ] `policy_session_of` gives the same ID for the same attempt and a different one for a new attempt; a test covers both, and one checks the ID matches `^[A-Za-z0-9-]{1,128}$`.
-- [ ] On the Gateway route, every request of an attempt carries the header with its ID. The stand-in Gateway in the tests records the headers, and a test checks a tool call and `pay_claim`.
-- [ ] The direct route sends no such header.
-- [ ] `make check` passes.
+- [x] `policy_session_of` gives the same ID for the same attempt and a different one for a new attempt; a test covers both, and one checks the ID matches `^[A-Za-z0-9-]{1,128}$`.
+- [x] On the Gateway route, every request of an attempt carries the header with its ID. The stand-in Gateway in the tests records the headers, and a test checks a tool call and `pay_claim`.
+- [x] The direct route sends no such header.
+- [x] `make check` passes.
 
 ### Phase 3: the `app` target's function
 - [ ] Tests call `lambda_handler.handler` with a fake Gateway context (`tests/gateway_context.py`) and an `httpx.MockTransport` app, for each of the six tools: the method, the path, the body and `X-API-Key` are right, and the answer is the app's JSON.
