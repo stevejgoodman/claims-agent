@@ -271,7 +271,7 @@ def test_a_copy_cant_be_worked_as_a_named_claim(client, set_b_claim, copy_of):
 
 
 def test_the_gateway_file_leaves_out_the_worker_routes():
-    document = gateway_openapi(app, "https://app.example.com")
+    document = gateway_openapi(app)
     operations = {
         operation["operationId"]
         for path in document["paths"].values()

@@ -2,7 +2,7 @@
 Gateway's MCP tools, so its Policy sees every call. Each attempt sends a Cognito
 token carrying its claim and customer, and each request carries the claim's
 `traceparent`, so the Gateway's spans join the claim's trace, and the attempt's
-policy session ID, so the Gateway's Policy can group the attempt's calls."""
+policy session ID, so the Gateway policy can group the attempt's calls."""
 
 import json
 import uuid
@@ -21,7 +21,7 @@ from agent.tools import APP_TOOLS, CONTEXT_TOOLS, search_memory
 from insureco.app_operations import status_of
 from insureco.names import GATEWAY, tool_name
 
-# The header the Gateway's Policy groups one task's calls by, and the namespace an
+# The header the Gateway policy groups one attempt's calls by, and the namespace an
 # attempt's ID in it is made in.
 POLICY_SESSION = "x-amzn-bedrock-agentcore-policy-session-id"
 POLICY_SESSIONS = uuid.uuid5(uuid.NAMESPACE_DNS, "policy-sessions.insureco")
