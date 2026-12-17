@@ -59,8 +59,8 @@ This slice makes `app` a Lambda target with the same six tools, the same names a
 - [x] Review fixes: the app target reserves the app's 10 copies (`APP_CONCURRENCY`, one constant for both), since every app call through the Gateway passes through it first. The status regex is no longer anchored to the start of the Gateway's text.
 
 ### Phase 5: docs
-- [ ] ADR 0011 written. TECH-STACK's "two routes" section, STATUS and `infra/README.md` describe the three Lambda targets and the header.
-- [ ] `make check` passes.
+- [x] ADR 0011 written. TECH-STACK's "two routes" section, STATUS and `infra/README.md` describe the three Lambda targets and the header.
+- [x] `make check` passes.
 
 ### Phase 6: live check (with your go-ahead)
 - [ ] `cdk diff insureco-dev-app` shows only the target change, the new function and its role, and the removed credential provider. I show it to you before `cdk deploy insureco-dev-app`.

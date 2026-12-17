@@ -32,7 +32,7 @@ npx cdk diff InsurecoDevApp -c env=dev
 npx cdk deploy InsurecoDevApp -c env=dev
 ```
 
-The app reserves 10 copies and each Lambda target 5. Each app call through the Gateway runs both the app target and the app. Lambda keeps a minimum of each account's concurrency unreserved, so an account whose limit is only 10 (the one behind the `AIOps` profile, for now) can reserve none. There, `diff` and `deploy` take `-c reservedConcurrency=off` (only `off` is recognised), which turns off all four reservations, and the account's own limit caps all its functions together at 10 at once:
+The app and the app target each reserve 10 copies, since each app call through the Gateway runs both, and the context and memory targets 5 each. Lambda keeps a minimum of each account's concurrency unreserved, so an account whose limit is only 10 (the one behind the `AIOps` profile, for now) can reserve none. There, `diff` and `deploy` take `-c reservedConcurrency=off` (only `off` is recognised), which turns off all four reservations, and the account's own limit caps all its functions together at 10 at once:
 
 ```
 npx cdk deploy InsurecoDevApp -c env=dev -c reservedConcurrency=off
