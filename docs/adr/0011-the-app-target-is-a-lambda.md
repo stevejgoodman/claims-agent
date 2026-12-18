@@ -15,6 +15,8 @@ We rejected:
 
 - Each app call on the Gateway route runs two Lambdas, the target and the app, and takes about 50 ms more. The target reserves the app's 10 copies. Where concurrency isn't reserved, as on the `AIOps` account, both count against the account's limit of 10.
 - A Lambda target's number input has not yet been checked to be a Cedar decimal in a policy, as the OpenAPI target's was. The `pay_claim` amount rule depends on it, so the Greenlight run that writes it checks it.
-- The Gateway's role reads no secret now. It invokes the three functions only, and the app target's function reads only the gateway key.
+- The Gateway's role reads no secret now. It invokes the three functions, and gets the Gateway's own workload identity token, which the Gateway gets on every tool call whatever the target. The app target's function reads only the gateway key.
+- Through a Lambda target, the Gateway hands back the function's exception as Lambda's error JSON, with a stack trace. The worker keeps only its `errorMessage`, so the model sees the same words as on the direct route.
+- AgentCore can't change a target from OpenAPI to Lambda in place, and the new target must keep the name `app`. An environment that still has the OpenAPI target is deployed twice: once without the `app` target, then with it.
 - ADR 0008 gave the OpenAPI target's API key as one reason against IAM auth on the Function URL. The other reason, browsers, still holds.
 - `GET /agent/openapi.json` is gone, since no target reads it. The app target's tool schemas are made at synth from the same document, built from the app's routes.

@@ -63,15 +63,16 @@ This slice makes `app` a Lambda target with the same six tools, the same names a
 - [x] `make check` passes.
 
 ### Phase 6: live check (with your go-ahead)
-- [ ] `cdk diff insureco-dev-app` shows only the target change, the new function and its role, and the removed credential provider. I show it to you before `cdk deploy insureco-dev-app`.
-- [ ] `insureco env pull --env dev`, then the worker starts on the Gateway route and lists the 14 tools.
-- [ ] `insureco work <the oldest waiting claim>` records a complete Decision through the Gateway, with steps named `app___…`, and its Payment is paid or held as before.
-- [ ] An app refusal through the new target reaches the worker with its status: the Gateway log shows the `isError` text for one app 4xx (such as `app___get_claim` on a claim with no open attempt, sent by hand with a token), and `status_of` reads its status.
-- [ ] The Gateway's log group shows that claim's calls with `clientSuppliedPolicySessionId` set, one ID for the attempt.
-- [ ] Greenlight's `agentcore.gateways list` shows `insureco-dev-gateway` with 14 tools and no unsupported target.
-- [ ] I report what the models and AWS cost.
-
-After this slice, the open Greenlight run is discarded and a new one started. It needs a few dispatches through the Gateway first, so that the recorded calls carry session IDs.
+- [x] `cdk diff insureco-dev-app` showed only the target change, the new function and its role, and the removed credential provider. I showed it to you before `cdk deploy insureco-dev-app`. The deploy failed and rolled back: AgentCore can't change a target from OpenAPI to Lambda in place, and the new target must keep the name `app`. With your OK, two deploys: one without the `app` target, then one with the Lambda target.
+- [x] `insureco env pull --env dev`, then the worker starts on the Gateway route and lists the 14 tools.
+- [x] `insureco work CLM-1001` recorded a complete Decision through the Gateway (approve, $420.00, 18 steps named `app___…` and `context___…`), and its Payment is paid. Dev's data was reset and seeded first, with your OK, since no claim was waiting.
+- [x] An app refusal through the new target reaches the worker with its status: `app___get_claim` on a claim with no open attempt, sent by hand with a token, answers `isError` with Lambda's error JSON, and `status_of` reads 409 from it.
+- [x] The Gateway's log group shows that claim's 18 calls with `clientSuppliedPolicySessionId` set, one ID for the attempt.
+- [x] Greenlight's `agentcore.gateways list` shows `insureco-dev-gateway` with 14 tools, no unsupported target, and its policy engine.
+- [x] Cost: the attempt's models cost $0.0017 (36,192 tokens in, 564 out). The Lambda, Gateway and log costs of a few dozen calls are under one cent.
+- [x] Fixes the check found:
+  - Every tool call failed with AccessDenied on `bedrock-agentcore:GetWorkloadAccessToken`. The Gateway gets its workload identity token on every call, whatever the target, and the construct granted it only with a credential provider. `AgentGateway.grant_workload_token` grants it on the Gateway's own workload identity only, and a template test checks it.
+  - Through a Lambda target, the Gateway hands back an exception as Lambda's error JSON, with a stack trace, and the model saw it word for word. The worker keeps only `errorMessage` (`gateway.message_of`), and the stand-in Gateway now wraps errors as the real one does.
 
 ## Not in this slice
 
