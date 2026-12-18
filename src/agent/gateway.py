@@ -45,6 +45,19 @@ def text_of(result: CallToolResult) -> str:
     )
 
 
+def message_of(text: str) -> str:
+    """An `isError` text without its wrapping: a Lambda target's exception comes
+    back as Lambda's error JSON, with a stack trace, and only its message is kept,
+    so the model sees the words the direct route gives it."""
+    try:
+        wrapped = json.loads(text)
+    except ValueError:
+        return text
+    if isinstance(wrapped, dict) and isinstance(wrapped.get("errorMessage"), str):
+        return wrapped["errorMessage"]
+    return text
+
+
 def error_of(text: str) -> Exception:
     """An `isError` result as the route raises it: the app's status and the
     Gateway's words, or the words alone when no app answered."""
@@ -112,7 +125,7 @@ class GatewayRoute:
         result = self.send(self.name(target, operation), inputs)
         text = text_of(result)
         if result.isError:
-            raise error_of(text)
+            raise error_of(message_of(text))
         try:
             return json.loads(text)
         except ValueError as error:

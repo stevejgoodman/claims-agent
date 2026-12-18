@@ -109,7 +109,7 @@ class StandInGateway:
                 tools = MemoryTarget(lambda: nullcontext(self.store)).tools()
                 answer = call_tool(tools, inputs, gateway_context(name))
         except Exception as error:  # the Gateway hands a Lambda's error back
-            return result(str(error), error=True)
+            return result(lambda_error(error), error=True)
         return result(json.dumps(answer))
 
     def app_with_gateway_key(self) -> httpx.Client:
@@ -156,6 +156,19 @@ class StandInGateway:
 
     def server(self) -> McpServer:
         return McpServer(URL, self.client_factory())
+
+
+def lambda_error(error: Exception) -> str:
+    """A Lambda target's exception, as the real Gateway hands it back: Lambda's
+    error JSON, with a stack trace."""
+    return json.dumps(
+        {
+            "errorMessage": str(error),
+            "errorType": type(error).__name__,
+            "requestId": "00000000-0000-0000-0000-000000000000",
+            "stackTrace": ['  File "/var/task/src/handler.py", line 1, in handler\n'],
+        }
+    )
 
 
 def result(text: str, error: bool = False) -> dict[str, Any]:

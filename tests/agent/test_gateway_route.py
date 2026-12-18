@@ -16,6 +16,7 @@ from agent.gateway import (
     POLICY_SESSION,
     GatewayRoute,
     expected_tools,
+    message_of,
     policy_session_of,
 )
 from agent.harness import Harness, Models
@@ -156,6 +157,20 @@ def test_lookups_and_memory_go_to_their_targets(context, gateway, seeded):
 
 
 # Every answer the Gateway can give
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ('{"errorMessage": "No.", "errorType": "AppFailed", "stackTrace": []}', "No."),
+        ("Plain words from the Gateway.", "Plain words from the Gateway."),
+        ('{"detail": "not a Lambda error"}', '{"detail": "not a Lambda error"}'),
+        ('["errorMessage"]', '["errorMessage"]'),
+        ('{"errorMessage": 3}', '{"errorMessage": 3}'),
+    ],
+)
+def test_only_a_lambda_errors_message_is_kept(text, message):
+    assert message_of(text) == message
 
 
 def test_an_app_422_reaches_the_model_as_the_gateways_text(context, seeded):
