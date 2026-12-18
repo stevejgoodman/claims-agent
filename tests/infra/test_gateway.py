@@ -156,6 +156,24 @@ def test_the_role_invokes_only_the_three_functions_and_reads_no_secret():
         assert "*" not in actions_of(statement)
 
 
+def test_the_role_may_get_a_workload_token_for_the_gateway_only():
+    # The Gateway gets a workload identity token on every tool call, whatever
+    # the target: without it, every call fails with AccessDenied.
+    found = template()
+    _, gateway = one(found, "AWS::BedrockAgentCore::Gateway")
+    granted = [
+        statement
+        for statement in role_statements(found, gateway["RoleArn"])
+        if "bedrock-agentcore:GetWorkloadAccessToken" in actions_of(statement)
+    ]
+
+    assert len(granted) == 1
+    assert actions_of(granted[0]) == ["bedrock-agentcore:GetWorkloadAccessToken"]
+    resources = json.dumps(granted[0]["Resource"])
+    assert "workload-identity-directory/default" in resources
+    assert "workload-identity/insureco-dev-gateway-*" in resources
+
+
 def test_its_logs_are_kept_7_days_and_its_traces_go_to_x_ray():
     found = template()
     sources = {

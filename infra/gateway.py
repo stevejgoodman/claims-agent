@@ -10,6 +10,7 @@ from typing import cast
 import aws_cdk as cdk
 from aws_cdk import aws_bedrockagentcore as agentcore
 from aws_cdk import aws_cognito as cognito
+from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_logs as logs
 from aws_cdk import aws_secretsmanager as secretsmanager
@@ -294,6 +295,7 @@ class AgentGateway(Construct):
             lambda_function=targets.memory,  # ty: ignore[invalid-argument-type] (jsii's IFunction)
             tool_schema=memory_schema(),
         )
+        self.grant_workload_token(env_name)
         agentcore.Policy(
             self,
             "Placeholder",
@@ -311,6 +313,25 @@ class AgentGateway(Construct):
         # A Gateway made here always has its URL; only an imported one may not.
         url = cast(str, self.gateway.gateway_url)
         cdk.CfnOutput(stack, GATEWAY_URL_OUTPUT, value=url)
+
+    def grant_workload_token(self, env_name: str) -> None:
+        """Let the Gateway get its own workload identity token, which it does on
+        every tool call, whatever the target. The construct grants this only with
+        a credential provider, and our three Lambda targets use none (ADR 0011)."""
+        stack = cdk.Stack.of(self)
+        directory = (
+            f"arn:{stack.partition}:bedrock-agentcore:{stack.region}:"
+            f"{stack.account}:workload-identity-directory/default"
+        )
+        self.gateway.role.add_to_principal_policy(
+            iam.PolicyStatement(
+                actions=["bedrock-agentcore:GetWorkloadAccessToken"],
+                resources=[
+                    directory,
+                    f"{directory}/workload-identity/{gateway_name(env_name)}-*",
+                ],
+            )
+        )
 
     def deliver_logs_and_traces(self, env_name: str) -> None:
         """Send the Gateway's logs to a log group kept 7 days, and its traces to
