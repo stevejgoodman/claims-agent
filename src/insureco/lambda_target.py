@@ -1,4 +1,4 @@
-"""What the Gateway's two Lambda targets share: the Gateway invokes a function with a
+"""What the Gateway's Lambda targets share: the Gateway invokes a function with a
 tool's inputs as the event and the tool's name in the client context, and a tool
 that refuses raises with a plain sentence, which the Gateway hands back as the
 tool's error."""

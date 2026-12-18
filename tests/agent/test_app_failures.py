@@ -19,8 +19,9 @@ from agent.tokens import AttemptToken
 from backend import main
 from backend.database import attempts
 from backend.seed import reset, seed
+from insureco.app_operations import failure_text
 from tests.agent.helpers import steps_of
-from tests.agent.stand_in_gateway import APP_ERROR, StandInCognito, StandInGateway
+from tests.agent.stand_in_gateway import StandInCognito, StandInGateway
 from tests.agent.stubs import Responder, Screener, Script, decline, declines, reply
 from tests.agent.test_claim_graph import decision_of, kinds
 from tests.agent.test_worker import QUICK, a_run, attempt_states, oldest, worker_of
@@ -66,7 +67,9 @@ def on_the_gateway(app, client, store):
     """A harness on the Gateway route that declines, and its stand-in Gateway."""
     gateway = StandInGateway(client, store)
     tokens = StandInCognito().cognito()
-    route = GatewayRoute(gateway.server(), tokens, AttemptToken(tokens, {}))
+    route = GatewayRoute(
+        gateway.server(), tokens, AttemptToken(tokens, {}), "start-up-session"
+    )
     kept = Persistence(InMemorySaver(), store)
     models = Models(Script(steps=decline()), Screener())
     return Harness(app, kept, models, route), gateway
@@ -166,7 +169,7 @@ def test_a_throttle_through_the_gateway_that_passes_is_decided_on_one_attempt(
 ):
     harness, gateway = on_the_gateway
     name = "app___record_decision"
-    gateway.errors[name] = APP_ERROR.format(status=429, body=THROTTLED)
+    gateway.errors[name] = failure_text(429, THROTTLED)
     gateway.error_times[name] = TRIES - 1
 
     outcome = harness.work(queued, None, evaluation=False)
@@ -181,7 +184,7 @@ def test_a_throttle_through_the_gateway_that_outlasts_the_waits_is_a_rate_limit(
     on_the_gateway, seeded, queued, name
 ):
     harness, gateway = on_the_gateway
-    gateway.errors[name] = APP_ERROR.format(status=429, body=THROTTLED)
+    gateway.errors[name] = failure_text(429, THROTTLED)
 
     with pytest.raises(AppRateLimited):
         harness.work(queued, None, evaluation=False)

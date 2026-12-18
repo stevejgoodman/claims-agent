@@ -11,7 +11,13 @@ from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_secretsmanager as secretsmanager
 from bundle import APP_ZIP, PYTHONPATH, RUNTIME, Bundle, lambda_code
 from constructs import Construct
-from gateway import AgentClient, AgentGateway, Backends, LambdaTargets
+from gateway import (
+    APP_CONCURRENCY,
+    AgentClient,
+    AgentGateway,
+    AppAt,
+    LambdaTargets,
+)
 from log_groups import week_of_logs
 
 from insureco.names import (
@@ -27,7 +33,6 @@ from insureco.names import (
 HANDLER = "backend.lambda_handler.handler"
 MEMORY_MB = 1024
 TIMEOUT = cdk.Duration.seconds(60)
-RESERVED_CONCURRENCY = 10
 KEY_LENGTH = 40
 
 
@@ -53,7 +58,7 @@ class InsurecoApp(cdk.Stack):
             memory_size=MEMORY_MB,
             timeout=TIMEOUT,
             reserved_concurrent_executions=(
-                RESERVED_CONCURRENCY if reserve_concurrency else None
+                APP_CONCURRENCY if reserve_concurrency else None
             ),
             environment={ENV_VARIABLE: env_name, "PYTHONPATH": PYTHONPATH},
             log_group=log_group,
@@ -85,6 +90,7 @@ class InsurecoApp(cdk.Stack):
             self,
             "LambdaTargets",
             env_name=env_name,
+            app=AppAt(url.url, keys[GATEWAY]),
             reserve_concurrency=reserve_concurrency,
         )
         AgentGateway(
@@ -92,5 +98,5 @@ class InsurecoApp(cdk.Stack):
             "AgentGateway",
             env_name=env_name,
             client=client,
-            backends=Backends(url.url, keys[GATEWAY], targets),
+            targets=targets,
         )

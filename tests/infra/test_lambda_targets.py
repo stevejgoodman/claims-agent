@@ -1,30 +1,32 @@
-"""``insureco-dev-app``'s context and memory functions, the Gateway's Lambda
-targets, and the empty OpenAI key secret."""
+"""``insureco-dev-app``'s app target, context and memory functions, the Gateway's
+Lambda targets, and the empty OpenAI key secret."""
 
 import pytest
 
 from tests.infra.dev_app import actions_of, function_with, role_statements, template
 
+APP_TARGET = "app_target.lambda_handler.handler"
 CONTEXT = "context_layer.lambda_handler.handler"
 MEMORY = "memory_store.lambda_handler.handler"
 PYTHONPATH = "/var/task/src:/var/runtime"
 
 
 @pytest.mark.parametrize(
-    ("handler", "memory_mb", "timeout"), [(CONTEXT, 512, 30), (MEMORY, 1024, 60)]
+    ("handler", "memory_mb", "timeout", "reserved"),
+    [(APP_TARGET, 256, 70, 10), (CONTEXT, 512, 30, 5), (MEMORY, 1024, 60, 5)],
 )
-def test_each_function_has_the_briefs_settings(handler, memory_mb, timeout):
+def test_each_function_has_its_settings(handler, memory_mb, timeout, reserved):
     props = function_with(template(), handler)
 
     assert props["Runtime"] == "python3.12"
     assert props["Architectures"] == ["arm64"]
     assert props["MemorySize"] == memory_mb
     assert props["Timeout"] == timeout
-    assert props["ReservedConcurrentExecutions"] == 5
+    assert props["ReservedConcurrentExecutions"] == reserved
     assert props["TracingConfig"] == {"Mode": "Active"}
 
 
-@pytest.mark.parametrize("handler", [CONTEXT, MEMORY])
+@pytest.mark.parametrize("handler", [APP_TARGET, CONTEXT, MEMORY])
 def test_reserved_concurrency_can_be_switched_off(handler):
     props = function_with(template(reserve_concurrency=False), handler)
 

@@ -34,10 +34,10 @@ What Phase 2 is built with, and where each part runs. The app and the agent's to
 The claim agent's tool calls, its Payments, the security check's read of the claim and a security referral's Decision reach the app, the context layer and memory on one of two routes, fixed for each worker when it starts:
 
 - **Direct**, with `GATEWAY_URL` unset: the app over HTTP with the direct agent key, and the context layer and memory in-process.
-- **Through the Gateway**, with `GATEWAY_URL` set: an Amazon Bedrock AgentCore Gateway, reached over MCP (streamable HTTP) with `langchain-mcp-adapters`. Each attempt gets its own Cognito client-credentials token carrying its claim and customer (ADR 0002). The Gateway's three targets are:
-  - `app`, the app's six operations from its OpenAPI file, called with the gateway agent key;
-  - `context`, a Lambda over the seven context-layer lookups;
-  - `memory`, a Lambda that searches memory on Aurora as the read-only `insureco_memory` role (ADR 0001).
+- **Through the Gateway**, with `GATEWAY_URL` set: an Amazon Bedrock AgentCore Gateway, reached over MCP (streamable HTTP) with `langchain-mcp-adapters`. Each attempt gets its own Cognito client-credentials token carrying its claim and customer (ADR 0002), and sends its own policy session ID in `x-amzn-bedrock-agentcore-policy-session-id` on every request, which only groups its calls (ADR 0011). The Gateway's three targets are all Lambdas:
+  - `app`, which sends the app's six operations on to its Function URL with the gateway agent key (ADR 0011);
+  - `context`, over the seven context-layer lookups;
+  - `memory`, which searches memory on Aurora as the read-only `insureco_memory` role (ADR 0001).
 
   Its Policy engine runs one placeholder policy in LOG_ONLY mode.
 
@@ -46,7 +46,7 @@ The worker's own records stay direct on both routes: starting and failing attemp
 ## Infrastructure: `infra/`
 
 - CDK in Python (ADR 0010), deployed from the laptop with the `AIOps` SSO profile in us-east-1. Its Lambda zips are built locally with npm and uv, with no Docker.
-- Three stacks: `insureco-account` (Transaction Search and a budget), `insureco-dev-data` (Aurora and the role secrets) and `insureco-dev-app` (the app, Cognito, the two Lambda targets and the Gateway).
+- Three stacks: `insureco-account` (Transaction Search and a budget), `insureco-dev-data` (Aurora and the role secrets) and `insureco-dev-app` (the app, Cognito, the three Lambda targets and the Gateway).
 - Every stack, secret and output name is written once, in `src/insureco/names.py`.
 
 ## Traces

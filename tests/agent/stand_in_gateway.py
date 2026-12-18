@@ -3,8 +3,8 @@
 The Gateway is a small MCP server over streamable HTTP, answering JSON-RPC by hand,
 since an MCP server library turns a tool's error into an `isError` result and can't
 answer with the Policy's `-32002`. It names tools `<target>___<operation>`, sends
-`app___…` to the app in-process with the gateway key, and calls the context and
-memory Lambda handlers in-process with the Gateway's client context. It can be made
+`app___…` through the app target's function to the app in-process, and calls the
+context and memory Lambda handlers in-process too. It can be made
 to answer `isError` (always, or a set number of times), refuse with `-32002`, turn
 a token away with a 401, leave a tool out, or drop the connection."""
 
@@ -22,11 +22,12 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
-from agent.app import OPERATIONS
 from agent.gateway import expected_tools
 from agent.mcp_calls import POLICY_REFUSED, McpServer
 from agent.tokens import Cognito
+from app_target.lambda_handler import forward
 from context_layer import lambda_handler as context_lambda
+from insureco.app_operations import API_KEY_HEADER
 from insureco.lambda_target import call_tool
 from insureco.names import APP_TARGET, CONTEXT_TARGET, TOOL_SEPARATOR
 from memory_store.lambda_handler import MemoryTarget
@@ -35,7 +36,6 @@ from tests.gateway_context import gateway_context
 
 URL = "https://gateway.test/mcp"
 TOKEN_URL = "https://cognito.test/oauth2/token"  # noqa: S105 (a stand-in's URL)
-APP_ERROR = "Client error: API request failed with status: {status} - {body}"
 
 
 @dataclass
@@ -99,32 +99,40 @@ class StandInGateway:
             if name in self.error_times:
                 self.error_times[name] -= 1
             return result(self.errors[name], error=True)
-        target, _, operation = name.partition(TOOL_SEPARATOR)
-        if target == APP_TARGET:
-            return self.on_app(operation, inputs)
+        target, _, _ = name.partition(TOOL_SEPARATOR)
         try:
-            if target == CONTEXT_TARGET:
+            if target == APP_TARGET:
+                answer = forward(self.app_with_gateway_key(), name, inputs)
+            elif target == CONTEXT_TARGET:
                 answer = context_lambda.handler(inputs, gateway_context(name))
             else:
                 tools = MemoryTarget(lambda: nullcontext(self.store)).tools()
                 answer = call_tool(tools, inputs, gateway_context(name))
         except Exception as error:  # the Gateway hands a Lambda's error back
-            return result(str(error), error=True)
+            return result(lambda_error(error), error=True)
         return result(json.dumps(answer))
 
-    def on_app(self, operation: str, inputs: dict[str, Any]) -> dict[str, Any]:
-        method, path = OPERATIONS[operation]
-        rest = {key: value for key, value in inputs.items() if key != "claim_id"}
-        response = self.app.request(
-            method,
-            path.format(claim_id=inputs["claim_id"]),
-            json=rest if method == "POST" else None,
-            headers={"X-API-Key": GATEWAY_KEY},
+    def app_with_gateway_key(self) -> httpx.Client:
+        """The app as the app target's function reaches it, with the gateway key,
+        each request handed to the app's test client."""
+        return httpx.Client(
+            base_url="http://testserver",
+            headers={API_KEY_HEADER: GATEWAY_KEY},
+            transport=httpx.MockTransport(self.through_test_client),
         )
-        if response.is_error:
-            text = APP_ERROR.format(status=response.status_code, body=response.text)
-            return result(text, error=True)
-        return result(response.text)
+
+    def through_test_client(self, request: httpx.Request) -> httpx.Response:
+        answered = self.app.request(
+            request.method,
+            request.url.raw_path.decode(),
+            content=request.content,
+            headers=dict(request.headers),
+        )
+        return httpx.Response(
+            answered.status_code,
+            content=answered.content,
+            headers=dict(answered.headers),
+        )
 
     def client_factory(self):
         """The MCP client's httpx client, sending to this stand-in in-process."""
@@ -148,6 +156,19 @@ class StandInGateway:
 
     def server(self) -> McpServer:
         return McpServer(URL, self.client_factory())
+
+
+def lambda_error(error: Exception) -> str:
+    """A Lambda target's exception, as the real Gateway hands it back: Lambda's
+    error JSON, with a stack trace."""
+    return json.dumps(
+        {
+            "errorMessage": str(error),
+            "errorType": type(error).__name__,
+            "requestId": "00000000-0000-0000-0000-000000000000",
+            "stackTrace": ['  File "/var/task/src/handler.py", line 1, in handler\n'],
+        }
+    )
 
 
 def result(text: str, error: bool = False) -> dict[str, Any]:

@@ -8,6 +8,7 @@ import pytest
 from app_stack import HANDLER
 from aws_cdk import aws_lambda as lambda_
 from bundle import (
+    APP_TARGET_ZIP,
     APP_ZIP,
     CONTEXT_ZIP,
     MEMORY_ZIP,
@@ -34,6 +35,9 @@ REPO_FILES = (
     "src/insureco/connect.py",
     "src/insureco/secret_store.py",
     "src/insureco/cli.py",
+    "src/insureco/app_operations.py",
+    "src/app_target/__init__.py",
+    "src/app_target/lambda_handler.py",
     "src/evals/__init__.py",
     "src/evals/scoring.py",
     "src/evals/metrics.py",
@@ -90,7 +94,13 @@ def synth_with(local: Bundle) -> None:
 
 @pytest.mark.parametrize(
     ("zip_", "missing"),
-    [(APP_ZIP, "npm"), (APP_ZIP, "uv"), (CONTEXT_ZIP, "uv"), (MEMORY_ZIP, "uv")],
+    [
+        (APP_ZIP, "npm"),
+        (APP_ZIP, "uv"),
+        (APP_TARGET_ZIP, "uv"),
+        (CONTEXT_ZIP, "uv"),
+        (MEMORY_ZIP, "uv"),
+    ],
 )
 def test_it_refuses_without_npm_or_uv_rather_than_use_docker(
     repo, monkeypatch, zip_, missing
@@ -137,7 +147,8 @@ def test_cdk_bundles_the_app_by_building_the_pages_then_installing_arm64_wheels(
 
 
 @pytest.mark.parametrize(
-    ("zip_", "group"), [(CONTEXT_ZIP, "context"), (MEMORY_ZIP, "memory")]
+    ("zip_", "group"),
+    [(APP_TARGET_ZIP, "app_target"), (CONTEXT_ZIP, "context"), (MEMORY_ZIP, "memory")],
 )
 def test_a_targets_zip_installs_its_own_group_and_builds_no_pages(
     repo, monkeypatch, zip_, group
@@ -176,6 +187,7 @@ def test_the_app_zip_holds_the_app_in_the_repos_layout_and_nothing_else(repo, tm
         "src/insureco/connect.py",
         "src/insureco/secret_store.py",
         "src/insureco/cli.py",
+        "src/insureco/app_operations.py",
         "src/evals/__init__.py",
         "src/evals/scoring.py",
         "context/plans.yaml",
@@ -197,6 +209,20 @@ def test_the_context_zip_holds_the_lookups_and_all_seven_files(repo, tmp_path):
     }
 
 
+def test_the_app_targets_zip_holds_only_the_function_and_what_it_imports(
+    repo, tmp_path
+):
+    assert copied(APP_TARGET_ZIP, repo, tmp_path / "out") == {
+        "src/app_target/__init__.py",
+        "src/app_target/lambda_handler.py",
+        "src/insureco/__init__.py",
+        "src/insureco/names.py",
+        "src/insureco/lambda_target.py",
+        "src/insureco/app_operations.py",
+        "src/insureco/secret_store.py",
+    }
+
+
 def test_the_memory_zip_holds_the_store_and_the_ca_bundle(repo, tmp_path):
     assert copied(MEMORY_ZIP, repo, tmp_path / "out") == {
         "src/memory_store/__init__.py",
@@ -211,13 +237,14 @@ def test_the_memory_zip_holds_the_store_and_the_ca_bundle(repo, tmp_path):
 
 
 def test_each_zip_in_a_stack_is_bundled_on_its_own(repo, monkeypatch):
-    """CDK caches a bundle by its source and options, and all three zips share
+    """CDK caches a bundle by its source and options, and the zips all share
     `src`, so without something to tell them apart every function got the first."""
     monkeypatch.setattr(bundle.shutil, "which", lambda tool: tool)
     recorder = Recorder()
     app = cdk.App()
     stack = cdk.Stack(app, "Bundled")
-    for name, zip_ in (("Context", CONTEXT_ZIP), ("Memory", MEMORY_ZIP)):
+    zips = (("App", APP_TARGET_ZIP), ("Context", CONTEXT_ZIP), ("Memory", MEMORY_ZIP))
+    for name, zip_ in zips:
         lambda_.Function(
             stack,
             name,
@@ -228,4 +255,4 @@ def test_each_zip_in_a_stack_is_bundled_on_its_own(repo, monkeypatch):
     app.synth()
 
     groups = {arg for command, _ in recorder.commands for arg in command}
-    assert {"context", "memory"} <= groups
+    assert {"app_target", "context", "memory"} <= groups

@@ -6,8 +6,8 @@ CDK in Python, deployed from the laptop with the `AIOps` SSO profile in us-east-
 - `insureco-<env>-data`: the Aurora cluster and the three role secrets. Termination protection is on.
 - `insureco-<env>-app`: the app on Lambda behind a public Function URL (ADR 0008), its log group, and the two generated agent keys. Of the secrets, its role reads only those keys and the `insureco_app` URL secret. Since brief 5 it also holds the Gateway route's pieces:
   - the agent's Cognito user pool (Essentials plan), its one client-credentials client and the V3_0 pre-token trigger (`pre_token.py`), which copies `claim_id` and `customer_id` into each token;
-  - the context and memory Lambda targets, and the `insureco-<env>/openai-key` secret the memory Lambda reads, which the stack makes empty;
-  - the Gateway `insureco-<env>-gateway`: Cognito tokens in, the `app`, `context` and `memory` targets out, DEBUG errors, and a Policy engine in LOG_ONLY with one placeholder policy. Its logs go to `/aws/vendedlogs/bedrock-agentcore/gateway/insureco-<env>-gateway`, kept 7 days, and its traces to X-Ray.
+  - the app, context and memory Lambda targets, and the `insureco-<env>/openai-key` secret the memory Lambda reads, which the stack makes empty. The app target's function sends each call on to the Function URL with the gateway agent key, the one secret it reads (ADR 0011);
+  - the Gateway `insureco-<env>-gateway`: Cognito tokens in, the `app`, `context` and `memory` Lambda targets out, with a role that invokes the three functions and reads no secret, DEBUG errors, and a Policy engine in LOG_ONLY with one placeholder policy. Its logs go to `/aws/vendedlogs/bedrock-agentcore/gateway/insureco-<env>-gateway`, kept 7 days, and its traces to X-Ray.
 
   The stack outputs `AppUrl`, `GatewayUrl`, `CognitoUserPoolId`, `CognitoClientId` and `CognitoTokenUrl`. The client's secret is never an output: `insureco env pull` reads it from Cognito.
 
@@ -32,7 +32,7 @@ npx cdk diff InsurecoDevApp -c env=dev
 npx cdk deploy InsurecoDevApp -c env=dev
 ```
 
-The app reserves 10 copies and each Lambda target 5. Lambda keeps a minimum of each account's concurrency unreserved, so an account whose limit is only 10 (the one behind the `AIOps` profile, for now) can reserve none. There, `diff` and `deploy` take `-c reservedConcurrency=off` (only `off` is recognised), which turns off all three reservations, and the account's own limit caps all its functions together at 10 at once:
+The app and the app target each reserve 10 copies, since each app call through the Gateway runs both, and the context and memory targets 5 each. Lambda keeps a minimum of each account's concurrency unreserved, so an account whose limit is only 10 (the one behind the `AIOps` profile, for now) can reserve none. There, `diff` and `deploy` take `-c reservedConcurrency=off` (only `off` is recognised), which turns off all four reservations, and the account's own limit caps all its functions together at 10 at once:
 
 ```
 npx cdk deploy InsurecoDevApp -c env=dev -c reservedConcurrency=off
@@ -64,7 +64,7 @@ Each role's URL holds the absolute path of `infra/certs/global-bundle.pem` on th
 
 ## The zips
 
-`cdk synth`, `diff` and `deploy` build the three functions' zips on this machine (`bundle.py`), with no Docker, so they need `npm` and `uv` on the PATH and refuse to run without them. The app's zip is:
+`cdk synth`, `diff` and `deploy` build the four functions' zips on this machine (`bundle.py`), with no Docker, so they need `npm` and `uv` on the PATH and refuse to run without them. The app's zip is:
 
 1. `npm ci && npm run build` in `dashboard/`.
 2. The `server` dependency group's locked wheels, for `aarch64-manylinux_2_28` and Python 3.12 (Lambda's python3.12 runs on Amazon Linux 2023). `manylinux2014` won't do: `argon2-cffi-bindings` has no arm64 wheel for it.
@@ -72,7 +72,7 @@ Each role's URL holds the absolute path of `infra/certs/global-bundle.pem` on th
 
 It comes to about 216 MB unzipped; bundling refuses anything over 240 MB, since Lambda unzips at most 250 MB.
 
-The context Lambda's zip holds the `context` group's wheels, `src/context_layer`, the shared `insureco` modules it uses and the seven `context/` files, so a change to those files ships with a deploy (about 9 MB). The memory Lambda's zip holds the `memory` group's wheels, `src/memory_store`, the shared `insureco` modules it uses and the CA bundle (about 110 MB). Their tool schemas are generated at synth from the functions' signatures (`tool_schemas.py`).
+The context Lambda's zip holds the `context` group's wheels, `src/context_layer`, the shared `insureco` modules it uses and the seven `context/` files, so a change to those files ships with a deploy (about 9 MB). The memory Lambda's zip holds the `memory` group's wheels, `src/memory_store`, the shared `insureco` modules it uses and the CA bundle (about 110 MB). The app target's zip holds the `app_target` group's wheels (`httpx`, `pydantic`, `boto3`), `src/app_target` and the shared `insureco` modules it uses. The context and memory targets' tool schemas are generated at synth from the functions' signatures, and the app target's from the app's own routes and request models (`tool_schemas.py`).
 
 `make check` synths with `-c bundle=skip`, which builds no zip and so needs no network. Never deploy with it: the function would have no wheels.
 

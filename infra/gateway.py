@@ -1,6 +1,7 @@
 """The Gateway's pieces in ``insureco-<env>-app``: the agent's Cognito client, which
-mints a token per attempt carrying its claim and customer (ADR 0002), the context
-and memory functions the Gateway invokes as its Lambda targets, and the Gateway."""
+mints a token per attempt carrying its claim and customer (ADR 0002), the app,
+context and memory functions the Gateway invokes as its Lambda targets (ADR 0011),
+and the Gateway."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,20 +10,27 @@ from typing import cast
 import aws_cdk as cdk
 from aws_cdk import aws_bedrockagentcore as agentcore
 from aws_cdk import aws_cognito as cognito
+from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_logs as logs
 from aws_cdk import aws_secretsmanager as secretsmanager
-from bundle import CONTEXT_ZIP, MEMORY_ZIP, PYTHONPATH, RUNTIME, Bundle, lambda_code
+from bundle import (
+    APP_TARGET_ZIP,
+    CONTEXT_ZIP,
+    MEMORY_ZIP,
+    PYTHONPATH,
+    RUNTIME,
+    Bundle,
+    lambda_code,
+)
 from constructs import Construct
 from log_groups import week_of_logs
-from tool_schemas import context_schema, memory_schema
+from tool_schemas import app_schema, context_schema, memory_schema
 
-from backend.agent_key import API_KEY_HEADER
-from backend.gateway_openapi import gateway_openapi
-from backend.main import make_app
 from insureco.names import (
     AGENT_SCOPE,
     APP_TARGET,
+    APP_URL_VARIABLE,
     CLIENT_ID_OUTPUT,
     CONTEXT_TARGET,
     ENV_VARIABLE,
@@ -41,6 +49,12 @@ from insureco.names import (
 PRE_TOKEN = Path(__file__).with_name("pre_token.py")
 TOKEN_LIFETIME = cdk.Duration.minutes(60)
 TARGET_CONCURRENCY = 5
+# The app reserves this many copies, and so does the app target, which every app
+# call through the Gateway passes through first.
+APP_CONCURRENCY = 10
+APP_TARGET_MEMORY_MB = 256
+# Longer than the app's own 60 s, so the app's answer always gets back.
+APP_TARGET_TIMEOUT = cdk.Duration.seconds(70)
 CONTEXT_MEMORY_MB, CONTEXT_TIMEOUT = 512, cdk.Duration.seconds(30)
 MEMORY_MEMORY_MB, MEMORY_TIMEOUT = 1024, cdk.Duration.seconds(60)
 # A client-credentials client has no sign-in flow; refresh is the least Cognito takes.
@@ -112,10 +126,21 @@ class AgentClient(Construct):
         )
 
 
+@dataclass(frozen=True)
+class AppAt:
+    """The app as the app target's function reaches it: its Function URL and the
+    gateway key's secret."""
+
+    url: str
+    gateway_key: secretsmanager.Secret
+
+
 class LambdaTargets(Construct):
-    """The context layer's function, which needs nothing but its own files, and
-    memory's, which reads its database URL and the OpenAI key, each from a secret.
-    The OpenAI key's secret is made empty, to be put in by hand."""
+    """The app target's function, which sends each call on to the app's Function
+    URL with the gateway key it reads from its secret; the context layer's, which
+    needs nothing but its own files; and memory's, which reads its database URL
+    and the OpenAI key, each from a secret. The OpenAI key's secret is made empty,
+    to be put in by hand."""
 
     def __init__(
         self,
@@ -123,10 +148,32 @@ class LambdaTargets(Construct):
         construct_id: str,
         *,
         env_name: str,
+        app: AppAt,
         reserve_concurrency: bool,
     ) -> None:
         super().__init__(scope, construct_id)
         reserved = TARGET_CONCURRENCY if reserve_concurrency else None
+        self.app = lambda_.Function(
+            self,
+            "App",
+            runtime=RUNTIME,
+            architecture=lambda_.Architecture.ARM_64,
+            code=lambda_code(Bundle(APP_TARGET_ZIP)),
+            handler="app_target.lambda_handler.handler",
+            memory_size=APP_TARGET_MEMORY_MB,
+            timeout=APP_TARGET_TIMEOUT,
+            reserved_concurrent_executions=(
+                APP_CONCURRENCY if reserve_concurrency else None
+            ),
+            tracing=lambda_.Tracing.ACTIVE,
+            environment={
+                ENV_VARIABLE: env_name,
+                APP_URL_VARIABLE: app.url,
+                "PYTHONPATH": PYTHONPATH,
+            },
+            log_group=week_of_logs(self, "AppLogs"),
+        )
+        app.gateway_key.grant_read(self.app)
         self.context = lambda_.Function(
             self,
             "Context",
@@ -178,8 +225,7 @@ PLACEHOLDER_POLICY = """// Phase 2's placeholder: it permits the agent's client 
 //    claim_id and customer_id, each read guarded by hasTag. The context layer's
 //    tools have no scope.
 // 4. Forbid app___pay_claim when
-//    context.input.amount.greaterThan(decimal("1000.0")): an OpenAPI number is
-//    a Cedar decimal.
+//    context.input.amount.greaterThan(decimal("1000.0")).
 permit(
   principal is AgentCore::OAuthUser,
   action,
@@ -189,32 +235,9 @@ permit(
 }};"""
 
 
-def host_of(url: str) -> str:
-    """A Function URL's host: CloudFormation gives the URL with a trailing slash,
-    and every path in the OpenAPI file starts with one."""
-    return cdk.Fn.select(2, cdk.Fn.split("/", url))
-
-
-def app_openapi(stack: cdk.Stack, app_url: str) -> str:
-    """The app target's OpenAPI file, made at synth from the app's own routes, with
-    the Function URL as its server, which CloudFormation fills in."""
-    document = gateway_openapi(make_app(), f"https://{host_of(app_url)}")
-    return stack.to_json_string(document)
-
-
-@dataclass(frozen=True)
-class Backends:
-    """What the Gateway's targets reach: the app at its Function URL with the
-    gateway key, and the two Lambda targets."""
-
-    app_url: str
-    gateway_key: secretsmanager.Secret
-    targets: LambdaTargets
-
-
 class AgentGateway(Construct):
-    """The Gateway: Cognito tokens from the agent's client in, three targets out,
-    its logs and traces, and a Policy engine in LOG_ONLY with a placeholder
+    """The Gateway: Cognito tokens from the agent's client in, three Lambda targets
+    out, its logs and traces, and a Policy engine in LOG_ONLY with a placeholder
     policy."""
 
     def __init__(
@@ -224,7 +247,7 @@ class AgentGateway(Construct):
         *,
         env_name: str,
         client: AgentClient,
-        backends: Backends,
+        targets: LambdaTargets,
     ) -> None:
         super().__init__(scope, construct_id)
         stack = cdk.Stack.of(self)
@@ -254,53 +277,25 @@ class AgentGateway(Construct):
                 policy_engine=engine, mode=agentcore.PolicyEngineMode.LOG_ONLY
             ),
         )
-        # The L2 grants AgentCore Identity's secrets by prefix, and CloudFormation
-        # gives no way to name the key's copy alone (PLAN_5, point 2).
-        cdk.Annotations.of(self.gateway).acknowledge_warning(
-            "aws-cdk-lib.aws-bedrockagentcore:wildcardSecretArnGrant",
-            "The key's copy can't be named; the prefix is AgentCore Identity's own",
-        )
-        provider = agentcore.ApiKeyCredentialProvider(
-            self,
-            "AppKey",
-            api_key_credential_provider_name=f"{gateway_name(env_name)}-app-key",
-            api_key=backends.gateway_key.secret_value,
-        )
-        app_target = self.gateway.add_open_api_target(
+        self.gateway.add_lambda_target(
             "App",
             gateway_target_name=APP_TARGET,
-            api_schema=agentcore.ApiSchema.from_inline(
-                app_openapi(stack, backends.app_url)
-            ),
-            credential_provider_configurations=[
-                agentcore.GatewayCredentialProvider.from_api_key_identity(
-                    provider,
-                    credential_location=agentcore.ApiKeyCredentialLocation.header(
-                        credential_parameter_name=API_KEY_HEADER
-                    ),
-                )
-            ],
-            validate_open_api_schema=False,
-        )
-        # The L2 puts "Bearer " before the key, and the app takes the key alone.
-        cast(
-            agentcore.CfnGatewayTarget, app_target.node.default_child
-        ).add_property_deletion_override(
-            "CredentialProviderConfigurations.0.CredentialProvider"
-            ".ApiKeyCredentialProvider.CredentialPrefix"
+            lambda_function=targets.app,  # ty: ignore[invalid-argument-type] (jsii's IFunction)
+            tool_schema=app_schema(),
         )
         self.gateway.add_lambda_target(
             "Context",
             gateway_target_name=CONTEXT_TARGET,
-            lambda_function=backends.targets.context,  # ty: ignore[invalid-argument-type] (jsii's IFunction)
+            lambda_function=targets.context,  # ty: ignore[invalid-argument-type] (jsii's IFunction)
             tool_schema=context_schema(),
         )
         self.gateway.add_lambda_target(
             "Memory",
             gateway_target_name=MEMORY_TARGET,
-            lambda_function=backends.targets.memory,  # ty: ignore[invalid-argument-type] (jsii's IFunction)
+            lambda_function=targets.memory,  # ty: ignore[invalid-argument-type] (jsii's IFunction)
             tool_schema=memory_schema(),
         )
+        self.grant_workload_token(env_name)
         agentcore.Policy(
             self,
             "Placeholder",
@@ -318,6 +313,25 @@ class AgentGateway(Construct):
         # A Gateway made here always has its URL; only an imported one may not.
         url = cast(str, self.gateway.gateway_url)
         cdk.CfnOutput(stack, GATEWAY_URL_OUTPUT, value=url)
+
+    def grant_workload_token(self, env_name: str) -> None:
+        """Let the Gateway get its own workload identity token, which it does on
+        every tool call, whatever the target. The construct grants this only with
+        a credential provider, and our three Lambda targets use none (ADR 0011)."""
+        stack = cdk.Stack.of(self)
+        directory = (
+            f"arn:{stack.partition}:bedrock-agentcore:{stack.region}:"
+            f"{stack.account}:workload-identity-directory/default"
+        )
+        self.gateway.role.add_to_principal_policy(
+            iam.PolicyStatement(
+                actions=["bedrock-agentcore:GetWorkloadAccessToken"],
+                resources=[
+                    directory,
+                    f"{directory}/workload-identity/{gateway_name(env_name)}-*",
+                ],
+            )
+        )
 
     def deliver_logs_and_traces(self, env_name: str) -> None:
         """Send the Gateway's logs to a log group kept 7 days, and its traces to

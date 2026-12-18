@@ -1,22 +1,22 @@
-"""``insureco-dev-app``'s Gateway: inbound tokens, three targets, DEBUG errors, its
-logs and traces, its role, and a placeholder Policy in LOG_ONLY."""
+"""``insureco-dev-app``'s Gateway: inbound tokens, three Lambda targets, DEBUG
+errors, its logs and traces, its role, and a placeholder Policy in LOG_ONLY."""
 
 import json
 from typing import Any
 
+import pytest
 from aws_cdk.assertions import Template
 
+from insureco.app_operations import OPERATIONS
 from insureco.names import gateway_log_group
 from tests.infra.dev_app import actions_of, function_with, role_statements, template
 
 GATEWAY_LOGS = gateway_log_group("dev")
-APP_OPERATIONS = {
-    "get_claim",
-    "get_policy",
-    "get_claim_history",
-    "calculate_payout",
-    "record_decision",
-    "pay_claim",
+APP_TARGET_HANDLER = "app_target.lambda_handler.handler"
+HANDLERS = {
+    "app": APP_TARGET_HANDLER,
+    "context": "context_layer.lambda_handler.handler",
+    "memory": "memory_store.lambda_handler.handler",
 }
 
 
@@ -73,29 +73,46 @@ def test_errors_are_debug_semantic_search_is_off_and_the_policy_logs_only():
     }
 
 
-def test_the_app_target_is_the_six_operations_at_the_function_url():
-    found = template()
-    app = targets(found)["app"]
-    payload = app["TargetConfiguration"]["Mcp"]["OpenApiSchema"]["InlinePayload"]
-    parts = payload["Fn::Join"][1]
-    text = "".join(part if isinstance(part, str) else '"HOST"' for part in parts)
-    document = json.loads(text.replace('https://"HOST"', "https://HOST"))
-    operations = {
-        operation["operationId"]
-        for methods in document["paths"].values()
-        for operation in methods.values()
-    }
-
-    assert operations == APP_OPERATIONS
-    assert document["servers"] == [{"url": "https://HOST"}]
-    assert "FunctionUrl" in json.dumps(parts)
-
-
-def test_the_app_target_sends_the_gateway_key_as_x_api_key_with_no_prefix():
-    found = template()
-    provider_id, provider = one(
-        found, "AWS::BedrockAgentCore::ApiKeyCredentialProvider"
+def function_id(found: Template, handler: str) -> str:
+    """The logical id of the one function with this handler."""
+    props = function_with(found, handler)
+    return next(
+        logical_id
+        for logical_id, resource in found.find_resources(
+            "AWS::Lambda::Function"
+        ).items()
+        if resource["Properties"] == props
     )
+
+
+@pytest.mark.parametrize(("name", "handler"), HANDLERS.items())
+def test_each_target_is_its_function_called_with_the_gateways_role(name, handler):
+    found = template()
+    lambda_target = targets(found)[name]["TargetConfiguration"]["Mcp"]["Lambda"]
+
+    assert set(targets(found)) == set(HANDLERS)
+    assert lambda_target["LambdaArn"] == {
+        "Fn::GetAtt": [function_id(found, handler), "Arn"]
+    }
+    assert lambda_target["ToolSchema"]["InlinePayload"]
+    assert targets(found)[name]["CredentialProviderConfigurations"] == [
+        {"CredentialProviderType": "GATEWAY_IAM_ROLE"}
+    ]
+
+
+def test_the_app_target_lists_the_six_operations_and_no_openapi_is_left():
+    found = template()
+    app = targets(found)["app"]["TargetConfiguration"]["Mcp"]
+    tools = {tool["Name"] for tool in app["Lambda"]["ToolSchema"]["InlinePayload"]}
+
+    assert tools == set(OPERATIONS)
+    assert "OpenApiSchema" not in json.dumps(found.to_json())
+    assert not found.find_resources("AWS::BedrockAgentCore::ApiKeyCredentialProvider")
+
+
+def test_the_app_function_reaches_the_function_url_with_only_the_gateway_key():
+    found = template()
+    props = function_with(found, APP_TARGET_HANDLER)
     gateway_key = next(
         logical_id
         for logical_id, secret in found.find_resources(
@@ -103,66 +120,58 @@ def test_the_app_target_sends_the_gateway_key_as_x_api_key_with_no_prefix():
         ).items()
         if secret["Properties"].get("Name") == "insureco-dev/agent-key/gateway"
     )
-    [credentials] = targets(found)["app"]["CredentialProviderConfigurations"]
-    api_key = credentials["CredentialProvider"]["ApiKeyCredentialProvider"]
-
-    assert {"Ref": gateway_key} in provider["ApiKey"]["Fn::Join"][1]
-    assert credentials["CredentialProviderType"] == "API_KEY"
-    assert api_key["CredentialLocation"] == "HEADER"
-    assert api_key["CredentialParameterName"] == "X-API-Key"
-    assert "CredentialPrefix" not in api_key
-    assert api_key["ProviderArn"] == {
-        "Fn::GetAtt": [provider_id, "CredentialProviderArn"]
-    }
-
-
-def test_the_context_and_memory_targets_are_the_two_functions():
-    found = template()
-    by_name = targets(found)
-    context = function_with(found, "context_layer.lambda_handler.handler")
-    memory = function_with(found, "memory_store.lambda_handler.handler")
-
-    assert set(by_name) == {"app", "context", "memory"}
-    for name, function in (("context", context), ("memory", memory)):
-        lambda_target = by_name[name]["TargetConfiguration"]["Mcp"]["Lambda"]
-        function_id = next(
-            logical_id
-            for logical_id, resource in found.find_resources(
-                "AWS::Lambda::Function"
-            ).items()
-            if resource["Properties"] == function
-        )
-        assert lambda_target["LambdaArn"] == {"Fn::GetAtt": [function_id, "Arn"]}
-        assert lambda_target["ToolSchema"]["InlinePayload"]
-        assert by_name[name]["CredentialProviderConfigurations"] == [
-            {"CredentialProviderType": "GATEWAY_IAM_ROLE"}
-        ]
-
-
-def test_the_role_invokes_only_the_two_functions_and_reads_none_of_our_secrets():
-    found = template()
-    _, gateway = one(found, "AWS::BedrockAgentCore::Gateway")
-    statements = role_statements(found, gateway["RoleArn"])
-    invoked = [
-        str(statement["Resource"])
-        for statement in statements
-        if "lambda:InvokeFunction" in actions_of(statement)
-    ]
+    statements = role_statements(found, props["Role"])
     secrets = [
         statement
         for statement in statements
         if any(a.startswith("secretsmanager:") for a in actions_of(statement))
     ]
 
-    assert len(invoked) == 2
-    assert any("LambdaTargetsContext" in resource for resource in invoked)
-    assert any("LambdaTargetsMemory" in resource for resource in invoked)
-    assert len(secrets) == 1
-    assert actions_of(secrets[0]) == ["secretsmanager:GetSecretValue"]
-    assert "secret:bedrock-agentcore-identity!*" in str(secrets[0]["Resource"])
+    assert props["Environment"]["Variables"]["INSURECO_APP_URL"] == {
+        "Fn::GetAtt": [ref_of(found, "AWS::Lambda::Url"), "FunctionUrl"]
+    }
+    assert props["Environment"]["Variables"]["INSURECO_ENV"] == "dev"
+    assert props["TracingConfig"] == {"Mode": "Active"}
+    assert [statement["Resource"] for statement in secrets] == [{"Ref": gateway_key}]
+
+
+def test_the_role_invokes_only_the_three_functions_and_reads_no_secret():
+    found = template()
+    _, gateway = one(found, "AWS::BedrockAgentCore::Gateway")
+    statements = role_statements(found, gateway["RoleArn"])
+    invoked = {
+        json.dumps(statement["Resource"])
+        for statement in statements
+        if "lambda:InvokeFunction" in actions_of(statement)
+    }
+
+    for handler in HANDLERS.values():
+        assert any(function_id(found, handler) in each for each in invoked)
+    assert all(
+        any(function_id(found, handler) in each for handler in HANDLERS.values())
+        for each in invoked
+    )
     for statement in statements:
-        assert "insureco-dev/" not in str(statement.get("Resource"))
+        assert not any(a.startswith("secretsmanager:") for a in actions_of(statement))
         assert "*" not in actions_of(statement)
+
+
+def test_the_role_may_get_a_workload_token_for_the_gateway_only():
+    # The Gateway gets a workload identity token on every tool call, whatever
+    # the target: without it, every call fails with AccessDenied.
+    found = template()
+    _, gateway = one(found, "AWS::BedrockAgentCore::Gateway")
+    granted = [
+        statement
+        for statement in role_statements(found, gateway["RoleArn"])
+        if "bedrock-agentcore:GetWorkloadAccessToken" in actions_of(statement)
+    ]
+
+    assert len(granted) == 1
+    assert actions_of(granted[0]) == ["bedrock-agentcore:GetWorkloadAccessToken"]
+    resources = json.dumps(granted[0]["Resource"])
+    assert "workload-identity-directory/default" in resources
+    assert "workload-identity/insureco-dev-gateway-*" in resources
 
 
 def test_its_logs_are_kept_7_days_and_its_traces_go_to_x_ray():

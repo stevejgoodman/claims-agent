@@ -1254,7 +1254,7 @@ wheels = [
 name = "insureco"
 version = "0.1.0"
 source = { editable = "." }
-default-groups = ["context", "dev", "infra", "memory", "server"]
+default-groups = ["app-target", "context", "dev", "infra", "memory", "server"]
 dependencies = [
     { name = "aws-opentelemetry-distro" },
     { name = "httpx" },
@@ -1274,6 +1274,11 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+app-target = [
+    { name = "boto3" },
+    { name = "httpx" },
+    { name = "pydantic" },
+]
 context = [
     { name = "pydantic" },
     { name = "pyyaml" },
@@ -1331,6 +1336,11 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+app-target = [
+    { name = "boto3", specifier = ">=1.35.0" },
+    { name = "httpx", specifier = ">=0.28.1" },
+    { name = "pydantic", specifier = ">=2.0" },
+]
 context = [
     { name = "pydantic", specifier = ">=2.0" },
     { name = "pyyaml", specifier = ">=6.0.2" },

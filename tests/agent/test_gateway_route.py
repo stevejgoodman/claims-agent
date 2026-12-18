@@ -1,6 +1,7 @@
 """The Gateway route: a claim worked through a stand-in Gateway, every answer the
 Gateway can give, tokens per attempt, and the trace carried on each request."""
 
+import re
 from typing import Any
 
 import pytest
@@ -11,15 +12,22 @@ from mcp.types import CallToolResult, TextContent
 from sqlalchemy import insert, select
 
 from agent.app import AppError
-from agent.gateway import GatewayRoute, expected_tools
+from agent.gateway import (
+    POLICY_SESSION,
+    GatewayRoute,
+    expected_tools,
+    message_of,
+    policy_session_of,
+)
 from agent.harness import Harness, Models
 from agent.persistence import Persistence
 from agent.routes import Direct, GatewayFailed, Target
 from agent.tokens import AttemptToken
 from backend.database import attempts, now, setting_changes
 from backend.places import queue
+from insureco.app_operations import failure_text
 from tests.agent.helpers import call, context_for, run_tools, steps_of, the_reply
-from tests.agent.stand_in_gateway import APP_ERROR, StandInCognito, StandInGateway
+from tests.agent.stand_in_gateway import StandInCognito, StandInGateway
 from tests.agent.stubs import Screener, Script, approval, decline
 from tests.agent.test_claim_graph import customer_of, decision_of, payment_of
 
@@ -40,7 +48,9 @@ def gateway(client, store) -> StandInGateway:
 @pytest.fixture
 def route(gateway, cognito) -> GatewayRoute:
     tokens = cognito.cognito()
-    return GatewayRoute(gateway.server(), tokens, AttemptToken(tokens, {}))
+    return GatewayRoute(
+        gateway.server(), tokens, AttemptToken(tokens, {}), "start-up-session"
+    )
 
 
 @pytest.fixture
@@ -149,6 +159,20 @@ def test_lookups_and_memory_go_to_their_targets(context, gateway, seeded):
 # Every answer the Gateway can give
 
 
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ('{"errorMessage": "No.", "errorType": "AppFailed", "stackTrace": []}', "No."),
+        ("Plain words from the Gateway.", "Plain words from the Gateway."),
+        ('{"detail": "not a Lambda error"}', '{"detail": "not a Lambda error"}'),
+        ('["errorMessage"]', '["errorMessage"]'),
+        ('{"errorMessage": 3}', '{"errorMessage": 3}'),
+    ],
+)
+def test_only_a_lambda_errors_message_is_kept(text, message):
+    assert message_of(text) == message
+
+
 def test_an_app_422_reaches_the_model_as_the_gateways_text(context, seeded):
     (message,) = run_tools(
         context,
@@ -164,7 +188,7 @@ def test_an_app_422_reaches_the_model_as_the_gateways_text(context, seeded):
 
 
 def test_an_app_403_is_a_refusal_labelled_as_the_apps(context, gateway, seeded):
-    text = APP_ERROR.format(status=403, body='{"detail":"That claim isn\'t yours."}')
+    text = failure_text(403, '{"detail":"That claim isn\'t yours."}')
     gateway.errors["app___get_policy"] = text
     (message,) = run_tools(context, call("get_policy"))
 
@@ -175,8 +199,8 @@ def test_an_app_403_is_a_refusal_labelled_as_the_apps(context, gateway, seeded):
 
 
 def test_a_stopped_runs_409_ends_the_work(context, gateway):
-    gateway.errors["app___get_claim"] = APP_ERROR.format(
-        status=409, body='{"detail":"Run 3 isn\'t running, so it can\'t work it."}'
+    gateway.errors["app___get_claim"] = failure_text(
+        409, '{"detail":"Run 3 isn\'t running, so it can\'t work it."}'
     )
 
     with pytest.raises(AppError) as stopped:
@@ -255,6 +279,8 @@ def test_a_401_or_403_gets_one_fresh_token_and_a_retry(
     assert message.status == "success"
     assert len(cognito.forms) == 2
     assert calls_made(gateway)[-1]["headers"]["authorization"] == "Bearer token-2"
+    sessions = {r["headers"][POLICY_SESSION] for r in calls_made(gateway)}
+    assert len(sessions) == 1
 
 
 @pytest.mark.parametrize("status", [401, 403])
@@ -329,6 +355,53 @@ def test_each_call_carries_the_claims_traceparent(harness, gateway, seeded, queu
     assert all(parent.split("-")[1] == trace_id for parent in parents)
 
 
+def test_an_attempts_policy_session_is_its_own_and_the_header_takes_it():
+    first = policy_session_of("CLM-0001/attempt-1-2026-12-17T10:00:00+00:00")
+    again = policy_session_of("CLM-0001/attempt-1-2026-12-17T10:00:00+00:00")
+    other = policy_session_of("CLM-0001/attempt-2-2026-12-17T11:00:00+00:00")
+
+    assert first == again
+    assert first != other
+    assert re.fullmatch(r"[A-Za-z0-9-]{1,128}", first)
+
+
+def test_every_call_of_an_attempt_carries_its_policy_session(
+    harness, gateway, seeded, queued
+):
+    harness(approval()).work(queued, None, evaluation=False)
+
+    assert gateway.called[0] == "app___get_claim"
+    assert gateway.called[-1] == "app___pay_claim"
+    sessions = {r["headers"].get(POLICY_SESSION) for r in calls_made(gateway)}
+    assert len(sessions) == 1
+    assert None not in sessions
+
+
+def test_a_resumed_attempt_keeps_its_policy_session(harness, gateway, queued):
+    saver = InMemorySaver()
+    steps = approval()
+    steps.insert(1, ModelRateLimitError("slow down"))
+    worker = harness(steps, saver)
+    with pytest.raises(ModelRateLimitError):
+        worker.work(queued, None, evaluation=False)
+    before = len(calls_made(gateway))
+    worker.work(queued, None, evaluation=False)
+
+    assert len(calls_made(gateway)) > before
+    sessions = {r["headers"].get(POLICY_SESSION) for r in calls_made(gateway)}
+    assert len(sessions) == 1
+    assert None not in sessions
+
+
+def test_the_direct_route_sends_no_policy_session(app, client, claim_id):
+    sent: list[dict[str, str]] = []
+    client.event_hooks["request"].append(lambda r: sent.append(dict(r.headers)))
+    run_tools(context_for(app, claim_id), call("get_claim"))
+
+    assert sent
+    assert not any(POLICY_SESSION in headers for headers in sent)
+
+
 # The same tools on both routes
 
 
@@ -363,7 +436,7 @@ def test_the_gateway_lists_every_tool_the_worker_calls():
 
 
 def test_the_route_names_calls_by_target():
-    route = GatewayRoute(None, None, None)  # ty: ignore[invalid-argument-type]
+    route = GatewayRoute(None, None, None, "s")  # ty: ignore[invalid-argument-type]
     assert route.name(Target.CONTEXT, "lookup_term") == "context___lookup_term"
 
 

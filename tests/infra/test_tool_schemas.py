@@ -1,10 +1,12 @@
-"""The Lambda targets' tool schemas, made from the functions' signatures."""
+"""The Lambda targets' tool schemas: the context and memory targets' made from
+the functions' signatures, and the app target's from the app's own routes."""
 
 from aws_cdk import aws_bedrockagentcore as agentcore
-from tool_schemas import context_schema, memory_schema
+from tool_schemas import app_schema, context_schema, memory_schema
 
 STRING = agentcore.SchemaDefinitionType.STRING.value
 INTEGER = agentcore.SchemaDefinitionType.INTEGER.value
+NUMBER = agentcore.SchemaDefinitionType.NUMBER.value
 
 
 def by_name(schema: agentcore.ToolSchema) -> dict[str, agentcore.ToolDefinition]:
@@ -52,3 +54,36 @@ def test_the_memory_target_has_its_search_with_the_ids_the_harness_fills():
     inputs = tools["search_memory"].input_schema
     assert inputs.required == ["customer_id", "claim_id", "query"]
     assert all(p.type.value == STRING for p in (inputs.properties or {}).values())
+
+
+# What the worker sends each app operation, beside the claim id.
+WORKER_SENDS = {
+    "get_claim": set(),
+    "get_policy": set(),
+    "get_claim_history": set(),
+    "calculate_payout": {"benefit", "lines", "paid_by_others"},
+    "record_decision": {"decision", "payout", "section", "reason", "decided_by"},
+    "pay_claim": {"amount"},
+}
+
+
+def test_the_app_target_takes_what_the_worker_sends_each_operation():
+    tools = by_name(app_schema())
+
+    assert set(tools) == set(WORKER_SENDS)
+    for name, sent in WORKER_SENDS.items():
+        inputs = tools[name].input_schema
+        assert set(inputs.properties or {}) == {"claim_id", *sent}, name
+        assert set(inputs.required or []) == {"claim_id", *sent}, name
+        assert tools[name].description
+
+
+def test_the_app_targets_nested_inputs_are_spelled_out():
+    inputs = by_name(app_schema())["calculate_payout"].input_schema
+    properties = inputs.properties or {}
+    line = properties["lines"].items
+
+    assert (properties["benefit"].description or "").endswith("emergency_medical")
+    assert line is not None
+    assert line.properties
+    assert properties["paid_by_others"].type.value == NUMBER

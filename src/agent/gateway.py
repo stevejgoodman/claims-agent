@@ -1,10 +1,11 @@
 """The Gateway route: the claim agent's tools and its payment as the AgentCore
 Gateway's MCP tools, so its Policy sees every call. Each attempt sends a Cognito
 token carrying its claim and customer, and each request carries the claim's
-`traceparent`, so the Gateway's spans join the claim's trace."""
+`traceparent`, so the Gateway's spans join the claim's trace, and the attempt's
+policy session ID, so the Gateway policy can group the attempt's calls."""
 
 import json
-import re
+import uuid
 from typing import Any
 
 from langchain_mcp_adapters.sessions import McpHttpClientFactory
@@ -17,14 +18,13 @@ from agent.mcp_calls import McpServer, Unauthorized
 from agent.routes import PAY_CLAIM, GatewayFailed, Target, TargetError
 from agent.tokens import AttemptToken, Cognito, cognito_from_environment
 from agent.tools import APP_TOOLS, CONTEXT_TOOLS, search_memory
+from insureco.app_operations import status_of
 from insureco.names import GATEWAY, tool_name
 
-# How the Gateway passes on an app's failed answer: "Client error: API request failed
-# with status: 422 - {...}", and "Server error: …" for a 5xx. The status is read
-# from it, and the text kept whole.
-APP_STATUS = re.compile(
-    r"^(?:Client|Server) error: API request failed with status: (\d{3})\b"
-)
+# The header the Gateway policy groups one attempt's calls by, and the namespace an
+# attempt's ID in it is made in.
+POLICY_SESSION = "x-amzn-bedrock-agentcore-policy-session-id"
+POLICY_SESSIONS = uuid.uuid5(uuid.NAMESPACE_DNS, "policy-sessions.insureco")
 
 
 def expected_tools() -> set[str]:
@@ -45,40 +45,69 @@ def text_of(result: CallToolResult) -> str:
     )
 
 
+def message_of(text: str) -> str:
+    """An `isError` text without its wrapping: a Lambda target's exception comes
+    back as Lambda's error JSON, with a stack trace, and only its message is kept,
+    so the model sees the words the direct route gives it."""
+    try:
+        wrapped = json.loads(text)
+    except ValueError:
+        return text
+    if isinstance(wrapped, dict) and isinstance(wrapped.get("errorMessage"), str):
+        return wrapped["errorMessage"]
+    return text
+
+
 def error_of(text: str) -> Exception:
     """An `isError` result as the route raises it: the app's status and the
     Gateway's words, or the words alone when no app answered."""
-    found = APP_STATUS.search(text)
-    if found:
-        return app_error(int(found.group(1)), text)
+    status = status_of(text)
+    if status is not None:
+        return app_error(status, text)
     return TargetError(text)
 
 
-def trace_headers(token: str) -> dict[str, str]:
-    """The headers for one request: the token, and the current span's
-    `traceparent`, when there is one."""
-    headers = {"Authorization": f"Bearer {token}"}
+def policy_session_of(thread: str) -> str:
+    """An attempt's policy session ID, made from its checkpoint thread, so a
+    resumed attempt keeps it. The header takes only letters, digits and hyphens."""
+    return str(uuid.uuid5(POLICY_SESSIONS, thread))
+
+
+def trace_headers(token: str, session: str) -> dict[str, str]:
+    """The headers for one request: the token, the policy session ID, and the
+    current span's `traceparent`, when there is one."""
+    headers = {"Authorization": f"Bearer {token}", POLICY_SESSION: session}
     propagate.inject(headers)
     return headers
 
 
 class GatewayRoute:
-    """The Gateway with one token: the start-up check's, which carries no claim,
-    or one attempt's, made by `for_claim`."""
+    """The Gateway with one token and one policy session: the start-up check's,
+    which carry no claim, or one attempt's, made by `for_claim`."""
 
     kind = GATEWAY
 
-    def __init__(self, server: McpServer, cognito: Cognito, token: AttemptToken):
+    def __init__(
+        self,
+        server: McpServer,
+        cognito: Cognito,
+        token: AttemptToken,
+        policy_session: str,
+    ):
         self.server = server
         self.cognito = cognito
         self.token = token
+        self.policy_session = policy_session
 
-    def for_claim(self, claim_id: str, customer_id: str) -> "GatewayRoute":
+    def for_claim(self, claim_id: str, customer_id: str, thread: str) -> "GatewayRoute":
         """The route for one attempt, with its own token, asked for when first
-        used."""
+        used, and its own policy session."""
         metadata = {"claim_id": claim_id, "customer_id": customer_id}
         return GatewayRoute(
-            self.server, self.cognito, AttemptToken(self.cognito, metadata)
+            self.server,
+            self.cognito,
+            AttemptToken(self.cognito, metadata),
+            policy_session_of(thread),
         )
 
     def name(self, target: Target, operation: str) -> str:
@@ -96,7 +125,7 @@ class GatewayRoute:
         result = self.send(self.name(target, operation), inputs)
         text = text_of(result)
         if result.isError:
-            raise error_of(text)
+            raise error_of(message_of(text))
         try:
             return json.loads(text)
         except ValueError as error:
@@ -106,11 +135,15 @@ class GatewayRoute:
         """Send the call with the token, and once more with a fresh one if the
         Gateway turns it away."""
         try:
-            return self.server.call(name, inputs, trace_headers(self.token.bearer()))
+            return self.server.call(
+                name, inputs, trace_headers(self.token.bearer(), self.policy_session)
+            )
         except Unauthorized:
             pass
         try:
-            return self.server.call(name, inputs, trace_headers(self.token.renew()))
+            return self.server.call(
+                name, inputs, trace_headers(self.token.renew(), self.policy_session)
+            )
         except Unauthorized as error:
             raise GatewayFailed(
                 "The Gateway turned away a fresh token too: " + str(error)
@@ -119,7 +152,9 @@ class GatewayRoute:
     def check(self) -> None:
         """Get a token and list the Gateway's tools, and fail unless every tool the
         worker calls is there."""
-        listed = self.server.tool_names(trace_headers(self.token.bearer()))
+        listed = self.server.tool_names(
+            trace_headers(self.token.bearer(), self.policy_session)
+        )
         missing = expected_tools() - listed
         if missing:
             raise GatewayFailed(
@@ -141,7 +176,10 @@ def gateway_from_environment(
     except LookupError as error:
         raise GatewayFailed(str(error)) from error
     route = GatewayRoute(
-        McpServer(url, client_factory), cognito, AttemptToken(cognito, {})
+        McpServer(url, client_factory),
+        cognito,
+        AttemptToken(cognito, {}),
+        str(uuid.uuid4()),
     )
     route.check()
     return route

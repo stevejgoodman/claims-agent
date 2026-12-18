@@ -2,16 +2,13 @@
 by the agent key. The app works out the policy, the customer and the open attempt
 from the claim, and accepts none of them from the caller."""
 
-from typing import Any
-
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Response
 
 from backend import attempts, decisions, runs, steps
 from backend.agent_key import the_agent
 from backend.api_models import Run
 from backend.calculations import calculate
 from backend.dependencies import Database
-from backend.gateway_openapi import gateway_openapi
 from backend.models import (
     Attempt,
     Claim,
@@ -111,12 +108,6 @@ def record_model_call(
 def record_step(claim_id: str, request: StepRequest, db: Database) -> Step:
     """Record one step on the claim's attempt, ignoring a step id already recorded."""
     return steps.record(db, claim_id, request)
-
-
-@router.get("/openapi.json", operation_id="get_gateway_openapi")
-def get_gateway_openapi(request: Request) -> dict[str, Any]:
-    """The Gateway's OpenAPI file: the claim agent's six operations."""
-    return gateway_openapi(request.app, str(request.base_url))
 
 
 @router.post(

@@ -1,9 +1,7 @@
-"""The Gateway's OpenAPI file: the six operations the claim agent's tools and its
-payment call, built from the app's own routes.
-
-Security schemes are left out, since the Gateway's credential provider sends the
-key itself. Brief 5 builds the same file at synth with the deployed server URL.
-"""
+"""The six operations the claim agent's tools and its payment call, as an OpenAPI
+document built from the app's own routes, which the Gateway's app target's tool
+schemas are made from at synth (ADR 0011). Security schemes are left out, since
+the app target's function sends the key itself."""
 
 from typing import Any
 
@@ -11,21 +9,11 @@ from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 from fastapi.routing import APIRoute, iter_route_contexts
 
-OPERATIONS = {
-    "get_claim",
-    "get_policy",
-    "get_claim_history",
-    "calculate_payout",
-    "record_decision",
-    "pay_claim",
-}
+from insureco.app_operations import OPERATIONS
 
 
-def gateway_openapi(app: FastAPI, server_url: str) -> dict[str, Any]:
-    """Build the Gateway's OpenAPI file for the six operations at a server URL.
-
-    The URL's trailing slash is dropped, since every path starts with one.
-    """
+def gateway_openapi(app: FastAPI) -> dict[str, Any]:
+    """Build the OpenAPI document for the six operations."""
     routes = [
         context
         for context in iter_route_contexts(app.routes)
@@ -36,7 +24,6 @@ def gateway_openapi(app: FastAPI, server_url: str) -> dict[str, Any]:
         title=f"{app.title}: the claim agent's tools",
         version=app.version,
         routes=routes,
-        servers=[{"url": server_url.rstrip("/")}],
     )
     document["components"].pop("securitySchemes", None)
     for operations in document["paths"].values():
