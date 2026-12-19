@@ -226,13 +226,14 @@ PLACEHOLDER_POLICY = """// Phase 2's placeholder: it permits the agent's client 
 //    tools have no scope.
 // 4. Forbid app___pay_claim when
 //    context.input.amount.greaterThan(decimal("1000.0")).
+// It names the caller, whose id is the client id, and not the token's client_id
+// tag: AWS Greenlight replays the logged calls with the caller's id but without
+// its tags, so a tag test would read as allowing none of them.
 permit(
-  principal is AgentCore::OAuthUser,
+  principal == AgentCore::OAuthUser::"{client}",
   action,
   resource == AgentCore::Gateway::"{gateway}"
-) when {{
-  principal.hasTag("client_id") && principal.getTag("client_id") == "{client}"
-}};"""
+);"""
 
 
 class AgentGateway(Construct):

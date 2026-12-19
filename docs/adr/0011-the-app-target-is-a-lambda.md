@@ -19,4 +19,5 @@ We rejected:
 - Through a Lambda target, the Gateway hands back the function's exception as Lambda's error JSON, with a stack trace. The worker keeps only its `errorMessage`, so the model sees the same words as on the direct route.
 - AgentCore can't change a target from OpenAPI to Lambda in place, and the new target must keep the name `app`. An environment that still has the OpenAPI target is deployed twice: once without the `app` target, then with it.
 - ADR 0008 gave the OpenAPI target's API key as one reason against IAM auth on the Function URL. The other reason, browsers, still holds.
+- The placeholder policy names the caller (`principal == AgentCore::OAuthUser::"<client id>"`; the caller's id is the client id) and not the token's `client_id` tag. Greenlight replays the logged calls with the caller's id but without its tags, so with a tag test no policy allowed any replayed call, every call read as denied, and every policy that waits for an earlier call to succeed denied all the recorded calls.
 - `GET /agent/openapi.json` is gone, since no target reads it. The app target's tool schemas are made at synth from the same document, built from the app's routes.
