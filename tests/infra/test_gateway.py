@@ -209,9 +209,12 @@ def test_the_placeholder_policy_permits_the_agents_client_and_lists_the_rules():
 
     assert policy["ValidationMode"] == "IGNORE_ALL_FINDINGS"
     assert "permit(" in cedar
-    assert "principal is AgentCore::OAuthUser" in cedar
-    assert 'principal.hasTag("client_id")' in cedar
-    assert {"Ref": ref_of(found, "AWS::Cognito::UserPoolClient")} in parts
+    # The caller itself, not a tag: Greenlight's replay of the logged calls has
+    # the caller's id but not its token's tags (ADR 0011).
+    assert 'principal == AgentCore::OAuthUser::"' in cedar
+    assert "hasTag" not in cedar.split("permit(")[1]
+    client = parts.index({"Ref": ref_of(found, "AWS::Cognito::UserPoolClient")})
+    assert parts[client - 1].endswith('principal == AgentCore::OAuthUser::"')
     for rule in (
         "13 model tools and app___pay_claim",
         "the agent's client",
